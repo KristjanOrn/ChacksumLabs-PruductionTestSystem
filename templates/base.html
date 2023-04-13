@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+    <title>{% block title %}{% endblock %} | Production Management System</title>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.css">
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.js"></script>
+    {% block scripts %}{% endblock %}
+    <style>
+      .grid td, .grid th { padding: 5px 6px 5px 6px !important; }
+      .ui.action.input input[type="file"] {display: none;}
+      @media only screen and (max-width: 767px) {
+          a.item {
+            font-size: 0px;
+          }
+          a.item i {
+            font-size: 14px !important;
+            margin: 0px 12px !important;
+          }
+        }
+    </style>
+</head>
+<body style="background-color: #EEE;">
+<div class="ui fixed inverted menu">
+    <div class="ui container">
+      <div class="header item">
+        Production Management System
+      </div>
+      <a href="{% url 'index'%}" class="item"><i class="stopwatch icon"></i> Scanning</a>
+      <a href="{% url 'index'%}" class="item"><i class="list icon"></i></i> Testing</a>
+    </div>
+  </div>
+</div>
+{% block content %}{% endblock %}
+</div>
+{% block modals %}{% endblock %}
+</body>
+</html>
