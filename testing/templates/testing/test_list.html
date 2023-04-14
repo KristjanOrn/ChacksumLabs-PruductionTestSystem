@@ -1,1 +1,39 @@
-<h1>Testing list page</h1>
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{title}}{% endblock %}
+{% block scripts %}
+<style>
+  td,th { padding: 6px !important; }
+  body {padding-bottom: 10px; overflow-y: scroll !important;}
+  .button {margin-bottom: 10px !important;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ui large header" style="margin-top: 54px; margin-left: 70px;">{{title}}</div>
+<div class="ui container" style="margin-top: 10px;">
+    <table class="ui striped table">
+        <thead>
+            <tr>
+                <th>Test ID</th>
+                <th>DUT ID</th>
+                <th>Result</th>
+                <th>Errors</th>
+                <th>Test Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in test_list %}
+                <tr>
+                    <td>{{i.test_id}}</td>
+                    <td>{{i.device_id.device_id}}{{i.pcb_id.pcb_id}}</td>
+                    <td>{{i.results}}</td>
+                    <td></td>
+                    <td>{{i.test_date}}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}
+    
