@@ -23,3 +23,6 @@ def pcb_test_list(request):
         'title' : title
     }
     return HttpResponse(template.render(context, request))
+
+def test_runner(request):
+    return render(request, 'testing/test_runner.html', {})

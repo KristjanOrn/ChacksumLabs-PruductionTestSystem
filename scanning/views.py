@@ -7,7 +7,7 @@ from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, Bo
 # Create your views here.
 
 def index(request):
-    return HttpResponse("Hello world, this is the production scanning tool")
+    return render(request, 'scanning/index.html', {})
 
 def device_list(request):
     latest = DeviceTest.objects.filter(device_id=OuterRef('pk')

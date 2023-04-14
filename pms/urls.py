@@ -17,7 +17,7 @@ from django.contrib import admin
 from django.urls import path,include
 
 urlpatterns = [
-    path('scanning/', include('scanning.urls')),
-    path('testing/', include('testing.urls')),
+    path('scanning/', include('scanning.urls', namespace="scanning")),
+    path('testing/', include('testing.urls', namespace="testing")),
     path('admin/', admin.site.urls),
 ]
