@@ -48,10 +48,7 @@ def api_device_add(request):
             pcb_id = BlindsDriverPcb.objects.get(pcb_id=dut_pcb_id),
             status = DeviceStatus.objects.get(status='production')
         )
-
         device_data.save()
-
-
 
     test_data = DeviceTest.objects.create(
         # ForeignKey's
@@ -60,10 +57,34 @@ def api_device_add(request):
     
     if request.POST['results'] == 'on':
         test_data.results = True
-
     test_data.save()
-
     return HttpResponse('ok')
 
+
+
+@csrf_exempt
 def api_pcb_add(request):
+    dut_pcb_id = request.POST['pcb_id']
+
+    if not DeviceStatus.objects.filter(status='production').exists():
+            status = DeviceStatus.objects.create(status='production')
+            status.save()
+
+    if not BlindsDriverPcb.objects.filter(pcb_id=dut_pcb_id).exists():
+        print("Creating new pcb entry")
+        pcb_data = BlindsDriverPcb.objects.create(
+            #ForeignKey's
+            status = DeviceStatus.objects.get(status='production')
+        )
+        pcb_data.save()
+
+    test_data = PcbTest.objects.create(
+        # ForeignKey's
+        pcb_id = BlindsDriverPcb.objects.get(pcb_id=dut_pcb_id),
+        results = True
+    )
+    
+    if request.POST['results'] == 'on':
+        test_data.results = True
+    test_data.save()
     return HttpResponse('ok')
