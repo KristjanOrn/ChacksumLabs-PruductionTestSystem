@@ -9,8 +9,9 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="ui large header" style="margin-top: 54px; margin-left: 70px;">{{title}}</div>
+
 <div class="ui container" style="margin-top: 10px;">
+    <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
     <table class="ui striped table">
         <thead>
             <tr>
@@ -27,7 +28,7 @@
             {% for i in devices %}
                 <tr>
                     <td>{{i.device_id}}</td>
-                    <td>{{i.pcb_id}}</td>
+                    <td>{{i.pcb_id.pcb_id}}</td>
                     <td>{{i.date_of_mfg}}</td>
                     <td>{{i.status}}</td>
                     <td>{{i.results}}</td>

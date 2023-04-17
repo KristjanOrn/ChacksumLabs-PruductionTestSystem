@@ -5,5 +5,7 @@ app_name="testing"
 urlpatterns = [
     path('device_test_list/', views.device_test_list, name='device_test_list'),
     path('pcb_test_list/', views.pcb_test_list, name='pcb_test_list'),
-    path('', views.test_runner, name='index')
+    path('', views.test_runner, name='index'),
+    path('api/device-add', views.api_device_add, name='api_device_add'),
+    path('api/pcb-add', views.api_pcb_add, name='api_pcb_add')
 ]

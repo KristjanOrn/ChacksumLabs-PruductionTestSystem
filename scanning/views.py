@@ -13,7 +13,7 @@ def device_list(request):
     latest = DeviceTest.objects.filter(device_id=OuterRef('pk')
                     ).order_by('-test_date')[:1]
 
-    devices = BlindsDriverPcb.objects.annotate(
+    devices = BlindsDriver.objects.annotate(
         test_id=Subquery(latest.values('test_id'), output_field=IntegerField()),
         results=Subquery(latest.values('results'), output_field=BooleanField()),
         test_date=Subquery(latest.values('test_date'), output_field=DateTimeField())

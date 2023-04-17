@@ -1,3 +1,49 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{title}}{% endblock %}
+{% block scripts %}
+<!-- <script src="testing/static/js/test_runner.js"></script> -->
+<script src="{% static 'js/test_runner.js' %}"></script>
+{% endblock %}
+{% block content%}
+<div class="ui container">
+    <div class="ui grid">
+        <div class="column six wide left floated">
+            <div class="ui large header" style="margin-top: 54px;">Device Test</div>
+            <form class="ui form">
+                <div class="field">
+                <label>Dvice ID</label>
+                <input type="text" name="device_id" placeholder="Enter DUT ID">
+                </div>
+                <div class="field">
+                <label>PCB ID</label>
+                <input type="text" name="device_pcb_id" placeholder="Enter DUT PCB ID">
+                </div>
+                <div class="field">
+                <div class="ui checkbox">
+                    <input type="checkbox" tabindex="0" name="device_results">
+                    <label>Tessed passed</label>
+                </div>
+                </div>
+                <button class="ui button" type="button" id="submit_device_test">Submit test</button>
+            </form>
+        </div>
+        <div class="column six wide right floated">
+            <div class="ui large header" style="margin-top: 54px;">PCB test</div>
+            <form class="ui form">
+                <div class="field">
+                <label>Dvice ID</label>
+                <input type="text" name="pcb-id" placeholder="Enter DUT ID">
+                </div>
+                <div class="field">
+                <div class="ui checkbox">
+                    <input type="checkbox" tabindex="0" name="pcb_results">
+                    <label>Tessed passed</label>
+                </div>
+                </div>
+                <button class="ui button" type="button" id="submit_pcb_test">Submit test</button>
+            </form>
+        </div>
+    </div>        
+</div>
+{% endblock%}

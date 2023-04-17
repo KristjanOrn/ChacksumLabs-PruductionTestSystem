@@ -2,6 +2,8 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.template import loader
 from .models import DeviceTest, PcbTest
+from scanning.models import BlindsDriver, BlindsDriverPcb, DeviceStatus
+from django.views.decorators.csrf import csrf_exempt
 # Create your views here.
 
 def device_test_list(request):
@@ -25,4 +27,43 @@ def pcb_test_list(request):
     return HttpResponse(template.render(context, request))
 
 def test_runner(request):
-    return render(request, 'testing/test_runner.html', {})
+    print("Test runner page")
+    title = "Test Runner"
+    return render(request, 'testing/test_runner.html', {'title': title})
+
+@csrf_exempt
+def api_device_add(request):
+
+    dut_device_id = request.POST['device_id']
+    dut_pcb_id = request.POST['pcb_id']
+
+    if not DeviceStatus.objects.filter(status='production').exists():
+            status = DeviceStatus.objects.create(status='production')
+            status.save()
+
+    if not BlindsDriver.objects.filter(device_id=dut_device_id).exists():
+        print("Creating new device entry")
+        device_data = BlindsDriver.objects.create(
+            #ForeignKey's
+            pcb_id = BlindsDriverPcb.objects.get(pcb_id=dut_pcb_id),
+            status = DeviceStatus.objects.get(status='production')
+        )
+
+        device_data.save()
+
+
+
+    test_data = DeviceTest.objects.create(
+        # ForeignKey's
+        device_id = BlindsDriver.objects.get(device_id=dut_device_id)
+    )
+    
+    if request.POST['results'] == 'on':
+        test_data.results = True
+
+    test_data.save()
+
+    return HttpResponse('ok')
+
+def api_pcb_add(request):
+    return HttpResponse('ok')

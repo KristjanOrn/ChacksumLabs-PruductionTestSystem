@@ -13,7 +13,7 @@ class DeviceStatus(models.Model):
 class BlindsDriverPcb(models.Model):
     pcb_id = models.AutoField(primary_key=True)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
-    date_of_mfg = models.DateTimeField('Date of manufacturing')
+    date_of_mfg = models.DateTimeField('Date of manufacturing', default=timezone.now)
 
     def mfg_date(self):
         return self.date_of_mfg
@@ -24,7 +24,7 @@ class BlindsDriverPcb(models.Model):
 class BlindsDriver(models.Model):
     device_id = models.AutoField(primary_key=True)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
-    date_of_mfg = models.DateTimeField('date of manufacturing')
+    date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now)
     pcb_id  = models.ForeignKey(BlindsDriverPcb, on_delete=models.CASCADE)
 
     def mfg_date(self):
