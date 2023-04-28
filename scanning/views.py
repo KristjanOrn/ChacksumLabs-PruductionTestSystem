@@ -1,13 +1,22 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.template import loader
-from .models import BlindsDriver, BlindsDriverPcb
+from .models import BlindsDriver, BlindsDriverPcb, Scans
 from testing.models import PcbTest, DeviceTest
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
 # Create your views here.
 
 def index(request):
-    return render(request, 'scanning/index.html', {})
+    scans = Scans.objects.all()
+    title = 'Scanner'
+    context = {
+        'scanns': scans,
+        'title': title,
+    }
+    return render(request, 'scanning/index.html', context)
+
+def scanner(request):
+    return render(request, 'scanning/scanner.html', {})
 
 def device_list(request):
     latest = DeviceTest.objects.filter(device_id=OuterRef('pk')
@@ -43,3 +52,4 @@ def pcb_list(request):
         'title' : title,
     }
     return HttpResponse(template.render(context, request))
+

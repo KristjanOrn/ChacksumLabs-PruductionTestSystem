@@ -1,3 +1,36 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{title}}{% endblock %}
+{% block scripts %}
+<style>
+  td,th { padding: 6px !important; }
+  body {padding-bottom: 10px; overflow-y: scroll !important;}
+  .button {margin-bottom: 10px !important;}
+</style>
+{% endblock %}
+{% block content %}
+<div class="ui container" style="margin-top: 10px;">
+    <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
+    <table class="ui striped table">
+        <thead>
+            <tr>
+                <th>Scann ID</th>
+                <th>Description</th>
+                <th>Scann date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in scanns %}
+                <tr>
+                    <td>{{i.scann_id}}</td>
+                    <td>{{i.description}}</td>
+                    <td>{{i.date}}</td>
+                    <td>{{i.status}}</td>
+                    <td></td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock%}

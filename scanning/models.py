@@ -2,6 +2,18 @@ from django.db import models
 from django.utils import timezone
 
 # Create your models here.
+
+
+class DeviceTypes(models.Model):
+    device_type_id = models.AutoField(primary_key=True)
+    device_type = models.CharField(max_length = 128)
+
+    def __str__(self):
+        return self.device_type
+    
+    def __int__(self):
+        return self.device_type_id
+    
 class DeviceStatus(models.Model):
     state_id = models.AutoField(primary_key=True)
     status  = models.CharField(max_length=40)
@@ -32,3 +44,13 @@ class BlindsDriver(models.Model):
     
     def id(self):
         return self.device_id
+    
+class Scans(models.Model):
+    scan_id = models.AutoField(primary_key=True)
+    description = models.TextField(default='')
+    date = models.DateTimeField('Date of Scann', default=timezone.now)
+    devices = models.TextField(default='')
+    status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
+    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
+
+

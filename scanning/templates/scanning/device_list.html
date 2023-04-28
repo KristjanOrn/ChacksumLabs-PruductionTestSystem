@@ -31,7 +31,13 @@
                     <td>{{i.pcb_id.pcb_id}}</td>
                     <td>{{i.date_of_mfg}}</td>
                     <td>{{i.status}}</td>
-                    <td>{{i.results}}</td>
+                    <td>
+                        {% if i.results%}
+                            <i class="ui big green check circle icon"></i><b>Passed</b>
+                        {% else %}
+                            <i class="ui big red times circle icon"></i><b>Failed</b>
+                        {% endif %}
+                    </td>
                     <td>{{i.test_id}}</td>
                     <td>{{i.test_date}}</td>
                     <td></td>

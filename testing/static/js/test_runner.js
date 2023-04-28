@@ -1,57 +1,47 @@
-$(document).ready(function(){
+function load_config(config){
+/*
+ * Reads configeration
+ * verifyes configeration
+ * formats configeration for test runner
+*/
+    var error_in_config = false;
 
-    $("#submit_device_test").on('click', function(){
-        console.log("Device submit button pressed!");
-
-        $("#submit_device_test").attr("disabled", "disabled");
-
-        var formdata = new FormData();
-        formdata.append("device_id", $("[name='device_id']").val());
-        formdata.append("pcb_id", $("[name='device_pcb_id']").val());
-        formdata.append("results", $("[name='device_results']").checked());
+    return new Promise((resolve, reject)=>{
         
-        $.ajax({
-            url: 'api/device-add',
-            type: 'POST',
-            data: formdata,
-            contentType: false,
-            cache: false,
-            processData: false,
-            success: function(d) {
-                console.log(d);
-                if (d == "ok") {
-                    $("#submit_device_test").attr("disabled", null);
-                    location.reload();
-                }
-            }
-        }); 
+        if(!config.hasOwn('stages')){
+            error_in_config = true;
+            e = "Error in Test Config - Could not fined requiered entry 'stages' in config file";
+        }
+
+        if(!error_in_config){
+            console.log("Config sucksesfully loaded")
+            resolve(config);
+        }else{
+            reject(e);
+        }
     });
+};
 
-    $("#submit_pcb_test").on('click', function(){
-        console.log("PCB submit button pressed!");
+class TestRunner{
+    
 
-        $("#submit_pcb_test").attr("disabled", "disabled");
+    constructor(config, dut_id){
+        console.log("Test test instance created.");
 
-        var formdata = new FormData();
-        formdata.append("pcb_id", $("[name='pcb_id']").val());
-        formdata.append("results", $("[name='pcb_results']").val());
-        
-        $.ajax({
-            url: 'api/pcb-add',
-            type: 'POST',
-            data: formdata,
-            contentType: false,
-            cache: false,
-            processData: false,
-            success: function(d) {
-                console.log(d);
-                if (d == "ok") {
-                    $("#submit_pcb_test").attr("disabled", null);
-                    location.reload();
-                }
-            }
-        }); 
-    });
+    };
 
+    async run_tests(test_config, dut_id){
+        /*
+         * Initial call to start runner.
+         * 1. Reads config
+         * 2. Starts 
+        */ 
+        const config = await load_config(test_config);
+       
+        for( var i = 0; i<config.stages.lenght();i++){
+            console.log(config.stages[i]);
+        }
+        return(true);
+    };
+};
 
-});

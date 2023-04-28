@@ -3,47 +3,49 @@
 {% block title %}{{title}}{% endblock %}
 {% block scripts %}
 <!-- <script src="testing/static/js/test_runner.js"></script> -->
-<script src="{% static 'js/test_runner.js' %}"></script>
+<script src="{% static 'js/test_ui.js' %}"></script>
 {% endblock %}
 {% block content%}
 <div class="ui container">
-    <div class="ui grid">
-        <div class="column six wide left floated">
-            <div class="ui large header" style="margin-top: 54px;">Device Test</div>
-            <form class="ui form">
-                <div class="field">
-                <label>Dvice ID</label>
-                <input type="text" name="device_id" placeholder="Enter DUT ID">
+    <div class="ui large header" style="margin-top: 50px;">{{title}}</div>
+    <button class="ui button green" type="button" id="connect">Connect</button>
+    <table style="margin-top: 10px;">
+        <tr>
+            <td><b>Connected Device:</b></td><td id="connected_device">No device found</td>
+        </tr>
+    </table>
+    <form class="ui form">
+        <div class="field">
+            <div class="ui search selection dropdown" id="device_selection" style="margin-top: 10px;">
+                <input type="hidden" name="device_select">
+                <i class="dropdown icon"></i>
+                <div class="default text">Select DUT</div>
+                <div class="menu">
+                    {% for i in device_type %}
+                        {% if i.device_type_id != 0 %}
+                            <div class='item' data-value="{{ i.device_type_id }}">{{i.device_type}}</div>
+                        {% endif %}
+                    {% endfor %}
                 </div>
-                <div class="field">
-                <label>PCB ID</label>
-                <input type="text" name="device_pcb_id" placeholder="Enter DUT PCB ID">
-                </div>
-                <div class="field">
-                <div class="ui checkbox">
-                    <input type="checkbox" name="device_results">
-                    <label>Tessed passed</label>
-                </div>
-                </div>
-                <button class="ui button" type="button" id="submit_device_test">Submit test</button>
-            </form>
+            </div>
         </div>
-        <div class="column six wide right floated">
-            <div class="ui large header" style="margin-top: 54px;">PCB test</div>
-            <form class="ui form">
-                <div class="field">
-                <label>PCB ID</label>
-                <input type="text" name="pcb_id" placeholder="Enter DUT ID">
-                </div>
-                <div class="field">
-                <div class="ui checkbox">
-                    <input type="checkbox" tabindex="0" name="pcb_results">
-                    <label>Tessed passed</label>
-                </div>
-                </div>
-                <button class="ui button" type="button" id="submit_pcb_test">Submit test</button>
-            </form>
+        <div class="field">
+            <label>DUT ID</label>
+            <input type="text" name="dut_id" placeholder="Enter DUT ID">
         </div>
-    </div>        
+    </form>  
+    <button class="ui button blue left floated" style="margin-top: 15px;" type="button" id="run_test">Run Test</button>
+    <button class="ui button red right floated" style="margin-top: 15px;" type="button" id="cancel_test">Cancel Test</button>   
+
+    <table class="ui striped table" style="margin-top: 55px;">
+        <thead>
+            <tr>
+                <th class="left aligned">Test name</th>
+                <th class="left aligned">Description</th>
+                <th class="right aligned">Result</th>
+            </tr>
+        </thead>
+        <tbody id="test_table"></tbody>
+    </table>
 </div>
 {% endblock%}

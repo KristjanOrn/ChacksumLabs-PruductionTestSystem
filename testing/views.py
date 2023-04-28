@@ -1,9 +1,11 @@
 from django.shortcuts import render
 from django.http import HttpResponse
 from django.template import loader
-from .models import DeviceTest, PcbTest
-from scanning.models import BlindsDriver, BlindsDriverPcb, DeviceStatus
+from .models import DeviceTest, PcbTest, TestConfig
+from scanning.models import BlindsDriver, BlindsDriverPcb, DeviceStatus, DeviceTypes
 from django.views.decorators.csrf import csrf_exempt
+import json
+from ruamel.yaml import YAML
 # Create your views here.
 
 def device_test_list(request):
@@ -27,9 +29,10 @@ def pcb_test_list(request):
     return HttpResponse(template.render(context, request))
 
 def test_runner(request):
-    print("Test runner page")
+    device_type = DeviceTypes.objects.order_by('device_type_id')
     title = "Test Runner"
-    return render(request, 'testing/test_runner.html', {'title': title})
+    print(device_type)
+    return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_type})
 
 @csrf_exempt
 def api_device_add(request):
@@ -88,3 +91,11 @@ def api_pcb_add(request):
         test_data.results = True
     test_data.save()
     return HttpResponse('ok')
+
+def api_get_test_conf(request, device):
+    entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-updated')[0]
+    print(entry)
+    yaml = YAML(typ='safe')
+    test_config = yaml.load(entry.config)
+
+    return HttpResponse(json.dumps(test_config))
