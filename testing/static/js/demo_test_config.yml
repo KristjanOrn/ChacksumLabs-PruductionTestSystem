@@ -23,6 +23,7 @@ setup:
 # Example of a single test configeration
 test-1:
   stage: test-1
+  description: "Test descriptin for test-1"
   equipment:
    - pcb-testfixture
   var:

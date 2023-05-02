@@ -97,6 +97,7 @@ $(document).ready(function(){
       * formats configeration for test runner
       */
       var error_in_config = false;
+      var test_table_html = "";
               
       if(true){
         console.log(config);
@@ -110,6 +111,34 @@ $(document).ready(function(){
       }
     };
 
+    is_key_stage(stage){
+      if(stage === "equipment"){
+        console.log("Encountered key stage equipment");
+        return true;
+      }
+      if(stage === "stages"){
+        console.log("Encountered key stage Stages");
+        return true;
+      }
+      if(stage === "setup"){
+        console.log("Encountered key stage Setup");
+        return true;
+      }
+      if(stage === "print-label"){
+        console.log("Encountered key stage Print label");
+        return true;
+      }
+      return false;
+    }
+
+    run_stage(stage, stage_config){
+      if(this.is_key_stage(stage)){
+        return;
+      }
+      this.test_table_html = this.test_table_html + "<tr class='positive'><td>"+stage_config.stage+"</td><td>"+stage_config.description+" </td><td class='right aligned'>"+"Passed"+" </td></tr>";
+      $("#test_table").html(this.test_table_html);
+    }
+
     async run_tests(test_config, dut_id){
       /*
         * Initial call to start runner.
@@ -117,11 +146,11 @@ $(document).ready(function(){
         * 2. Starts 
       */ 
       //const config = await this.load_config(test_config);
-      for( var i = 0; i<Object.keys(test_config).lenght;i++){
-          console.log(config.stages[i]);
-      }
+      Object.keys(test_config).forEach((stage) => {
+        this.run_stage(stage, test_config[stage]);
+      });
       return(true);
-    };
+    };   
   };
   
 });
