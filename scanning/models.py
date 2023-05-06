@@ -21,8 +21,20 @@ class DeviceStatus(models.Model):
     def __str__(self):
         return self.status
     
+class Devices(models.Model):
+    device_id = models.AutoField(primary_key=True)
+    date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now)
+    status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
+    sub_assembly_id  = models.ForeignKey('self', on_delete=models.CASCADE, null=True)
+    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
 
-class BlindsDriverPcb(models.Model):
+    def mfg_date(self):
+        return self.date_of_mfg
+    
+    def id(self):
+        return self.device_id
+
+""" class BlindsDriverPcb(models.Model):
     pcb_id = models.AutoField(primary_key=True)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     date_of_mfg = models.DateTimeField('Date of manufacturing', default=timezone.now)
@@ -31,9 +43,9 @@ class BlindsDriverPcb(models.Model):
         return self.date_of_mfg
 
     def id(self):
-        return self.pcb_id
+        return self.pcb_id """
 
-class BlindsDriver(models.Model):
+""" class BlindsDriver(models.Model):
     device_id = models.AutoField(primary_key=True)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now)
@@ -43,7 +55,7 @@ class BlindsDriver(models.Model):
         return self.date_of_mfg
     
     def id(self):
-        return self.device_id
+        return self.device_id """
     
 class Scans(models.Model):
     scan_id = models.AutoField(primary_key=True)

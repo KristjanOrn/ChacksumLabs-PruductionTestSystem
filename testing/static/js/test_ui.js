@@ -51,7 +51,8 @@ $(document).ready(function(){
     $("#run_test").on('click', async function(){
       
       console.log("Run button pressed");
-    
+      var device_type = $("[name='device_select']").val();
+      console.log(device_type);
       var dut_id = $("[name='dut_id']").val();
       var test_config_id = $("[name='device_select'").val();;
 
@@ -59,10 +60,11 @@ $(document).ready(function(){
         $("#run_test").attr("disabled", "disabled");
         const test_config = await get_config(test_config_id);
         console.log(test_config);
-        const tester = new TestRunner(test_config, dut_id);
-        tester.run_tests(test_config, dut_id);
+        const tester = new TestRunner(test_config, dut_id, device_type);
+        tester.run_tests();
         $("#run_test").attr("disabled", null);
         delete tester;
+        $("[name='dut_id']").val('');
       }
     });
 
@@ -73,10 +75,15 @@ $(document).ready(function(){
     test_report = {};
     test_table_html = "";
     dut_id = 0;
+    device_type = 0;
+    test_config = "";
 
-    constructor(config, dut_id){
+
+    constructor(config, id, type){
       console.log("Test instance created.");
-      this.dut_id=dut_id;
+      this.dut_id=id;
+      this.test_config=config;
+      this.device_type = type;
     };
 
     // Not currently implimented/ used
@@ -144,15 +151,15 @@ $(document).ready(function(){
       console.log(this.test_report);
     }
 
-    async run_tests(test_config, dut_id){
+    async run_tests(){
       /*
         * Initial call to start runner.
         * 1. Reads config
         * 2. Starts each test stage
       */ 
       //const config = await this.load_config(test_config);
-      Object.keys(test_config).forEach((stage_name) => {
-        this.run_stage(stage_name, test_config[stage_name]);
+      Object.keys(this.test_config).forEach((stage_name) => {
+        this.run_stage(stage_name, this.test_config[stage_name]);
       });
       this.save_results(this.test_report);
     };
@@ -161,6 +168,7 @@ $(document).ready(function(){
 
       var formdata = new FormData();
       formdata.append("device_id", this.dut_id);
+      formdata.append("device_type", this.device_type);
       formdata.append("results", JSON.stringify(results));
 
       $.ajax({

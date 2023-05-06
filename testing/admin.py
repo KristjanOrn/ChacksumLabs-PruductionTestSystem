@@ -1,7 +1,6 @@
 from django.contrib import admin
-from .models import PcbTest,DeviceTest, TestConfig
+from .models import TestRuns, TestConfig
 
 # Register your models here.
-admin.site.register(PcbTest)
-admin.site.register(DeviceTest)
+admin.site.register(TestRuns)
 admin.site.register(TestConfig)
