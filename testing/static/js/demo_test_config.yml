@@ -1,42 +1,40 @@
 # Equipment requiered to performe test
 # This could be test fixtures, printer, external measurement equipment e.c.
 equipment: 
-  - pcb-testfixture
-  - label-printer
+  pcb-testfixture:
+    interface: serial
+    speed: 115200
 
-# Each stage / step of the testing prosidure is registered here
-# Each step is run in isolation and is a referance to the defined condigs below
-# The ordere of the tests is defined here
-stages:
-  - setup 
-  - test-1
-  - test-2
-  - test-3
-  - print-label
 
 # Optional configeration to setup test equipment or DUT
 setup:
-  stage: setup
+  equipment:
+    - pcb-testfixture
   script:
     - 'terminal command'
   
 # Example of a single test configeration
 test-1:
-  stage: test-1
   description: "Test descriptin for test-1"
-  equipment:
-   - pcb-testfixture
+  equipment: pcb-testfixture
+  # Variables can be max and min or equale, if none the test is passed on 'ok' responce
   var:
-    val-1: 10
-    val-2: 3
-    delay: 100
+    max: 10
+    min: 3
+    # or
+    equal: 6
+    # Test timeout on test section, can be used for user input
+    timeout: 14
+  # Device should return 'ok' on succsefull command
+  # Setup enables periferals and navigates the serial interface to the periferal under test
   setup: 
     - "Commands to setup device for test"
+  # command that returns a value 
   test:
-    - "Test conditions"
+    - "Test command that returns value"
   destroy: 
     - "reset device setup for clean slate for next test"
-    
+  
 print-label:
   stage: print-label
   equipment:

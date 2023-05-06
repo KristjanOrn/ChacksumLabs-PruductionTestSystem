@@ -1,0 +1,23 @@
+{
+    "test_stage_1_name":{
+        "result": "passed/Failed",
+        "description": "Short test description",
+        "criteria": {
+            "max": 15,
+            "min": 5,
+            "timeout": 5
+        },
+        "val": "double, measured value",
+        "error": "Error message if problem running test"
+    },
+    "test_stage_2_name":{
+        "result": "passed/Failed",
+        "description": "Short test description",
+        "criteria": [
+            "High val, double",
+            "Low val, double"
+        ],
+        "val": "double, measured value",
+        "error": "Error message if problem running test"
+    }
+}

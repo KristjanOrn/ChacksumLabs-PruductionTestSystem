@@ -1,19 +1,18 @@
 $(document).ready(function(){
 
-    $("#submit_device_test").on('click', function(){
-        console.log("Device submit button pressed!");
-
-        /* const filters = [
-            { vendorId: 0x2341 }
-          ];
-          navigator.usb
-            .requestDevice({ filters })
-            .then((usbDevice) => {
-              console.log(`Product name: ${usbDevice.productName}`);
-            })
-            .catch((e) => {
-              console.error(`There is no device. ${e}`);
-            });
+    $("#connect_button").on('click', function(){
+        /* console.log("Connect button pressed!");
+        const filters = [
+          { vendorId: 0x2341 }
+        ];
+        navigator.usb
+          .requestDevice({ filters })
+          .then((usbDevice) => {
+            console.log(`Product name: ${usbDevice.productName}`);
+          })
+          .catch((e) => {
+            console.error(`There is no device. ${e}`);
+          });
 
         navigator.usb.getDevices().then((devices) => {
             console.log(`Total devices: ${devices.length}`);
@@ -22,30 +21,18 @@ $(document).ready(function(){
                 `Product name: ${device.productName}, serial number ${device.serialNumber}`
               );
             });
-          });  */
-
-        $("#submit_device_test").attr("disabled", "disabled");
-
-        var formdata = new FormData();
-        formdata.append("device_id", $("[name='device_id']").val());
-        formdata.append("pcb_id", $("[name='device_pcb_id']").val());
-        formdata.append("results", $("[name='device_results']").val());
+          });         
+         */
+          const usbVendorId = 0x2341;
+          navigator.serial
+            .requestPort({ filters: [{ usbVendorId }] })
+            .then((port) => {
+              // Connect to `port` or add it to the list of available ports.
+            })
+            .catch((e) => {
+              // The user didn't select a port.
+            });
         
-        $.ajax({
-            url: 'api/device-add',
-            type: 'POST',
-            data: formdata,
-            contentType: false,
-            cache: false,
-            processData: false,
-            success: function(d) {
-                console.log(d);
-                if (d == "ok") {
-                    $("#submit_device_test").attr("disabled", null);
-                    location.reload();
-                }
-            }
-        }); 
     });
 
     async function get_config(test_config_id){
@@ -58,14 +45,16 @@ $(document).ready(function(){
             }
         });
       });
+      
     }
-
+ 
     $("#run_test").on('click', async function(){
+      
       console.log("Run button pressed");
     
       var dut_id = $("[name='dut_id']").val();
       var test_config_id = $("[name='device_select'").val();;
-      
+
       if(test_config_id!=0 && dut_id!=''){
         $("#run_test").attr("disabled", "disabled");
         const test_config = await get_config(test_config_id);
@@ -73,23 +62,24 @@ $(document).ready(function(){
         const tester = new TestRunner(test_config, dut_id);
         tester.run_tests(test_config, dut_id);
         $("#run_test").attr("disabled", null);
+        delete tester;
       }
     });
 
-
-
     $('.ui.dropdown').dropdown();
 
-
-
   class TestRunner{
-      
+
+    test_report = {};
+    test_table_html = "";
+    dut_id = 0;
 
     constructor(config, dut_id){
-      console.log("Test test instance created.");
-
+      console.log("Test instance created.");
+      this.dut_id=dut_id;
     };
 
+    // Not currently implimented/ used
     async load_config(config){
       /*
       * Reads configeration
@@ -97,7 +87,7 @@ $(document).ready(function(){
       * formats configeration for test runner
       */
       var error_in_config = false;
-      var test_table_html = "";
+      
               
       if(true){
         console.log(config);
@@ -116,10 +106,6 @@ $(document).ready(function(){
         console.log("Encountered key stage equipment");
         return true;
       }
-      if(stage === "stages"){
-        console.log("Encountered key stage Stages");
-        return true;
-      }
       if(stage === "setup"){
         console.log("Encountered key stage Setup");
         return true;
@@ -131,26 +117,66 @@ $(document).ready(function(){
       return false;
     }
 
-    run_stage(stage, stage_config){
-      if(this.is_key_stage(stage)){
+    run_stage(stage_name, stage_config){
+      if(this.is_key_stage(stage_name)){
         return;
       }
-      this.test_table_html = this.test_table_html + "<tr class='positive'><td>"+stage_config.stage+"</td><td>"+stage_config.description+" </td><td class='right aligned'>"+"Passed"+" </td></tr>";
+      
+      this.write_results("Passed", stage_name, stage_config, 10, "");
+      
+            
+      this.test_table_html = this.test_table_html + "<tr class='positive'><td>"+stage_name+"</td><td>"+stage_config.description+" </td><td class='right aligned'>"+"Passed"+" </td></tr>";
       $("#test_table").html(this.test_table_html);
+    }
+
+    async write_results(test_result, stage_name, stage_config, value, e){
+      let results = {
+        [stage_name]:{
+          result: test_result,
+          description: stage_config.description,
+          criteria: stage_config.var,
+          val: value,
+          error: e
+        }
+      };
+      console.log("report");
+      this.test_report = Object.assign(this.test_report, results);
+      console.log(this.test_report);
     }
 
     async run_tests(test_config, dut_id){
       /*
         * Initial call to start runner.
         * 1. Reads config
-        * 2. Starts 
+        * 2. Starts each test stage
       */ 
       //const config = await this.load_config(test_config);
-      Object.keys(test_config).forEach((stage) => {
-        this.run_stage(stage, test_config[stage]);
+      Object.keys(test_config).forEach((stage_name) => {
+        this.run_stage(stage_name, test_config[stage_name]);
       });
-      return(true);
-    };   
+      this.save_results(this.test_report);
+    };
+    
+    async save_results(results){
+
+      var formdata = new FormData();
+      formdata.append("device_id", this.dut_id);
+      formdata.append("results", JSON.stringify(results));
+
+      $.ajax({
+        url: 'api/device-add',
+        type: 'POST',
+        data: formdata,
+        contentType: false,
+        cache: false,
+        processData: false,
+        success: function(d) {
+            console.log(d);
+            if (d == "ok") {
+
+            }
+        }
+    });
+    }
   };
-  
 });

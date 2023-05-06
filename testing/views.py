@@ -37,8 +37,15 @@ def test_runner(request):
 @csrf_exempt
 def api_device_add(request):
 
+    """ Adds test results to data, if device does not exist 
+        in database a new entry will be created.
+        Device status will be sett to 'Production' automaticly 
+        after test compleating
+        Creates 'production' status if not in status database table
+    """
+
     dut_device_id = request.POST['device_id']
-    dut_pcb_id = request.POST['pcb_id']
+    test_report = json.loads(request.POST['results'])
 
     if not DeviceStatus.objects.filter(status='production').exists():
             status = DeviceStatus.objects.create(status='production')
@@ -48,7 +55,7 @@ def api_device_add(request):
         print("Creating new device entry")
         device_data = BlindsDriver.objects.create(
             #ForeignKey's
-            pcb_id = BlindsDriverPcb.objects.get(pcb_id=dut_pcb_id),
+            pcb_id = BlindsDriverPcb.objects.get(pcb_id=1), #allways assigns PCB_ID = 1, need to improve implimentation
             status = DeviceStatus.objects.get(status='production')
         )
         device_data.save()
@@ -57,9 +64,7 @@ def api_device_add(request):
         # ForeignKey's
         device_id = BlindsDriver.objects.get(device_id=dut_device_id)
     )
-    
-    if request.POST['results'] == 'on':
-        test_data.results = True
+    test_data.report=json.dumps(test_report)
     test_data.save()
     return HttpResponse('ok')
 
