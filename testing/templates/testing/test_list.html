@@ -16,9 +16,10 @@
             <tr>
                 <th>Test ID</th>
                 <th>DUT ID</th>
+                <th>Device type</th>
                 <th>Result</th>
-                <th>Errors</th>
                 <th>Test Date</th>
+                <th>Conf. rev.</th>
             </tr>
         </thead>
         <tbody>
@@ -26,6 +27,7 @@
                 <tr>
                     <td>{{i.test_id}}</td>
                     <td>{{i.device_id.device_id}}{{i.pcb_id.pcb_id}}</td>
+                    <td>{{i.device_type}}</td>
                     <td>
                         {% if i.results%}
                             <i class="ui big green check circle icon"></i><b>Passed</b>
@@ -33,8 +35,8 @@
                             <i class="ui big red times circle icon"></i><b>Failed</b>
                         {% endif %}
                     </td>
-                    <td></td>
                     <td>{{i.test_date}}</td>
+                    <td>{{i.test_conf_rev.revision}}</td>
                 </tr>
             {% endfor %}
         </tbody>
