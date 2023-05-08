@@ -53,18 +53,18 @@ $(document).ready(function(){
       console.log("Run button pressed");
       var device_type = $("[name='device_select']").val();
       console.log(device_type);
-      var dut_id = $("[name='dut_id']").val();
+      //var dut_id = $("[name='dut_id']").val();
       var test_config_id = $("[name='device_select'").val();;
 
-      if(test_config_id!=0 && dut_id!=''){
+      if(test_config_id!=0){
         $("#run_test").attr("disabled", "disabled");
         const test_config = await get_config(test_config_id);
         console.log(test_config);
-        const tester = new TestRunner(test_config, dut_id, device_type);
+        const tester = new TestRunner(test_config, device_type);
         tester.run_tests();
         $("#run_test").attr("disabled", null);
         delete tester;
-        $("[name='dut_id']").val('');
+        //$("[name='dut_id']").val('');
       }
     });
 
@@ -79,11 +79,11 @@ $(document).ready(function(){
     test_config = "";
 
 
-    constructor(config, id, type){
+    constructor(config, type){
       console.log("Test instance created.");
-      this.dut_id=id;
       this.test_config=config;
       this.device_type = type;
+      $("#test_table").html(this.test_table_html);
     };
 
     // Not currently implimented/ used
@@ -108,13 +108,45 @@ $(document).ready(function(){
       }
     };
 
-    is_key_stage(stage){
+    async get_devce_id(){
+      return new Promise((resolve, reject)=>{
+        var formdata = new FormData();
+        formdata.append("device_type", this.device_type);
+        console.log("Identifying");
+        $.ajax({
+          url: 'api/get_new_id',
+          type: 'POST',
+          data: formdata,
+          contentType: false,
+          processData: false,
+          success: function(id) {
+              console.log(id);
+              resolve(id);
+          }
+        });
+        console.log("Done Identifying");
+      });
+    }
+
+    async identify(config){
+      // check if device has ID
+      // get ID from back end with ajax request
+      // if no ID get sub assembly IDs from device under test.
+      this.dut_id = await this.get_devce_id();
+    }
+
+    async is_key_stage(stage, stage_config){
       if(stage === "equipment"){
         console.log("Encountered key stage equipment");
         return true;
       }
       if(stage === "setup"){
         console.log("Encountered key stage Setup");
+        return true;
+      }
+      if(stage === "identify"){
+        console.log("Encountered key stage identify");
+        await this.identify(stage_config);
         return true;
       }
       if(stage === "print-label"){
@@ -124,48 +156,35 @@ $(document).ready(function(){
       return false;
     }
 
-    run_stage(stage_name, stage_config){
-      if(this.is_key_stage(stage_name)){
+    async run_stage(stage_name, stage_config){
+      if(await this.is_key_stage(stage_name, stage_config)){
         return;
       }
-      
-      this.write_results("Passed", stage_name, stage_config, 10, "");
-      
+      console.log("Running test: "+stage_name);
+      await this.write_results("Passed", stage_name, stage_config, 10, "",5);
             
       this.test_table_html = this.test_table_html + "<tr class='positive'><td>"+stage_name+"</td><td>"+stage_config.description+" </td><td class='right aligned'>"+"Passed"+" </td></tr>";
       $("#test_table").html(this.test_table_html);
     }
 
-    async write_results(test_result, stage_name, stage_config, value, e){
+    async write_results(test_result, stage_name, stage_config, value, e, time){
       let results = {
         [stage_name]:{
           result: test_result,
           description: stage_config.description,
           criteria: stage_config.var,
           val: value,
-          error: e
+          error: e,
+          runtime: time
         }
       };
-      console.log("report");
+
       this.test_report = Object.assign(this.test_report, results);
       console.log(this.test_report);
     }
-
-    async run_tests(){
-      /*
-        * Initial call to start runner.
-        * 1. Reads config
-        * 2. Starts each test stage
-      */ 
-      //const config = await this.load_config(test_config);
-      Object.keys(this.test_config).forEach((stage_name) => {
-        this.run_stage(stage_name, this.test_config[stage_name]);
-      });
-      this.save_results(this.test_report);
-    };
     
     async save_results(results){
-
+      console.log("Saving results to database...");
       var formdata = new FormData();
       formdata.append("device_id", this.dut_id);
       formdata.append("device_type", this.device_type);
@@ -184,7 +203,24 @@ $(document).ready(function(){
 
             }
         }
-    });
+      });
     }
+
+    async run_tests(){
+      /*
+        * Initial call to start runner.
+        * 1. Reads config
+        * 2. Starts each test stage
+      */ 
+      //const config = await this.load_config(test_config);
+      Object.keys(this.test_config).forEach(async (stage_name) => {
+        await this.run_stage(stage_name, this.test_config[stage_name]);
+      });
+      setTimeout(async () => {
+        await this.save_results(this.test_report);
+      },500)
+
+    }
+
   };
 });

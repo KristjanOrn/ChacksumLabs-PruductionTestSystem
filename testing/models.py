@@ -15,7 +15,6 @@ class TestConfig(models.Model):
     def __int__(self):
         return self.revision
     
-
 class TestRuns(models.Model):
     test_id = models.AutoField(primary_key=True)
     device_id = models.ForeignKey(Devices, on_delete=models.CASCADE)

@@ -1,12 +1,15 @@
 from django.db import models
 from django.utils import timezone
+from django.core.exceptions import ValidationError
+
 
 # Create your models here.
-
 
 class DeviceTypes(models.Model):
     device_type_id = models.AutoField(primary_key=True)
     device_type = models.CharField(max_length = 128)
+    lowest_id = models.IntegerField()
+    highest_id = models.IntegerField()
 
     def __str__(self):
         return self.device_type
@@ -14,15 +17,27 @@ class DeviceTypes(models.Model):
     def __int__(self):
         return self.device_type_id
     
+    def validate_id_range(self, low,high):
+        if low > high:
+            raise ValidationError('Highest ID must be greater than Lowest ID')
+    
+    def clean(self):
+        self.validate_id_range(self.lowest_id, self.highest_id)
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
+    
+    
 class DeviceStatus(models.Model):
     state_id = models.AutoField(primary_key=True)
     status  = models.CharField(max_length=40)
 
     def __str__(self):
         return self.status
-    
 class Devices(models.Model):
-    device_id = models.AutoField(primary_key=True)
+    device_id = models.IntegerField(unique=True, editable=False)
     date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     sub_assembly_id  = models.ForeignKey('self', on_delete=models.CASCADE, null=True)

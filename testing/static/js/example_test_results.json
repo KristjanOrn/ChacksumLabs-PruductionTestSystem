@@ -8,7 +8,8 @@
             "timeout": 5
         },
         "val": "double, measured value",
-        "error": "Error message if problem running test"
+        "error": "Error message if problem running test",
+        "runtime": 4.3 
     },
     "test_stage_2_name":{
         "result": "passed/Failed",
@@ -18,6 +19,7 @@
             "Low val, double"
         ],
         "val": "double, measured value",
-        "error": "Error message if problem running test"
+        "error": "Error message if problem running test",
+        "runtime": 2.3
     }
 }
