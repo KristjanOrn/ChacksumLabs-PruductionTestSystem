@@ -200,7 +200,15 @@ $(document).ready(function(){
         success: function(d) {
             console.log(d);
             if (d == "ok") {
-
+              $.uiAlert({
+                textHead: 'Test run succsesfully saved', // header
+                text: '', // Text
+                bgcolor: '#19c3aa', // background-color
+                textcolor: '#fff', // color
+                position: 'bottom-right',// position . top And bottom ||  left / center / right
+                icon: 'checkmark box', // icon in semantic-UI
+                time: 3, // time
+                  });
             }
         }
       });
