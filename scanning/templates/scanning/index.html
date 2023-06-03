@@ -11,6 +11,9 @@
 {% block content %}
 <div class="ui container" style="margin-top: 10px;">
     <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
+    <a href="{% url 'scanning:scanner' %}">
+        <div class="ui left floated small primary labeled icon button" id="new_scann"><i class="map outline icon"></i>New Scann</div>
+      </a>
     <table class="ui striped table">
         <thead>
             <tr>

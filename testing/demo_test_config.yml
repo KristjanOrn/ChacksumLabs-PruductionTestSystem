@@ -26,6 +26,8 @@ identify:
       - "Settup commands to request device ID"
     get:
       - "Command that returns device ID or 'null' if no ID set"
+    set:
+      - "Command to open device for setting device ID, Device should accept an ID string after this command "
   sub-asssembly-1: # no requierment on sub assembly name
     setup:
       - "Setup commands to request sub assembly ID"

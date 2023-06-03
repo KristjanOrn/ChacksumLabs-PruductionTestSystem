@@ -7,11 +7,12 @@
   body {padding-bottom: 10px; overflow-y: scroll !important;}
   .button {margin-bottom: 10px !important;}
 </style>
+<script src="{% static 'js/test_list.js' %}"></script>
 {% endblock %}
 {% block content %}
 <div class="ui container" style="margin-top: 10px;">
     <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
-    <table class="ui striped table">
+    <table class="ui striped table selectable">
         <thead>
             <tr>
                 <th>Test ID</th>
@@ -26,7 +27,7 @@
             {% for i in test_list %}
                 <tr>
                     <td>{{i.test_id}}</td>
-                    <td>{{i.device_id.device_id}}{{i.pcb_id.pcb_id}}</td>
+                    <td>{{i.device_id.device_id}}</td>
                     <td>{{i.device_type}}</td>
                     <td>
                         {% if i.results%}
@@ -42,8 +43,10 @@
         </tbody>
     </table>
 </div>
-
-
-
+<div class="ui sidebar right">
+    <div class="ui segment">
+      <p>This is the sidebar content</p>
+    </div>
+</div>
 {% endblock %}
     

@@ -16,11 +16,11 @@
         <thead>
             <tr>
                 <th>Device ID</th>
-                <th>PCB ID</th>
+                <th>Device Type</th>
+                <th>Sub Assembly ID</th>
                 <th>Mfg date</th>
                 <th>Status</th>
                 <th>Test result</th>
-                <th>Test ID</th>
                 <th>Test Date</th>
             </tr>
         </thead>
@@ -28,7 +28,14 @@
             {% for i in devices %}
                 <tr>
                     <td>{{i.device_id}}</td>
-                    <td>{{i.pcb_id.pcb_id}}</td>
+                    <td>{{i.device_type}}</td>
+                    <td>
+                        {% if i.sub_assembly_id == None %}
+                            N/A
+                        {% else %}
+                            {{i.sub_assembly_id.device_id}}
+                        {% endif %}
+                    </td>
                     <td>{{i.date_of_mfg}}</td>
                     <td>{{i.status}}</td>
                     <td>
@@ -38,7 +45,6 @@
                             <i class="ui big red times circle icon"></i><b>Failed</b>
                         {% endif %}
                     </td>
-                    <td>{{i.test_id}}</td>
                     <td>{{i.test_date}}</td>
                     <td></td>
                 </tr>
@@ -46,6 +52,5 @@
         </tbody>
     </table>
 </div>
-
 {% endblock %}
     

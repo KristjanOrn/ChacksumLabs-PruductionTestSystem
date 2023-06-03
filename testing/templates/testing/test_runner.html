@@ -3,15 +3,18 @@
 {% block title %}{{title}}{% endblock %}
 {% block scripts %}
 <!-- <script src="testing/static/js/test_runner.js"></script> -->
-<script src="{% static 'js/test_ui.js' %}"></script>
+<script src="{% static 'js/test_ui.js' %}" type="module"></script>
 {% endblock %}
 {% block content%}
 <div class="ui container">
     <div class="ui large header" style="margin-top: 50px;">{{title}}</div>
     <button class="ui button green" type="button" id="connect_button">Connect</button>
     <table style="margin-top: 10px;">
-        <tr>
+        <!-- <tr>
             <td><b>Connected Device:</b></td><td id="connected_device">No device found</td>
+        </tr> -->
+        <tr>
+            <td><b>Status:</b></td><td id="connection_status">Disconnected</td>
         </tr>
     </table>
     <form class="ui form">
@@ -36,7 +39,7 @@
     <table class="ui striped table" style="margin-top: 55px;">
         <thead>
             <tr>
-                <th>Test name</th>
+                <th>Test stage</th>
                 <th>Description</th>
                 <th class="right aligned">Result</th>
             </tr>
