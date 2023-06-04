@@ -1,16 +1,30 @@
-# Pull base image
-FROM python:3.10.4-slim-bullseye
+# Base image
+FROM python:3.11.1
 
 # Set environment variables
-ENV PIP_DISABLE_PIP_VERSION_CHECK 1
-ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE 1
 
 # Set work directory
-WORKDIR /code
+WORKDIR /app
 
 # Install dependencies
-COPY . .
+COPY requirements.txt .
 RUN pip install -r requirements.txt
 
-CMD python manage.py runserver 0.0.0.0:8000
+# Copy project files
+COPY . .
+
+# Collect static files
+RUN python manage.py collectstatic --noinput
+
+# Run migrations
+RUN python manage.py makemigrations scanning
+RUN python manage.py makemigrations testing
+RUN python manage.py migrate
+
+# Expose port (change if necessary)
+EXPOSE 8000
+
+# Start the application
+CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
