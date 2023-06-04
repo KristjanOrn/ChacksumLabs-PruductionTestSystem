@@ -1,0 +1,33 @@
+stages:
+  - test
+  - release
+
+test-job:
+  stage: test
+  image: python:3.11.1
+  script:
+    - echo "Installing requirements..."
+    - pip install -r requirements.txt
+    - echo "Running unit tests..."
+    - python manage.py test budget
+    - echo "Checking the server..."
+    - python manage.py runserver &
+    - sleep 10
+    - curl -sSf http://localhost:8000 > /dev/null && echo "Server is Up"
+    - sudo pkill python
+    - deactivate
+    - echo "All tests successfully passed."
+
+variables:
+  CONTAINER_IMAGE: $CI_REGISTRY_IMAGE:$CI_PIPELINE_IID
+
+release-job:
+  stage: release
+  image: python:3.11.1
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+    - docker build -t $CONTAINER_IMAGE .
+    - docker push $CONTAINER_IMAGE
+  after_script:
+    - docker logout
