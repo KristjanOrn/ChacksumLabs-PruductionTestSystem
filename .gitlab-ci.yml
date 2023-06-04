@@ -7,9 +7,8 @@ build-job:
   stage: build
   image: python:3.11.1
   script:
-    - pip install virtualenv
     - echo "creating virtual environment for the project..."
-    - virtualenv $(pwd)/venv
+    - python -m venv $(pwd)/venv
     - source $(pwd)/venv/bin/activate
     - echo "Installing requirements..."
     - pip install -r requirements.txt
