@@ -6,6 +6,7 @@ stages:
 build-job:
   stage: build
   script:
+    - pip install virtualenv
     - echo "creating virtual environment for the project..."
     - virtualenv $(pwd)/venv
     - source $(pwd)/venv/bin/activate
