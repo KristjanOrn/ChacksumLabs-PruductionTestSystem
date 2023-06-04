@@ -1,28 +1,13 @@
 stages:
-  - build
   - test
   - release
-
-build-job:
-  stage: build
-  image: python:3.11.1
-  script:
-    - echo "creating virtual environment for the project..."
-    - python -m venv $(pwd)/venv
-    - source $(pwd)/venv/bin/activate
-    - echo "Installing requirements..."
-    - pip install -r requirements.txt
-    - deactivate
-  artifacts:
-    paths:
-      - $(pwd)/venv
 
 test-job:
   stage: test
   image: python:3.11.1
   script:
-    - echo "Activating virtual environment..."
-    - source $(pwd)/venv/bin/activate
+    - echo "Installing requirements..."
+    - pip install -r requirements.txt
     - echo "Running unit tests..."
     - python manage.py test budget
     - echo "Checking the server..."
