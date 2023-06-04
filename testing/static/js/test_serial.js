@@ -81,7 +81,6 @@ class Serial {
       const dataToSend = new TextEncoder().encode(data);
       await this.writer.write(dataToSend);
       await this.writer.ready;
-      console.log("Data written:", data);
       return true;
     } catch (error) {
       console.error("Error while writing:", error);

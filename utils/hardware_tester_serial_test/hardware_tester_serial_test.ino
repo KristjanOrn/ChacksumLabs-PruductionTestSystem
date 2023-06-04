@@ -47,5 +47,8 @@ void run_command(String command){
     String id = get_serial_input();
     device_id = id.toInt();
     Serial.println("ok");
+  }else if(command == "test"){
+    Serial.println(10);
   }
+
 }

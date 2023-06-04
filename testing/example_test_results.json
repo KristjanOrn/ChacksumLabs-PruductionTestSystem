@@ -1,4 +1,9 @@
 {
+    "identify":{
+        "first_test":true,
+        "id":2000123,
+        "run_time": 10
+    },
     "test_stage_1_name":{
         "result": "passed/Failed",
         "description": "Short test description",

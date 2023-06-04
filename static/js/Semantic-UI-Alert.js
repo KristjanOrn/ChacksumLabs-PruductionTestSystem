@@ -1,8 +1,8 @@
 
 $.uiAlert = function(options) {
   var setUI = $.extend({
-    textHead: 'Your user registration was successful.',
-    text: 'You may now log-in with the username you have chosen',
+    textHead: '',
+    text: '',
     textcolor: '#19c3aa',
     bgcolors: '#fff',
     position: 'top-right',

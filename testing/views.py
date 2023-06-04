@@ -11,7 +11,7 @@ from django.db.models import Max
 # Create your views here.
 
 def device_test_list(request):
-    test_list = TestRuns.objects.order_by('test_date')
+    test_list = TestRuns.objects.order_by('-test_date')
     template = loader.get_template('testing/test_list.html')
     title = 'Device Testreports'
     context = {
@@ -40,7 +40,13 @@ def api_device_add(request):
     device_type = request.POST['device_type']
     print("Device type:" + str(device_type))
     print("devce id: " + str(dut_device_id))
-    test_report = json.loads(request.POST['results'])
+    test_report = json.loads(request.POST['report'])
+    if request.POST['result'] == "true":
+        result = True
+    else:
+        result = False
+         
+    print(result)
 
     if not DeviceStatus.objects.filter(status='production').exists():
             status = DeviceStatus.objects.create(status='production')
@@ -63,6 +69,7 @@ def api_device_add(request):
         device_type = DeviceTypes.objects.get(device_type_id = device_type)
     )
     test_data.report=json.dumps(test_report)
+    test_data.results=result
     test_data.save()
     return HttpResponse('ok')
 
