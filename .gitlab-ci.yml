@@ -15,7 +15,6 @@ test-job:
     - sleep 10
     - curl -sSf http://localhost:8000 > /dev/null && echo "Server is Up"
     - pkill python
-    - deactivate
     - echo "All tests successfully passed."
 
 variables:
