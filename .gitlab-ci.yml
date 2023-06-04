@@ -5,8 +5,8 @@ stages:
 
 build-job:
   stage: build
+  image: python:3.11.1
   script:
-    - pip install virtualenv
     - echo "creating virtual environment for the project..."
     - virtualenv $(pwd)/venv
     - source $(pwd)/venv/bin/activate
@@ -19,6 +19,7 @@ build-job:
 
 test-job:
   stage: test
+  image: python:3.11.1
   script:
     - echo "Activating virtual environment..."
     - source $(pwd)/venv/bin/activate
@@ -37,6 +38,7 @@ variables:
 
 release-job:
   stage: release
+  image: python:3.11.1
   before_script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
