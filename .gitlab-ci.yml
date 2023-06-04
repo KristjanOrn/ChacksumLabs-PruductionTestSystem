@@ -28,5 +28,3 @@ release-job:
   script:
     - docker build -t $CONTAINER_IMAGE .
     - docker push $CONTAINER_IMAGE
-  after_script:
-    - docker logout
