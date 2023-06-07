@@ -143,7 +143,7 @@ class TestRunner{
             return;
         }
       }
-      run_time = performance.now()-run_time;
+      run_time = Math.trunc(performance.now()-run_time);
       this.write_identify_results("identify", first_test, this.dut_id, run_time);
       this.write_to_table("Identify", "Assigne or get ID from DUT", "",true);
     }
@@ -214,13 +214,13 @@ class TestRunner{
                     throw new Error(res.error);
                 }
             }
-            run_time = performance.now()-run_time;
+            run_time = Math.trunc(performance.now()-run_time);
             await this.write_results("Passed", stage_name, stage_config, Number(value.data), "",run_time);
             this.write_to_table(stage_name, stage_config.description, "",true);
         }catch(error){
-            run_time = performance.now()-run_time;
-            await this.write_results("Failed", stage_name, stage_config, Number(value.data), error,run_time);
-            this.write_to_table(stage_name, stage_config.description, error,false);
+            run_time = Math.trunc(performance.now()-run_time);
+            await this.write_results("Failed", stage_name, stage_config, Number(value.data), error.message,run_time);
+            this.write_to_table(stage_name, stage_config.description, error.message,false);
             return;
         }
     }
@@ -253,7 +253,7 @@ class TestRunner{
             [stage_name]:{
                 first_test: first_test,
                 id: id,
-                run_time: time
+                runtime: time
             }
         }
         this.test_report = Object.assign(this.test_report, results);
@@ -266,7 +266,7 @@ class TestRunner{
             description: stage_config.description,
             criteria: stage_config.var,
             val: value,
-            error: e.message,
+            error: e,
             runtime: time
             }
         };

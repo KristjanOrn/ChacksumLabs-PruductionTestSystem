@@ -10,7 +10,6 @@
         "criteria": {
             "max": 15,
             "min": 5,
-            "timeout": 5
         },
         "val": "double, measured value",
         "error": "Error message if problem running test",

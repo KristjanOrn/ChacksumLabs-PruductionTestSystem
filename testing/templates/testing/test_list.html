@@ -10,42 +10,103 @@
 <script src="{% static 'js/test_list.js' %}"></script>
 {% endblock %}
 {% block content %}
-<div class="ui container" style="margin-top: 10px;">
-    <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
-    <table class="ui striped table selectable">
-        <thead>
-            <tr>
-                <th>Test ID</th>
-                <th>DUT ID</th>
-                <th>Device type</th>
-                <th>Result</th>
-                <th>Test Date</th>
-                <th>Conf. rev.</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for i in test_list %}
+<div class="ui sidebar right wide">
+    <div class="ui container" style="margin-top: 50px;"></div>
+        <table class="ui celled table">
+            <tbody>
                 <tr>
-                    <td>{{i.test_id}}</td>
-                    <td>{{i.device_id.device_id}}</td>
-                    <td>{{i.device_type}}</td>
-                    <td>
-                        {% if i.results%}
-                            <i class="ui big green check circle icon"></i><b>Passed</b>
-                        {% else %}
-                            <i class="ui big red times circle icon"></i><b>Failed</b>
-                        {% endif %}
-                    </td>
-                    <td>{{i.test_date}}</td>
-                    <td>{{i.test_conf_rev.revision}}</td>
+                    <th id="device_type">Device type</th>
+                    <th id="device_id">Device id</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                <tr>
+                    <th id="result">Result</th>
+                    <th id="test_id">Test ID</th>
+                </tr>
+                <tr>
+                    <th id="test_date">Date</th>
+                    <th id="conf_rev">Config rev</th>
+                </tr>
+            </tbody>
+        </table>
+        <table  class="ui celled structured table selectable" id="result-table">
+            <thead>
+                <tr>
+                    <th colspan='2'>Test name</th>
+                    <th colspan='2'>Description</th>
+                    <th colspan='2'>Result</th>
+                </tr>
+            </thead>
+            <tbody id="sidebar_result_table">
+                <tr class="positive">
+                    <td colspan='2'>Test1</td>
+                    <td colspan='2'>decriptoin 1</td>
+                    <td colspan='2'>Passed</td>
+                </tr>
+                <tr style="display:none" id="Test1r">
+                    <td colspan="1"></td>
+                    <td colspan='2'> 
+                        <b>Criteria</b>
+                        <div class="ui bulleted list">
+                            <div class="item">Max: 20</div>
+                            <div class="item">Min: 2</div>
+                        </div>
+                    </td>
+                    <td colspan='3'> 
+                        <div class="ui bulleted list">
+                            <div class="item">Value: 10</div>
+                            <div class="item">Run time: 4930 ms</div>
+                        </div>
+                    </td>
+                </tr>
+                <tr style="display:none" id="Test1e">
+                    <td colspan="1"></td>
+                    <td colspan="5">
+                        Error: Error message goes here
+                    </td>
+                </tr>
+                <tr class="positive">
+                    <td colspan='2'>Test2</td>
+                    <td colspan='2'>decriptoin 1</td>
+                    <td colspan='2'>Passed</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
-<div class="ui sidebar right">
-    <div class="ui segment">
-      <p>This is the sidebar content</p>
+<div class="ui pusher">
+    <div class="ui container" style="margin-top: 10px;">
+        <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
+        <table class="ui striped table selectable" id="test-table">
+            <thead>
+                <tr>
+                    <th>Test ID</th>
+                    <th>DUT ID</th>
+                    <th>Device type</th>
+                    <th>Result</th>
+                    <th>Test Date</th>
+                    <th>Conf. rev.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in test_list %}
+                    <tr>
+                        <td>{{i.test_id}}</td>
+                        <td>{{i.device_id.device_id}}</td>
+                        <td>{{i.device_type}}</td>
+                        <td>
+                            {% if i.results%}
+                                <i class="ui big green check circle icon"></i><b>Passed</b>
+                            {% else %}
+                                <i class="ui big red times circle icon"></i><b>Failed</b>
+                            {% endif %}
+                        </td>
+                        <td>{{i.test_date}}</td>
+                        <td>{{i.test_conf_rev.revision}}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
     </div>
 </div>
 {% endblock %}

@@ -7,6 +7,8 @@ from django.views.decorators.csrf import csrf_exempt
 import json
 from ruamel.yaml import YAML
 from django.db.models import Max
+from django.core import serializers
+from django.core.serializers.json import DjangoJSONEncoder
 
 # Create your views here.
 
@@ -40,6 +42,7 @@ def api_device_add(request):
     device_type = request.POST['device_type']
     print("Device type:" + str(device_type))
     print("devce id: " + str(dut_device_id))
+
     test_report = json.loads(request.POST['report'])
     if request.POST['result'] == "true":
         result = True
@@ -76,11 +79,25 @@ def api_device_add(request):
 
 def api_get_test_conf(request, device):
     entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-updated')[0]
-    print(entry)
+
     yaml = YAML(typ='safe')
     test_config = yaml.load(entry.config)
 
     return HttpResponse(json.dumps(test_config))
+
+def api_get_test_report(request, id):
+    entry = TestRuns.objects.get(test_id=id)
+    print(entry.device_id.device_id)
+    report ={
+        "test_id": entry.test_id,
+    	"device_id": entry.device_id.device_id,
+        "test_date": entry.test_date,
+        "report": entry.report,
+        "result": entry.results,
+        "device_type": entry.device_type.device_type,
+        "test_conf": entry.test_conf_rev.config_id
+    }
+    return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
 
 @csrf_exempt
 def api_get_new_id(request):
