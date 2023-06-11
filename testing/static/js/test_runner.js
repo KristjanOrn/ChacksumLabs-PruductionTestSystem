@@ -4,6 +4,7 @@ class TestRunner{
       this.test_config=config;
       this.device_type = type;
       this.serial = serial;
+      this.equipment ={};
       this.serial_timeout = 5000;
       this.test_report = {};
       this.test_table_html = "";
@@ -34,10 +35,11 @@ class TestRunner{
 
     /* Runs a sequens of commands expecting a 'ok' responce*/
     async run_commands(commands){
-      for (const command of commands) {
+      for (const entry of commands) {
+        const [device, command] = await this.get_equipment_and_command(entry);
         try{
-            await this.serial.write(command);
-            let value = await this.serial.read(this.serial_timeout);
+            await this.equipment[device].write(command);
+            let value = await this.equipment[device].read(this.serial_timeout);
             if(value.error){
                 if(value.error.message ==='Timeout'){
                     console.log("timeout error at: "+command);
@@ -48,25 +50,22 @@ class TestRunner{
                 throw new Error("unknown-responce '"+value.data+"' at command: "+command);
             }
         }catch(error){
-          return {error: error, command: command};
+            return {error: error, command: command};
         }       
       }
       return {error: null, command: null};
     }
 
-    async serial_to_number(data){
-      return data.reduce((acc, byte) => (acc << 8) | byte, 0);
-    }
-
     /* Reads ID from DUT, if no ID assigned to device, should return 'null' */
-    async get_device_id(command){
+    async get_device_id(entry){
       try{
-        await this.serial.write(command[0]);
-        let value = await this.serial.read(this.serial_timeout);
+        const [device, command] = await this.get_equipment_and_command(entry[0]);
+        await this.equipment[device].write(command);
+        let value = await this.equipment[device].read(this.serial_timeout);
 
         if(value.error){
             if(value.error.message ==='Timeout'){
-                throw new Error("Timeout getting responce");
+                throw new Error("Timeout getting responce at command: "+command);
             }
         } 
         return {error: null, data: value.data};
@@ -75,18 +74,19 @@ class TestRunner{
       }
     }
 
-    async set_dut_id(id, command){
+    async set_dut_id(id, entry){
         try{
-            await this.serial.write(command[0]);
-            let value = await this.serial.read(this.serial_timeout);
+            const [device, command] = await this.get_equipment_and_command(entry[0]);
+            await this.equipment[device].write(command);
+            let value = await this.equipment[device].read(this.serial_timeout);
             if(value.data!="ok"){
                 throw new Error('unknown-responce at command: '+command);
             }
-            await this.serial.write(String(id));
-            value = await this.serial.read(this.serial_timeout);
+            await this.equipment[device].write(String(id));
+            value = await this.equipment[device].read(this.serial_timeout);
             if(value.error){
                 if(value.error.message ==='Timeout'){
-                    throw new Error("Timeout getting responce");
+                    throw new Error("Timeout getting responce at command: "+command);
                 }
             }
             if(value.data!="ok"){
@@ -139,6 +139,7 @@ class TestRunner{
             }
         }catch(error){
             this.stop_test = true;
+            console.log(error);
             this.write_to_table("Identify", "Assigne or get ID from DUT", error,false);
             return;
         }
@@ -149,6 +150,11 @@ class TestRunner{
     }
 
     async is_key_stage(stage, stage_config){
+      if(stage === "equipment"){
+        console.log("Encountered key stage Equipment");
+        this.equipment = await this.set_serial_interfaces(this.serial, stage_config)
+        return true;
+      }
       if(stage === "setup"){
         console.log("Encountered key stage Setup");
         return true;
@@ -182,11 +188,12 @@ class TestRunner{
                 return;
             }
             if(stage_config['test']){
-                await this.serial.write(stage_config['test'][0]);
-                value = await this.serial.read(this.serial_timeout);
+                const [device, command] = await this.get_equipment_and_command(stage_config['test'][0]);
+                await this.equipment[device].write(command);
+                value = await this.equipment[device].read(this.serial_timeout);
                 if(value.error){
                     if(value.error.message ==='Timeout'){
-                        throw new Error("Timeout getting responce");
+                        throw new Error("Timeout getting responce at command: "+command);
                     }
                 }
                 let conf = stage_config['var'];
@@ -248,6 +255,7 @@ class TestRunner{
         }
         $("#test_table").html(this.test_table_html);
     }
+
     async write_identify_results(stage_name, first_test, id, time){
         let results = {
             [stage_name]:{
@@ -323,7 +331,6 @@ class TestRunner{
     }
 
     async run_tests(){
-
       for(const stage_name of Object.keys(this.test_config)){
         await this.run_stage(stage_name, this.test_config[stage_name]);
         if(this.stop_test){
@@ -335,6 +342,28 @@ class TestRunner{
       setTimeout(async () => {
         await this.save_results(this.test_report);
       },500)
+    }
+
+    async set_serial_interfaces(interfaces, configs){
+        let temp ={};
+        for(const [equipment, entries] of Object.entries(configs)){
+            for(const [vendorId, serial] of Object.entries(interfaces)){
+                if(vendorId === String(entries.vendorid)){
+                    temp[equipment]=serial;
+                }
+            }
+        }
+        return temp;
+    }
+
+    async get_equipment_and_command(inputString) {
+        inputString = inputString.replace(/\s/g, "");
+        let len = inputString.length;
+        let index =  inputString.indexOf(":$");
+        let device = inputString.substring(0, index);
+        let command = inputString.substring(index+2, len);
+ 
+        return [device, command];
     }
   };
   export default TestRunner;

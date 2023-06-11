@@ -9,6 +9,7 @@
 equipment: 
   pcb-testfixture:
     interface: serial
+    vendor_id: 1234
     speed: 115200
 
 # Optional configeration to setup test equipment or DUT
@@ -23,11 +24,11 @@ setup:
 identify:
   dut:  # keyword, should always be the fist ID entry, all entrys below this one are for sub assemblys
     setup:
-      - "Settup commands to request device ID"
+      - "equipment_name :$ Settup commands to request device ID"
     get:
-      - "Command that returns device ID or 'null' if no ID set"
+      - "equipment_name :$ Command that returns device ID or 'null' if no ID set"
     set:
-      - "Command to open device for setting device ID, Device should accept an ID string after this command "
+      - "equipment_name :$ Command to open device for setting device ID, Device should accept an ID string after this command "
   sub-asssembly-1: # no requierment on sub assembly name
     setup:
       - "Setup commands to request sub assembly ID"
@@ -49,12 +50,12 @@ test-1:
   # Device should return 'ok' on succsefull command
   # Setup enables periferals and navigates the serial interface to the periferal under test
   setup: 
-    - "Commands to setup device for test"
+    - "equipment_name :$ Commands to setup device for test"
   # command that returns a value 
   test:
-    - "Test command that returns value"
+    - "equipment_name :$ Test command that returns value"
   destroy: 
-    - "reset device setup for clean slate for next test"
+    - "equipment_name :$ reset device setup for clean slate for next test"
   
 print-label:
   equipment:
