@@ -3,6 +3,8 @@ stages:
   - release
 
 test-job:
+  tags:
+    - PMS
   stage: test
   image: python:3.11.1
   script:
@@ -21,6 +23,8 @@ variables:
   CONTAINER_IMAGE: $CI_REGISTRY_IMAGE:$CI_PIPELINE_IID
 
 release-job:
+  tags:
+    - PMS
   stage: release
   image: docker
   services:
