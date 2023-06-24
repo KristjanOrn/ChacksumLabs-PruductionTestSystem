@@ -21,7 +21,7 @@ test-job:
 
 variables:
   CONTAINER_IMAGE: $CI_REGISTRY_IMAGE:$CI_PIPELINE_IID
-  #DOCKER_HOST: unix:///var/run/docker.sock
+  DOCKER_HOST: unix:///var/run/docker.sock
 
 release-job:
   tags:
