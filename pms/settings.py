@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-o7^e$5%dtr$1r0kpiirb4)-4m@k1ut+oa0a)8lzs!sp=assfkx
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost']
 
 
 # Application definition
@@ -122,8 +122,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
 STATIC_URL = 'static/'
-STATICFILES_DIRS = ['scanning/static','testing/static', 'static']
-STATIC_ROOT = '/static/'
+STATICFILES_DIRS = ['/static']
+
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
