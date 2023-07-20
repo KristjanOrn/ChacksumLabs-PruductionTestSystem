@@ -9,9 +9,12 @@ from ruamel.yaml import YAML
 from django.db.models import Max
 from django.core import serializers
 from django.core.serializers.json import DjangoJSONEncoder
+from django.contrib.auth.decorators import login_required
+
 
 # Create your views here.
 
+@login_required
 def device_test_list(request):
     test_list = TestRuns.objects.order_by('-test_date')
     template = loader.get_template('testing/test_list.html')
@@ -22,12 +25,14 @@ def device_test_list(request):
     }
     return HttpResponse(template.render(context, request))
 
+@login_required
 def test_runner(request):
     device_type = DeviceTypes.objects.order_by('device_type_id')
     title = "Test Runner"
     print(device_type)
     return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_type})
 
+@login_required
 @csrf_exempt
 def api_device_add(request):
 
@@ -76,7 +81,7 @@ def api_device_add(request):
     test_data.save()
     return HttpResponse('ok')
 
-
+@login_required
 def api_get_test_conf(request, device):
     entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-updated')[0]
 
@@ -85,6 +90,7 @@ def api_get_test_conf(request, device):
 
     return HttpResponse(json.dumps(test_config))
 
+@login_required
 def api_get_test_report(request, id):
     entry = TestRuns.objects.get(test_id=id)
     print(entry.device_id.device_id)
@@ -99,6 +105,7 @@ def api_get_test_report(request, id):
     }
     return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
 
+@login_required
 @csrf_exempt
 def api_get_new_id(request):
      device_type = request.POST['device_type']

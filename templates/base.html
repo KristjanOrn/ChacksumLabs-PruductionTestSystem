@@ -6,12 +6,13 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.css">
-    <link rel="stylesheet" type="text/css" href="{% static 'css/Semantic-UI-Alert.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'common/css/Semantic-UI-Alert.css' %}">
     <!-- <link rel="stylesheet" href="{% static 'Semantic-UI-CSS-master/semantic.min.css' %}"> -->
     <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
     <!-- <script src="{% static 'js/jquery.js' %}"></script> -->
     <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.js"></script>
-    <script src="{% static 'js/Semantic-UI-Alert.js' %}"></script>
+    <script src="{% static 'common/js/Semantic-UI-Alert.js' %}"></script>
+    <script src="{% static 'common/js/banner.js' %}"></script>
 <!--     <script src="{% static 'Semantic-UI-CSS-master/semantic.min.js' %}"></script> -->
     {% block scripts %}{% endblock %}
     <style>
@@ -30,14 +31,24 @@
 </head>
 <body style="background-color: #EEE;">
 <div class="ui fixed inverted menu">
-    <div class="ui container">
-      <div class="header item">
-        Production Management System
+  <div class="ui container">
+    <div class="header item">
+      Production Management System
+    </div>
+    <a href="{% url 'scanning:index' %}" class="item"><i class="list icon"></i></i>Scanning</a>
+    <a href="{% url 'scanning:device_list' %}" class="item"><i class="list icon"></i>Devices</a>
+    <a href="{% url 'testing:device_test_list' %}" class="item"><i class="list icon"></i></i>Test Runs</a>
+    <a href="{% url 'testing:index' %}" class="item"><i class="list icon"></i></i>Test Runner</a>
+    <div class="content item">
+      <div class="ui inline dropdown right">
+        <i class="user circle icon inverted large"></i>
+        <i class="dropdown icon"></i>
+        <div class="menu">
+          <div class="header">Username goes here</div>
+          <a href="{% url 'users:profile' %}" class="item"><i class="user circle icon"></i>Profile</a>
+          <a href="/logout" class="item"><i class="sign out icon"></i> Sign Out</a>
+        </div>
       </div>
-      <a href="{% url 'scanning:index' %}" class="item"><i class="list icon"></i></i>Scanning</a>
-      <a href="{% url 'scanning:device_list' %}" class="item"><i class="list icon"></i>Devices</a>
-      <a href="{% url 'testing:device_test_list' %}" class="item"><i class="list icon"></i></i>Test Runs</a>
-      <a href="{% url 'testing:index' %}" class="item"><i class="list icon"></i></i>Test Runner</a>
     </div>
   </div>
 </div>

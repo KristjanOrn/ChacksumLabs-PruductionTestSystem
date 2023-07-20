@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.template import loader
 from .models import Devices, Scans
@@ -6,6 +7,7 @@ from testing.models import TestRuns
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
 # Create your views here.
 
+@login_required
 def index(request):
     scans = Scans.objects.all()
     title = 'Scanner'
@@ -15,9 +17,11 @@ def index(request):
     }
     return render(request, 'scanning/index.html', context)
 
+@login_required
 def scanner(request):
     return render(request, 'scanning/scanner.html', {})
 
+@login_required
 def device_list(request):
     latest = TestRuns.objects.filter(device_id=OuterRef('pk')
                     )[:1]

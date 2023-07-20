@@ -1,54 +1,51 @@
-#include <string.h> // Include the String library
+#include "test_interface.h"
 
-bool command_recived = false;
-String path = "root/";
-uint32_t device_id = 0;
+enum command_list{
+  read_adc_ch_1,
+  read_adc_ch_2
+};
+
+/* struct pms_command commands[] = {
+  {
+    .command_string = "read-adc-1",
+    .command_id = read_adc_ch_1
+  },
+  {
+    .command_string = "read-adc-2",
+    .command_id = read_adc_ch_2
+  }
+}; */
+
+void serial_send(char* msg){
+  Serial.println(msg);
+}
+
+void command_handler(int command_id){
+  switch(command_id){
+    case 1:
+      // Test executon implimented by user
+      break;
+    case 2:
+      // Test executon implimented by user
+      break;
+    default:
+      pms_default_command_handler(command_id);
+  }
+}
 
 void setup() {
-  // put your setup code here, to run once:
+  
+  struct pms_settings configs = {
+    buffer_size = 30,
+    time_out = 5000
+  };
+
   Serial.begin(9600);
-  pinMode(13, OUTPUT);
-  digitalWrite(13, LOW);
+  pms_register_sender(&serial_send);
+  pms_register_command_handler(&command_handler);
+  pms_load_setings(configs);
 }
 
 void loop() {
-  String command = get_serial_input();
-  run_command(command);
-  //delay(500);
-  //Serial.println("responce from arduino...");
-  delay(1000);
-  digitalWrite(13, LOW);
-}
-
-String get_serial_input(){
-  while(!Serial.available());
-  if (Serial.available()) {
-    String input_command = Serial.readStringUntil('\n'); // Read the input from Serial and store it in a String object
-    return input_command;
-  }
-  return "Error";
-}
-
-void run_command(String command){
-  if(command == "pwd"){
-    digitalWrite(13, HIGH);
-    Serial.println(path);
-  }else if(command == "id"){
-    path = "root/id/";
-    Serial.println("ok");
-  }else if(command == "get_id"){
-    if(device_id == 0){
-      Serial.println("null");
-    }else{
-      Serial.println(device_id);
-    }
-  }else if(command == "set_id"){
-    Serial.println("ok");
-    String id = get_serial_input();
-    device_id = id.toInt();
-    Serial.println("ok");
-  }else if(command == "test"){
-    Serial.println(10);
-  }
-
+  pms_main_loop_iteration();
 }
