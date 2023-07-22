@@ -16,7 +16,7 @@ from django.contrib.auth.decorators import login_required
 
 @login_required
 def device_test_list(request):
-    test_list = TestRuns.objects.order_by('-test_date')
+    test_list = TestRuns.objects.filter(org=request.user.profile.org).order_by('-test_date')
     template = loader.get_template('testing/test_list.html')
     title = 'Device Testreports'
     context = {
@@ -36,25 +36,21 @@ def test_runner(request):
 @csrf_exempt
 def api_device_add(request):
 
-    """ Adds test results to data, if device does not exist 
+    """ Adds test results to database, if device does not exist 
         in database a new entry will be created.
         Device status will be sett to 'Production' automaticly 
-        after test compleating
+        after device is registered to database
         Creates 'production' status if not in status database table
     """
 
     dut_device_id = request.POST['device_id']
     device_type = request.POST['device_type']
-    print("Device type:" + str(device_type))
-    print("devce id: " + str(dut_device_id))
 
     test_report = json.loads(request.POST['report'])
     if request.POST['result'] == "true":
         result = True
     else:
         result = False
-         
-    print(result)
 
     if not DeviceStatus.objects.filter(status='production').exists():
             status = DeviceStatus.objects.create(status='production')
@@ -67,14 +63,17 @@ def api_device_add(request):
             #pcb_id = Devices.objects.get(pcb_id=1), #allways assigns PCB_ID = 1, need to improve implimentation
             device_type = DeviceTypes.objects.get(device_type_id = device_type),
             status = DeviceStatus.objects.get(status='production'),
-            device_id = dut_device_id
+            device_id = dut_device_id,
+            org = request.user.profile.org
         )
         device_data.save()
 
     test_data = TestRuns.objects.create(
         # ForeignKey's
         device_id = Devices.objects.get(device_id=dut_device_id),
-        device_type = DeviceTypes.objects.get(device_type_id = device_type)
+        device_type = DeviceTypes.objects.get(device_type_id = device_type),
+        org = request.user.profile.org,
+        tester = request.user,
     )
     test_data.report=json.dumps(test_report)
     test_data.results=result

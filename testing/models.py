@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from scanning.models import DeviceTypes, Devices
 from django.contrib.auth.models import User
+from users.models import Organisation
 
 # Create your models here.
 
@@ -11,6 +12,7 @@ class TestConfig(models.Model):
     config = models.TextField()
     updated = models.DateTimeField()
     revision = models.IntegerField()
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
     
     def __int__(self):
         return self.revision
@@ -23,4 +25,5 @@ class TestRuns(models.Model):
     results = models.BooleanField(default=False)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
     test_conf_rev = models.ForeignKey(TestConfig, on_delete=models.CASCADE, default=1)
-    #tester = models.ForeignKey(User, on_delete=models.CASCADE)
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
+    tester = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
