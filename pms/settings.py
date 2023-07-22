@@ -35,7 +35,7 @@ ALLOWED_HOSTS = ['localhost']
 INSTALLED_APPS = [
     'scanning.apps.ScanningConfig',
     'testing.apps.TestingConfig',
-    'users',
+    'users.apps.UsersConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

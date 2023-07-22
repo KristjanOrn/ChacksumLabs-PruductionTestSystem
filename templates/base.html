@@ -39,12 +39,13 @@
     <a href="{% url 'scanning:device_list' %}" class="item"><i class="list icon"></i>Devices</a>
     <a href="{% url 'testing:device_test_list' %}" class="item"><i class="list icon"></i></i>Test Runs</a>
     <a href="{% url 'testing:index' %}" class="item"><i class="list icon"></i></i>Test Runner</a>
-    <div class="content item">
+    <div class="content item right">
+      <a href="{% url 'users:profile' %}"><b>{{user.username}}</b></a>
       <div class="ui inline dropdown right">
         <i class="user circle icon inverted large"></i>
         <i class="dropdown icon"></i>
         <div class="menu">
-          <div class="header">Username goes here</div>
+          <div class="header">{{ user.username}}</div>
           <a href="{% url 'users:profile' %}" class="item"><i class="user circle icon"></i>Profile</a>
           <a href="/logout" class="item"><i class="sign out icon"></i> Sign Out</a>
         </div>
