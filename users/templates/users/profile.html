@@ -34,26 +34,55 @@
             Change Password
           </div>
           <div class="content">
-            <form class="ui form">
-              <div class="field">
-                <label>Old Password</label>
-                <input type="password" name="oldPassword" required>
-              </div>
-              <div class="field">
-                <label>New Password</label>
-                <input type="password" name="newPassword1" required>
-              </div>
-              <div class="field">
-                <label>Confirm New Password</label>
-                <input type="password" name="newPassword2" required>
-              </div>
-              <button class="ui button" type="submit">Save</button>
+            <form class="ui form" method="POST">
+              {% csrf_token %}
+              <fieldset>
+                  {{ form }}
+              </fieldset>
+              <button class="ui button" type="submit">Change Password</button>
             </form>
           </div>
         </div>
-        <button class="ui button red fluid" style="margin-top: 15px;" type="button" id="logout_btn">Sign Out</button>
+        <a href="/logout" class="item">
+          <button class="ui button red fluid" style="margin-top: 15px;" type="button" id="logout_btn">
+            <i class="sign out icon"></i> Sign Out
+          </button>
+        </a>
       </div>
     </div>
     <div class="four wide column"></div>
   </div>
+  {% if form.errors %}
+    {% for field in form %}
+      {% for error in field.errors %}
+        <script>
+          $.uiAlert({
+            textHead: "", // header
+            text: "{{error}}", // Text
+            bgcolor: '#F2711C', // background-color
+            textcolor: '#fff', // color
+            position: 'bottom-right',// position . top And bottom ||  left / center / right
+            icon: 'warning sign', // icon in semantic-UI
+            time: 5, // time
+          })
+        </script>
+      {% endfor %}
+    {% endfor %}
+{% endif %}
+
+{% if messages %}
+  {% for message in messages %}
+    <script>
+      $.uiAlert({
+        textHead: "{{ message }}", // header
+        text: "", // Text
+        bgcolor: '#41B43C', // background-color
+        textcolor: '#fff', // color
+        position: 'bottom-right',// position . top And bottom ||  left / center / right
+        icon: 'checkmark box', // icon in semantic-UI
+        time: 5, // time
+      })
+    </script>
+  {% endfor %}
+{% endif %}
 {% endblock content%}
