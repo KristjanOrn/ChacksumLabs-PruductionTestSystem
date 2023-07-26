@@ -66,7 +66,7 @@ or for the admin portal
 To run a test connect the requiered equipment and device to the computer and press the connect button and selecting the requiered devices from the menu. Next select a device type from the drop down menu and press Run Test button. The test should start and the results should apear one by one. Make sure that there are device types and test configs registered in the database with the admin portal othervyse you will not be able to run the tests. Use the admin portal to create a device type and test config (config mangaer is still under development). You can fine example test config in the testing app directory called "test_config_example.yml" and a template explaining the config called "test_config_template.yml".
 
 ![Test runner page](./images/test-runner.png)
-![Test runner with test results](./images/running-tesst.png)
+![Test runner with test results](./images/running-test.png)
 
 
 ## Database ##
