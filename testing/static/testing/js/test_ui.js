@@ -13,33 +13,6 @@ $(document).ready(function(){
     console.log("Serial NOT supported");
   }
 
-
- /*  $("#connect_button").on('click', async function(){
-
-    if(!await serial.get_status()){
-      if(await serial.connect()){
-        $("#connect_button").text("Disconnect");
-        $("#connect_button").removeClass("green").addClass("red");
-        $("#connection_status").text("Connected");
-        show_notification("Connected","");
-      }else{
-        
-      }
-    }else{
-      if(await serial.disconnect()){
-        $("#connect_button").text("Connect");
-        $("#connect_button").removeClass("red").addClass("green");
-        $("#connection_status").text("Disconnected");
-        show_notification("Disconnected")
-      }else{
-        show_worning(
-          'Problem closing serial port',
-          '', 
-        );
-      }
-    }
-  }); */
-
   $("#connect_button").on('click', async function(){
     let equipment = new Serial();
 
@@ -90,7 +63,7 @@ $(document).ready(function(){
     return new Promise((resolve, reject)=>{
       $.ajax({
           dataType: "json",
-          url: "api/config/" + device_type,
+          url: "api/get_latest_config/" + device_type,
           success: function(data) {
             resolve(data);
           }

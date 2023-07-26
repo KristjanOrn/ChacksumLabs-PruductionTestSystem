@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{title}}{% endblock %}
+{% block scripts %}
+<script src="{% static 'testing/js/config_manager.js' %}" type="module"></script>
+<!-- Include CodeMirror CSS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/theme/dracula.css">
+<!-- Include CodeMirror JavaScript -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/addon/edit/closetag.js"></script>
+<!-- Include CodeMirror YAML mode -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/mode/yaml/yaml.min.js"></script>
+<style>
+     /* Reduce horizontal gutter size to 0.5rem (8px) */
+     .ui.grid > .column:not(.row) {
+      padding-left: 0.1rem !important;
+      padding-right: 0.1rem !important;
+    }
+
+    /* Reduce vertical gutter size to 0.5rem (8px) */
+    .ui.grid > .row:not(.column) {
+      padding-top: 0.1rem !important;
+      padding-bottom: 0.1rem !important;
+    }
+</style>
+{% endblock %}
+{% block content%}
+<div class="ui container" style="height: 100%;">
+    <div class="ui grid" style="height: 100%;">
+        <div class="three wide column" style="margin-top: 5%;height: 95%;">
+            <div class="ui row" style="height: 45%;">
+                <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
+                    <!-- Top left table 
+                        Device type list-->
+                    <table id="device_table" class="ui table unstackable selectable">
+                        <thead>
+                            <tr>
+                                <th>Devices</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for type in device_type %}
+                            <tr data="{{type.device_type_id}}">
+                                <td>{{type.device_type}}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="ui row" style="height: 50%;">
+                <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
+                    <!-- Bottom left table 
+                        Draf config list-->
+                        <table  class="ui striped table unstackable selectable">
+                            <thead>
+                                <tr>
+                                    <th>Config Drafts</th>
+                                </tr>
+                            </thead>
+                            <tbody id="draft_table">
+                            </tbody>
+                        </table>
+                </div>
+            </div>
+        </div>
+        <div class="ten wide column" style="margin-top: 5%;height: 95%;">
+            <div class="ui row" style="height: 25%;">
+                <div class="ui grid" style="height: 100%; width: 100%; margin: 0px;">
+                    <div class="six wide column" style="height: 100%;">
+                        <div class="ui segment no-padding" style="height: 100%;">
+                            <div class="ui large header">{{title}}</div>
+                            <button class="ui fluid button green" type="button" id="connect_button">Connect</button>
+                        </div>
+                    </div>
+                    <div class="ten wide column" style="height: 100%;">
+                        <div class="ui segment no-padding" style="height: 100%; overflow-y: scroll; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
+                            <table id="device_table" class="ui table unstackable">
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ui row" style="height: 70%;">    
+                <div class="ui segment" style="height: 100%;">
+                    <div class="ui top attached tabular menu">
+                        <a class="active item" data-tab="tab1" id="editor_tab">Tab 1</a>
+                        <div class="right menu">
+                            <button class="ui button blue" type="button" id="new_config_btn">New Config</button>
+                        </div>
+                    </div>
+                    
+                    <div class="ui bottom attached tab segment active" data-tab="tab1" style="height: calc(100% - 90px);">
+                        <textarea id="yaml-editor" ></textarea>
+                    </div>
+                    <button class="ui button blue right floated" style="margin-bottom: 0;" type="button" id="run_test_btn">Run Test</button>
+                    <button class="ui button blue right floated" type="button" id="save_draft_btn">Save Draft</button>
+                    <button class="ui button blue left floated" type="button" id="release_btn">Release</button>
+                </div>
+            </div>
+        </div>
+        <div class="three wide column" style="margin-top: 5%;height: 95%;">
+            <div class="ui row" style="height: 45%;">
+                <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
+                    <!-- Top Right table 
+                        Config history list-->
+                    <table  class="ui striped table unstackable selectable">
+                        <thead>
+                            <tr>
+                                <th>Config History</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history_table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="ui row" style="height: 50%;">
+                <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
+                    <!-- Bottom left table 
+                        Test results list-->
+                    <table class="ui celled table unstackable selectable">
+                        <thead>
+                            <tr>
+                                <th>Test Resutls</th>
+                            </tr>
+                        </thead>
+                        <tbody id="test_result_table">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock%}

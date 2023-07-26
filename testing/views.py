@@ -33,6 +33,13 @@ def test_runner(request):
     return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_type})
 
 @login_required
+def config_manager(request):
+    device_types = DeviceTypes.objects.filter(org=request.user.profile.org).order_by('device_type')
+    title = "Test Config Manager"
+    return render(request, 'testing/config_manager.html', {'title': title, 'device_type': device_types})
+
+
+@login_required
 @csrf_exempt
 def api_device_add(request):
 
@@ -81,13 +88,40 @@ def api_device_add(request):
     return HttpResponse('ok')
 
 @login_required
-def api_get_test_conf(request, device):
-    entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-updated')[0]
+def api_get_latest_test_conf(request, device):
+    entry = TestConfig.objects.filter(device_type__device_type_id=device).filter(org=request.user.profile.org).order_by('-updated')[0]
 
     yaml = YAML(typ='safe')
     test_config = yaml.load(entry.config)
 
     return HttpResponse(json.dumps(test_config))
+
+@login_required
+def api_get_test_conf_by_id(request, config_id):
+    entry = TestConfig.objects.get(config_id=config_id)
+    
+    if entry.org == request.user.profile.org:
+        return HttpResponse(entry.config)
+    else:
+        return HttpResponse("What are you trying??")
+
+
+@login_required
+def api_get_device_test_conf_history(request, device_type_id):
+    """Returns a json list of test config history with revision number and date"""
+    entry = TestConfig.objects.filter(device_type__device_type_id=device_type_id).order_by('-updated')
+    history = []
+    for i in entry:
+        entry_data = {
+            'revision': i.revision,
+            'date': i.updated,
+            'draft': i.draft,
+            'id': i.config_id
+        }
+        history.append(entry_data)
+
+    return HttpResponse(json.dumps(history,  cls=DjangoJSONEncoder))
+
 
 @login_required
 def api_get_test_report(request, id):

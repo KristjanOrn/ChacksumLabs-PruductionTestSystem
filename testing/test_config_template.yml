@@ -28,7 +28,7 @@ identify:
     get:
       - "equipment_name :$ Command that returns device ID or 'null' if no ID set"
     set:
-      - "equipment_name :$ Command to open device for setting device ID, Device should accept an ID string after this command "
+      - "equipment_name :$ Command to open device for setting device ID, Device should accept an ID string after this command, step is skiped if device has ID "
   sub-asssembly-1: # no requierment on sub assembly name
     setup:
       - "Setup commands to request sub assembly ID"
@@ -57,11 +57,6 @@ test-1:
   destroy: 
     - "equipment_name :$ reset device setup for clean slate for next test"
   
-print-label:
-  equipment:
-    - label-printer
-  commands:
-   - "Device commands to execute desigered oporation, see equipment interface documentation"
 
   
   

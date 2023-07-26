@@ -13,10 +13,15 @@ class TestConfig(models.Model):
     updated = models.DateTimeField()
     revision = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
+    draft = models.BooleanField(default=False)
     
     def __int__(self):
         return self.revision
-    
+
+class ReleaseConfig(models.Model):
+    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
+    config_revision = models.ForeignKey(TestConfig, on_delete=models.CASCADE)
+
 class TestRuns(models.Model):
     test_id = models.AutoField(primary_key=True)
     device_id = models.ForeignKey(Devices, on_delete=models.CASCADE)

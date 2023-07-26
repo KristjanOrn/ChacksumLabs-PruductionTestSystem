@@ -18,11 +18,12 @@ from django.urls import path,include
 from django.contrib.auth import views as auth_view
 from django.conf.urls.static import static
 from django.conf import settings
+from . import views as pms_views
 
 
 urlpatterns = [
+    path('', pms_views.index, name="index"),
     path('scanning/', include('scanning.urls', namespace="scanning")),
-    path('', include('testing.urls', namespace="testing")),
     path('testing/', include('testing.urls', namespace="testing")),
     path('users/', include('users.urls', namespace="users")),
     path('login/', auth_view.LoginView.as_view(template_name='login.html'), name='login'),

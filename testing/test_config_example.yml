@@ -1,0 +1,44 @@
+equipment:
+  dut:
+    vendorid: 6790
+    speed: 9600
+
+# Proses of assigning IDs to DUT and registering sub assemblys
+# If device already has an ID then will jump to next stage, if returns 'null' an ID will be assigned
+identify:
+  dut:  # keyword, should always be the fist ID entry, all entrys below this one are for sub assemblys
+    setup:
+      - "dut:$id"
+    get:
+      - "dut :$  get_id"
+    set:
+      - "dut :$set_id"
+
+test1:
+  description:
+    - "Description of test number 1"
+  var:
+    equal: 10
+  test:
+    - "dut:$ test"
+  destroy:
+    - "dut :$pwd"
+
+test2:
+  description:
+    - "Description of test number 2"
+  var:
+    max: 8
+    min: 4
+  test:
+    - "dut: $t est"
+
+
+test3:
+  description:
+    - "Description of test number 3"
+  var:
+    max: 12
+    min: 4
+  test:
+    - "dut:$test"

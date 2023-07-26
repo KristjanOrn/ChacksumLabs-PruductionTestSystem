@@ -2,7 +2,7 @@ $(document).ready(function(){
     $('#test-table').on('click','tr', async function() {
         var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
         console.log(data);
-        result = await get_test_info(data);
+        let result = await get_test_info(data);
         update_sidebar(result);
         $('.ui.sidebar').sidebar('show');
     });
@@ -24,7 +24,7 @@ $(document).ready(function(){
     });
     $('.ui.accordion').accordion();
 
-    function get_test_info(test_id){
+    async function get_test_info(test_id){
         return new Promise((resolve)=>{
             $.ajax({
                 dataType: "json",
