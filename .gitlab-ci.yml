@@ -3,8 +3,6 @@ stages:
   - release
 
 test-job:
-  tags:
-    - PMS
   stage: test
   image: python:3.11.1
   script:
@@ -24,8 +22,6 @@ variables:
   #DOCKER_HOST: unix:///var/run/docker.sock
 
 release-job:
-  tags:
-    - PMS
   stage: release
   image: docker
   services:
