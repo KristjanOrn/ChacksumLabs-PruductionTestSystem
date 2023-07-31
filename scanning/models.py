@@ -11,7 +11,7 @@ class DeviceTypes(models.Model):
     device_type = models.CharField(max_length = 128)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
 
     def __str__(self):
         return self.device_type
@@ -40,11 +40,11 @@ class DeviceStatus(models.Model):
         return self.status
 class Devices(models.Model):
     device_id = models.IntegerField(unique=True, editable=False)
-    date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now)
+    date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now, editable=False)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     sub_assembly_id  = models.ForeignKey('self', on_delete=models.CASCADE,editable=False, null=True)
-    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
+    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE, editable=False)
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
 
     def mfg_date(self):
         return self.date_of_mfg
@@ -59,6 +59,6 @@ class Scans(models.Model):
     devices = models.TextField(default='')
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, null=True)
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
 
 

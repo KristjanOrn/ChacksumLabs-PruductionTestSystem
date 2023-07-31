@@ -1,7 +1,8 @@
 class TestRunner{
     constructor(config, type, serial){
       console.log("Test instance created.");
-      this.test_config=config;
+      this.test_config=config['config'];
+      this.test_config_id=config['id'];
       this.device_type = type;
       this.serial = serial;
       this.equipment ={};
@@ -301,6 +302,7 @@ class TestRunner{
       formdata.append("device_type", this.device_type);
       formdata.append("report", JSON.stringify(report));
       formdata.append("result", result);
+      formdata.append("id", this.test_config_id);
 
       $.ajax({
         url: 'api/device-add',

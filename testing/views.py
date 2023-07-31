@@ -10,6 +10,7 @@ from django.db.models import Max
 from django.core import serializers
 from django.core.serializers.json import DjangoJSONEncoder
 from django.contrib.auth.decorators import login_required
+from datetime import datetime
 
 
 # Create your views here.
@@ -27,9 +28,8 @@ def device_test_list(request):
 
 @login_required
 def test_runner(request):
-    device_type = DeviceTypes.objects.order_by('device_type_id')
+    device_type = DeviceTypes.objects.filter(org=request.user.profile.org).order_by('device_type_id')
     title = "Test Runner"
-    print(device_type)
     return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_type})
 
 @login_required
@@ -64,14 +64,13 @@ def api_device_add(request):
             status.save()
 
     if not Devices.objects.filter(device_id=dut_device_id).exists():
-        print("Creating new device entry")
         device_data = Devices.objects.create(
             #ForeignKey's
             #pcb_id = Devices.objects.get(pcb_id=1), #allways assigns PCB_ID = 1, need to improve implimentation
             device_type = DeviceTypes.objects.get(device_type_id = device_type),
             status = DeviceStatus.objects.get(status='production'),
             device_id = dut_device_id,
-            org = request.user.profile.org
+            org = request.user.profile.org,
         )
         device_data.save()
 
@@ -81,6 +80,7 @@ def api_device_add(request):
         device_type = DeviceTypes.objects.get(device_type_id = device_type),
         org = request.user.profile.org,
         tester = request.user,
+        test_conf_rev = TestConfig.objects.get(config_id=request.POST['id']),
     )
     test_data.report=json.dumps(test_report)
     test_data.results=result
@@ -88,13 +88,67 @@ def api_device_add(request):
     return HttpResponse('ok')
 
 @login_required
+def api_save_test_conf(request):
+
+    entry = TestConfig.objects.get(config_id=request.POST['id'])
+    if entry.org == request.user.profile.org:
+    # update entry with recived data
+
+        if entry.revision > 0:
+            #Create a new entry in the test config with the same config as the one with the ID recived
+            new_config = TestConfig.objects.create(
+                # Primary Keys
+                name = request.POST['name'],
+                changelog = entry.changelog+request.POST['changelog'],
+                device_type = entry.device_type,
+                config = entry.config,
+                updated = datetime.now(),
+                revision = 0,
+                org = entry.org,
+            )
+            new_config.save()
+        else:
+            entry.changelog += request.POST['changelog']
+            entry.config = request.POST['config']
+            entry.updated = datetime.now()
+            entry.revision = 0
+            entry.save()
+        
+        return HttpResponse("ok")
+
+    return HttpResponse("What are you trying??")
+    
+@login_required
+def api_save_new_test_conf(request):
+    #try:
+        device_type = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
+        new_config = TestConfig.objects.create(
+            name = request.POST['name'],
+            changelog = request.POST['changelog'],
+            device_type = device_type,
+            config = "",
+            updated = datetime.now(),
+            revision = 0,
+            org = request.user.profile.org,
+        )
+        new_config.save()
+        return HttpResponse("ok")
+    #except:
+    #    return HttpResponse("error")
+   
+ 
+
+@login_required
 def api_get_latest_test_conf(request, device):
-    entry = TestConfig.objects.filter(device_type__device_type_id=device).filter(org=request.user.profile.org).order_by('-updated')[0]
+    entry = TestConfig.objects.filter(device_type__device_type_id=device).filter(org=request.user.profile.org).order_by('-revision')[0]
 
     yaml = YAML(typ='safe')
     test_config = yaml.load(entry.config)
-
-    return HttpResponse(json.dumps(test_config))
+    config = {
+        'config': test_config,
+        'id':  entry.config_id
+    }
+    return HttpResponse(json.dumps(config))
 
 @login_required
 def api_get_test_conf_by_id(request, config_id):
@@ -105,6 +159,17 @@ def api_get_test_conf_by_id(request, config_id):
     else:
         return HttpResponse("What are you trying??")
 
+@login_required
+def api_is_conf_released(request, config_id):
+    entry = TestConfig.objects.get(config_id=config_id)
+    
+    if entry.org == request.user.profile.org:
+        if entry.revision > 0:
+            return HttpResponse("yes")
+        else:
+            return HttpResponse("no")
+    else:
+        return HttpResponse("What are you trying??")
 
 @login_required
 def api_get_device_test_conf_history(request, device_type_id):
@@ -115,8 +180,8 @@ def api_get_device_test_conf_history(request, device_type_id):
         entry_data = {
             'revision': i.revision,
             'date': i.updated,
-            'draft': i.draft,
-            'id': i.config_id
+            'id': i.config_id,
+            'name': i.name
         }
         history.append(entry_data)
 
@@ -126,7 +191,6 @@ def api_get_device_test_conf_history(request, device_type_id):
 @login_required
 def api_get_test_report(request, id):
     entry = TestRuns.objects.get(test_id=id)
-    print(entry.device_id.device_id)
     report ={
         "test_id": entry.test_id,
     	"device_id": entry.device_id.device_id,
@@ -146,7 +210,6 @@ def api_get_new_id(request):
      highest_id_of_device_type = Devices.objects.filter(
           device_id__gte=device.lowest_id, device_id__lte=device.highest_id
           ).aggregate(max_value=Max('device_id'))['max_value']
-     print("higest ID: "+ str(highest_id_of_device_type))
 
     # If no device registered in range create first ID
      if highest_id_of_device_type is None:

@@ -15,7 +15,7 @@ class Role(models.Model):
         return f'{self.user_role}'
 
 class Profile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(User, on_delete=models.CASCADE, editable=False)
     image = models.ImageField(default='default.jpg', upload_to='profile_pics')
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
     role = models.ForeignKey(Role, on_delete=models.CASCADE)

@@ -11,5 +11,8 @@ urlpatterns = [
     path('api/report/<int:id>', views.api_get_test_report, name='api_get_test_report'),
     path('api/get_new_id', views.api_get_new_id, name='api_get_new_id'),
     path('api/get_config_history/<int:device_type_id>', views.api_get_device_test_conf_history, name='api_config_history'),
-    path('api/get_config_by_id/<int:config_id>', views.api_get_test_conf_by_id, name='api_get_test_conf_by_id')
+    path('api/get_config_by_id/<int:config_id>', views.api_get_test_conf_by_id, name='api_get_test_conf_by_id'),
+    path('api/save_test_config', views.api_save_test_conf, name='api_save_test_config'),    
+    path('api/save_new_test_config', views.api_save_new_test_conf, name='api_save_new_test_config'),    
+    path('api/is_conf_released/<int:config_id>', views.api_is_conf_released, name='api_is_conf_released'),    
 ]

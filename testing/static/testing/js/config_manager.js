@@ -9,10 +9,13 @@ $(document).ready(function () {
 
     var text_area = document.getElementById('yaml-editor');
     let editor = new config_editor(text_area);
+    let selected_config = 0;
+    let selected_device = 0;
 
     $('#device_table').on('click','tr', async function() {
         var device_type_id = $(this).attr('data'); // get data from second cell of clicked row;
-        let result = await get_test_history(device_type_id);
+        selected_device = device_type_id;
+        let result = await editor.get_config_history(device_type_id);
         await update_config_manager_tables(result);
         $("#test_result_table").html("");
         $("#editor_tab").text($(this).find('td:eq(0)').text());
@@ -22,13 +25,85 @@ $(document).ready(function () {
     $('#draft_table').on('click', 'tr', async function () {
         // Get the selected row's content and update the main text area
         var conf_id = $(this).attr('data');
+        selected_config = conf_id;
         await editor.load_config(conf_id);
+        await editor.unlock_editor();
+        $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
     }); 
     
     // Handle click on config history table rows
     $('#history_table').on('click', 'tr', async function () {
         var conf_id = $(this).attr('data');
+        selected_config = conf_id;
         await editor.load_config(conf_id);
+        await editor.lock_editor();
+        $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
+    });
+
+    $('#save_draft_btn').on('click', async function () {
+        if(selected_config!=0){
+            $("#save_draft_modal").modal("show");        
+            if(editor.is_conf_released(selected_config)){
+                console.log("Config is released");
+                $("[name='name']", "#save_draft_modal").prop("readOnly", false);
+            }else{
+                $("[name='name']", "#save_draft_modal").attr("readOnly", true);
+            }
+        }else{
+            show_worning("", "No config selected");
+        }
+    });
+
+    $('#save_draft_conf_btn').on('click', async function(){
+        let name = $("[name='name']", "#save_draft_modal").val().trim();
+        let changelog = $("[name='changelog']", "#save_draft_modal").val();
+        if(name!=""){
+            if(await editor.save_config(selected_config, name, changelog)){
+                let result = await editor.get_config_history(selected_device);
+                await update_config_manager_tables(result);
+                show_notification("","Config succsesfully saved");
+            }else{
+                show_worning("", "No config selected");
+            }
+            $("#save_draft_modal").modal("hide");
+            $("[name='changelog']", "#save_draft_modal").val("");
+        }else{
+            document.getElementById("nameWarning").style.display = "inline";
+        }
+    });
+
+    $("#release_btn").on('click', function(){
+        $("#release_modal").modal("show");
+    });
+
+    $("#new_config_btn").on('click', function(){
+        if(selected_device!=0){
+            $("#new_config_modal").modal("show");
+
+        }else{
+            show_worning("", "No device type selected");
+        }
+    });
+
+    $("#save_new_conf_btn").on('click', async function(){
+        let name = $("[name='name']", "#new_config_modal").val().trim();
+        if(name != ""){
+            let changelog = $("[name='changelog']", "#new_config_modal").val();
+            if(await editor.save_new_config(name, changelog, selected_device)){
+                let result = await editor.get_config_history(selected_device);
+                await update_config_manager_tables(result);
+                show_notification("","Config succsesfully saved");
+            }else{
+                show_worning("", "No config selected");
+            }
+            $("#new_config_modal").modal("hide");
+            $("[name='name']", "#new_config_modal").val("");
+            $("[name='changelog']", "#new_config_modal").val("");
+            editor.clear_editor();
+            editor.unlock_editor();
+        }else{
+            document.getElementById("nameWarning").style.display = "inline";
+        }
     });
 
     if('serial' in navigator){
@@ -83,31 +158,17 @@ $(document).ready(function () {
         show_worning("Serail not Supported", "It apears that your browser does not support serial connection that is requiered to run tests");
     }
 
-    async function get_test_history(device_type){
-        return new Promise((resolve)=>{
-            $.ajax({
-                dataType: "json",
-                url: "/testing/api/get_config_history/"+device_type,
-                success: function(data) {   
-                    resolve(data);
-                }
-            });
-        });
-    }
-
     async function update_config_manager_tables(result){
         let config_history_table_html="";
         let config_draft_table_html="";
         let new_line;
         result.forEach(conf => {
-            console.log(conf['draft']);
-            if(conf['draft']===false){
-                let new_history = "<tr data='"+conf['id']+"'><td>Rev: "+conf['revision']+" - "+conf['date'].slice(0, -4)+"</td></tr>";
+            if(conf['revision']!=0){
+                let new_history = "<tr data='"+conf['id']+"'><td>Rev: "+conf['revision']+" - "+conf['name']+"</td></tr>";
                 config_history_table_html += new_history;
             }else{
-                let new_draft = "<tr data='"+conf['id']+"'><td>Rev: "+conf['revision']+" - "+conf['date'].slice(0, -4)+"</td></tr>";
+                let new_draft = "<tr data='"+conf['id']+"'><td>"+conf['name']+"</td></tr>";
                 config_draft_table_html += new_draft;
-                console.log(config_draft_table_html)
             }
         });
             

@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}{{title}}{% endblock %}
 {% block scripts %}
+<script>var csrfToken = '{{ csrf_token }}';</script>
 <script src="{% static 'testing/js/config_manager.js' %}" type="module"></script>
 <!-- Include CodeMirror CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/codemirror.min.css">
@@ -110,7 +111,7 @@
                     <table  class="ui striped table unstackable selectable">
                         <thead>
                             <tr>
-                                <th>Config History</th>
+                                <th>Config History (read only)</th>
                             </tr>
                         </thead>
                         <tbody id="history_table">
@@ -137,3 +138,81 @@
     </div>
 </div>
 {% endblock%}
+{% block modals %}
+<div class="ui modal small" id="new_config_modal">
+    <i class="close icon"></i>
+    <div class="header">
+        Create New Test Config
+    </div>
+    <div class="content">
+        <div class="ui form">
+            <div class="field">
+                <label>Name</label>
+                <input type="text" name="name", required>
+                <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+            </div>
+            <div class="field">
+                <label>Changelog</label>
+                <textarea name="changelog" rows=4></textarea>
+            </div>
+            <div class="actions">
+                <button type="submit" id="save_new_conf_btn" class="ui primary labeled icon button"><i class="save icon"></i> Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="ui modal small" id="save_draft_modal">
+    <i class="close icon"></i>
+    <div class="header">
+        Save Test Config As Draft
+    </div>
+    <div class="content">
+        <div class="ui form">
+            <div class="field">
+                <label>Name</label>
+                <input type="text" name="name", value="Here the config name will apear" readonly>
+                <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+            </div>
+            <div class="field">
+                <label>Changelog</label>
+                <textarea name="changelog" rows=2></textarea>
+            </div>
+            <div class="actions">
+                <button type="submit" id="save_draft_conf_btn" class="ui primary labeled icon button"><i class="save icon"></i> Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="ui modal small" id="release_modal">
+    <i class="close icon"></i>
+    <div class="header">
+        Release Test Config
+    </div>
+    <div class="content">
+        <div class="ui form">
+            <div class="field">
+                <label>Name</label>
+                <input type="text" name="name", value="Here the config name will apear" readonly>
+            </div>
+            <div class="field">
+                <label>Changelog</label>
+                <textarea name="gate" rows=2></textarea>
+            </div>
+            <div class="actions">
+                <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="ui modal tiny" id="Warning_modal">
+    <i class="close icon"></i>
+    <div class="header">
+        Unsaved Changes
+    </div>
+    <div class="content">
+        <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
+        <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
+        
+    </div>
+</div>
+{% endblock %}
