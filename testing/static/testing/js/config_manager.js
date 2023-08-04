@@ -12,7 +12,7 @@ $(document).ready(function () {
     let selected_config = 0;
     let selected_device = 0;
 
-    $('#device_table').on('click','tr', async function() {
+    $('#device_type_table').on('click','tr', async function() {
         var device_type_id = $(this).attr('data'); // get data from second cell of clicked row;
         selected_device = device_type_id;
         let result = await editor.get_config_history(device_type_id);
@@ -28,6 +28,7 @@ $(document).ready(function () {
         selected_config = conf_id;
         await editor.load_config(conf_id);
         await editor.unlock_editor();
+        $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
         $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
     }); 
     
@@ -38,13 +39,13 @@ $(document).ready(function () {
         await editor.load_config(conf_id);
         await editor.lock_editor();
         $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
+        $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
     });
 
     $('#save_draft_btn').on('click', async function () {
         if(selected_config!=0){
             $("#save_draft_modal").modal("show");        
-            if(editor.is_conf_released(selected_config)){
-                console.log("Config is released");
+            if(await editor.is_conf_released(selected_config)){
                 $("[name='name']", "#save_draft_modal").prop("readOnly", false);
             }else{
                 $("[name='name']", "#save_draft_modal").attr("readOnly", true);
@@ -72,14 +73,34 @@ $(document).ready(function () {
         }
     });
 
-    $("#release_btn").on('click', function(){
-        $("#release_modal").modal("show");
+    $("#release_btn").on('click', async function(){
+        if(selected_config === 0){
+            show_worning("", "No config selected");
+        }else if(selected_device === 0){
+            show_worning("", "No device type selected");
+        }else if(await editor.is_conf_released(selected_config)){
+            $("#already_released_modal").modal("show");
+        }else{
+            if(await editor.is_config_edited()){
+                $("[name='changelog']", "#release_modal").val(await editor.get_selected_changelog());
+                $("[name='changelog']", "#release_modal").val();
+                $("#release_modal").modal("show");
+            }else{
+                show_worning("Unsaved changes in editor", "You have unsaved changes in your editor, config must be saved before releasing")
+            }
+        }
+    });
+
+    $('#release_new_conf_btn').on('click', async function(){
+        editor.release_config(selected_config);
+        let result = await editor.get_config_history(selected_device);
+        await update_config_manager_tables(result);
+        $("#release_modal").modal("hide");
     });
 
     $("#new_config_btn").on('click', function(){
         if(selected_device!=0){
             $("#new_config_modal").modal("show");
-
         }else{
             show_worning("", "No device type selected");
         }

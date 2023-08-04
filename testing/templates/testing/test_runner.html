@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}{{title}}{% endblock %}
 {% block scripts %}
+<script>var csrfToken = '{{ csrf_token }}';</script>
 <script src="{% static 'testing/js/test_ui.js' %}" type="module"></script>
 {% endblock %}
 {% block content%}

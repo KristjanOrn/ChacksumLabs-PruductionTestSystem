@@ -7,7 +7,6 @@ from django.views.decorators.csrf import csrf_exempt
 import json
 from ruamel.yaml import YAML
 from django.db.models import Max
-from django.core import serializers
 from django.core.serializers.json import DjangoJSONEncoder
 from django.contrib.auth.decorators import login_required
 from datetime import datetime
@@ -40,7 +39,6 @@ def config_manager(request):
 
 
 @login_required
-@csrf_exempt
 def api_device_add(request):
 
     """ Adds test results to database, if device does not exist 
@@ -113,7 +111,7 @@ def api_save_test_conf(request):
             entry.updated = datetime.now()
             entry.revision = 0
             entry.save()
-        
+        print("saved conf lenght: " + str(len(request.POST['config'])))
         return HttpResponse("ok")
 
     return HttpResponse("What are you trying??")
@@ -136,7 +134,18 @@ def api_save_new_test_conf(request):
     #except:
     #    return HttpResponse("error")
    
- 
+def api_release_config(request):
+    release_config = TestConfig.objects.get(config_id=request.POST['id'])
+    latest_conf = TestConfig.objects.filter(
+        device_type__device_type_id=release_config.device_type.device_type_id
+        ).filter(org=request.user.profile.org).order_by('-revision')[0]
+    if release_config.org == request.user.profile.org:
+        release_config.revision = latest_conf.revision+1
+        release_config.changelog = request.POST['changelog']
+        release_config.save()
+        return HttpResponse("ok")
+    else:
+        return HttpResponse("No")
 
 @login_required
 def api_get_latest_test_conf(request, device):
@@ -155,7 +164,12 @@ def api_get_test_conf_by_id(request, config_id):
     entry = TestConfig.objects.get(config_id=config_id)
     
     if entry.org == request.user.profile.org:
-        return HttpResponse(entry.config)
+        config = {
+            'config': entry.config,
+            'changelog': entry.changelog,
+            'name': entry.name
+        }
+        return HttpResponse(json.dumps(config))
     else:
         return HttpResponse("What are you trying??")
 
@@ -174,7 +188,7 @@ def api_is_conf_released(request, config_id):
 @login_required
 def api_get_device_test_conf_history(request, device_type_id):
     """Returns a json list of test config history with revision number and date"""
-    entry = TestConfig.objects.filter(device_type__device_type_id=device_type_id).order_by('-updated')
+    entry = TestConfig.objects.filter(device_type__device_type_id=device_type_id).order_by('-revision')
     history = []
     for i in entry:
         entry_data = {
@@ -186,7 +200,6 @@ def api_get_device_test_conf_history(request, device_type_id):
         history.append(entry_data)
 
     return HttpResponse(json.dumps(history,  cls=DjangoJSONEncoder))
-
 
 @login_required
 def api_get_test_report(request, id):
@@ -203,7 +216,6 @@ def api_get_test_report(request, id):
     return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
 
 @login_required
-@csrf_exempt
 def api_get_new_id(request):
      device_type = request.POST['device_type']
      device = DeviceTypes.objects.get(device_type_id = device_type)

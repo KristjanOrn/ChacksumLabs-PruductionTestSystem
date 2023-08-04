@@ -34,7 +34,7 @@
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Top left table 
                         Device type list-->
-                    <table id="device_table" class="ui table unstackable selectable">
+                    <table id="device_type_table" class="ui table unstackable selectable">
                         <thead>
                             <tr>
                                 <th>Devices</th>
@@ -196,23 +196,32 @@
             </div>
             <div class="field">
                 <label>Changelog</label>
-                <textarea name="gate" rows=2></textarea>
+                <textarea name="changelog" rows=2></textarea>
             </div>
             <div class="actions">
-                <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
+                <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button"><i class="cloud upload icon"></i> Release</button>
             </div>
         </div>
     </div>
 </div>
-<div class="ui modal tiny" id="Warning_modal">
-    <i class="close icon"></i>
-    <div class="header">
-        Unsaved Changes
-    </div>
+<div class="ui modal tiny" id="unsaved_changes_modal">
+    <div class="header"><i class="close icon"></i>Unsaved Changes</div>
     <div class="content">
-        <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
-        <button type="submit" id="release_new_conf_btn" class="ui primary labeled icon button">Release</button>
-        
+      <p>You have unsaved changes in your editor. Do you want to continue without saving?</p>
+    </div>
+    <div class="actions">
+      <div class="ui red cancel button">Cancel</div>
+      <div class="ui green continue button">Continue</div>
+    </div>
+</div>
+<div class="ui modal tiny" id="already_released_modal">
+    <div class="header"><i class="close icon"></i>Config already released</div>
+    <div class="content">
+      <p>The selected config has already been released. Save the config as a 
+        draft to create a new editable version of the config</p>
+    </div>
+    <div class="actions">
+        <button class="ui cancel button">Okay</button>
     </div>
 </div>
 {% endblock %}

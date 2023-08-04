@@ -13,14 +13,16 @@ class config_editor{
         this.last_saved_config = "";
         this.active_config;
         this.selected_config=0;
+        this.current_changelog="";
     }
     /**
      * Get config from database and update text editor with data
      */
     async load_config(config_id){
         let config = await this.fetch_config_from_id(config_id);
-        this.last_saved_config = config;
-        this.editor.setValue(config);
+        this.last_saved_config = config['config'];
+        this.editor.setValue(config['config']);
+        this.current_changelog = config['changelog'];
     }
 
     async get_config_history(device_type){
@@ -38,7 +40,7 @@ class config_editor{
     async fetch_config_from_id(config_id){
         return new Promise((resolve)=>{
             $.ajax({
-                dataType: "text",
+                dataType: "json",
                 url: "/testing/api/get_config_by_id/" + config_id,
                 success: function(data) {     
                     resolve(data);
@@ -50,6 +52,7 @@ class config_editor{
     async save_config(config_id, name, changelog){
         return new Promise((resolve,reject)=>{
             var formdata = new FormData();
+            var conf = this.editor.getValue();
             formdata.append("config", this.editor.getValue());
             formdata.append("id", config_id);
             formdata.append("name", name);
@@ -64,8 +67,9 @@ class config_editor{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success: async function(d) {
+                success: (d) => {
                     if (d == "ok") {
+                        this.last_saved_config = this.editor.getValue();
                         resolve(true);
                     }
                 }
@@ -89,8 +93,9 @@ class config_editor{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success: async function(d) {
+                success:(d) => {
                     if (d == "ok") {
+                        this.last_saved_config = this.editor.getValue();
                         resolve(true);
                     }
                 }
@@ -103,8 +108,9 @@ class config_editor{
             $.ajax({
                 dataType: "text",
                 url: "/testing/api/is_conf_released/" + config_id,
-                success: function(data) {     
+                success: function(data) {    
                     if(data==="yes"){
+                        console.log("Selected config is released");
                         resolve(true);
                     }else if(data==="no"){
                         resolve(false)
@@ -116,8 +122,28 @@ class config_editor{
         });
     }
 
-    async release_config(){
-    
+    async release_config(config_id, changelog){
+        return new Promise((resolve)=>{
+            var formdata = new FormData();
+            formdata.append("id", config_id);
+            formdata.append("changelog", changelog);
+            $.ajax({
+                url: 'api/release_config',
+                type: 'POST',
+                data: formdata,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                contentType: false,
+                cache: false,
+                processData: false,
+                success: async function(d) {
+                    if (d == "ok") {
+                        resolve(true);
+                    }
+                }
+            });
+        });
     }
 
     async lock_editor(){
@@ -132,10 +158,14 @@ class config_editor{
         this.editor.setValue("");
     }
 
+    async get_selected_changelog(){
+        return this.current_changelog;
+    }
+
     async is_config_edited(){
         // Returns true if the text in the config does not match 
         // the latest entry in the database
-        if(this.editor.getValue()===this.last_saved_config){
+        if(this.editor.getValue().replace(/\r\n/g, "\n")===this.last_saved_config.replace(/\r\n/g, "\n")){
             return true;
         }
         return false;

@@ -15,4 +15,5 @@ urlpatterns = [
     path('api/save_test_config', views.api_save_test_conf, name='api_save_test_config'),    
     path('api/save_new_test_config', views.api_save_new_test_conf, name='api_save_new_test_config'),    
     path('api/is_conf_released/<int:config_id>', views.api_is_conf_released, name='api_is_conf_released'),    
+    path('api/release_config', views.api_release_config, name='api_release_config'),    
 ]

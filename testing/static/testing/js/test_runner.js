@@ -308,6 +308,9 @@ class TestRunner{
         url: 'api/device-add',
         type: 'POST',
         data: formdata,
+        headers: {
+            'X-CSRFToken': csrfToken
+        },
         contentType: false,
         cache: false,
         processData: false,
