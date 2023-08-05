@@ -37,7 +37,6 @@ def config_manager(request):
     title = "Test Config Manager"
     return render(request, 'testing/config_manager.html', {'title': title, 'device_type': device_types})
 
-
 @login_required
 def api_device_add(request):
 
@@ -134,6 +133,7 @@ def api_save_new_test_conf(request):
     #except:
     #    return HttpResponse("error")
    
+@login_required
 def api_release_config(request):
     release_config = TestConfig.objects.get(config_id=request.POST['id'])
     latest_conf = TestConfig.objects.filter(

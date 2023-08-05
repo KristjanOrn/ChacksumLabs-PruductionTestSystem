@@ -25,6 +25,9 @@ class TestRunner{
           url: 'api/get_new_id',
           type: 'POST',
           data: formdata,
+          headers: {
+            'X-CSRFToken': csrfToken
+          },
           contentType: false,
           processData: false,
           success: function(id) {
