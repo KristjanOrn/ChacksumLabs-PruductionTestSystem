@@ -24,6 +24,9 @@
       padding-top: 0.1rem !important;
       padding-bottom: 0.1rem !important;
     }
+    .ui.selectable.table tbody tr.active {
+        font-weight: bold;
+    }
 </style>
 {% endblock %}
 {% block content%}
@@ -34,13 +37,13 @@
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Top left table 
                         Device type list-->
-                    <table id="device_type_table" class="ui table unstackable selectable">
+                    <table  class="ui striped table unstackable selectable">
                         <thead>
                             <tr>
                                 <th>Devices</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="device_type_table">
                             {% for type in device_type %}
                             <tr data="{{type.device_type_id}}">
                                 <td>{{type.device_type}}</td>

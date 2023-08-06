@@ -19,6 +19,7 @@ $(document).ready(function () {
         await update_config_manager_tables(result);
         $("#test_result_table").html("");
         $("#editor_tab").text($(this).find('td:eq(0)').text());
+        $(this).toggleClass('active').siblings().removeClass('active');
     });
 
     // Handle click on drafts table
@@ -30,6 +31,8 @@ $(document).ready(function () {
         await editor.unlock_editor();
         $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
         $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
+        $(this).toggleClass('active').siblings().removeClass('active');
+        $('#history_table tr').not(this).removeClass('active');
     }); 
     
     // Handle click on config history table rows
@@ -40,6 +43,8 @@ $(document).ready(function () {
         await editor.lock_editor();
         $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
         $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
+        $(this).toggleClass('active').siblings().removeClass('active');
+        $('#draft_table tr').not(this).removeClass('active');
     });
 
     $('#save_draft_btn').on('click', async function () {
