@@ -13,39 +13,92 @@ $(document).ready(function () {
     let selected_device = 0;
 
     $('#device_type_table').on('click','tr', async function() {
-        var device_type_id = $(this).attr('data'); // get data from second cell of clicked row;
+        let selected_row = this;
+        if(await editor.is_config_edited()){
+            $("#unsaved_changes_modal").modal({
+                closable: false,
+                onApprove: async function() {
+                  // Handle "Continue" button click
+                  await select_device_type(selected_row);
+                },
+                onDeny: async function() {
+                  // Handle "Cancel" button click
+                  return;
+                }
+            }).modal('show');
+        }else{
+            await select_device_type(selected_row);
+        }
+    });
+
+    async function select_device_type(selected){
+        var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
         selected_device = device_type_id;
         let result = await editor.get_config_history(device_type_id);
         await update_config_manager_tables(result);
         $("#test_result_table").html("");
-        $("#editor_tab").text($(this).find('td:eq(0)').text());
-        $(this).toggleClass('active').siblings().removeClass('active');
-    });
+        $("#editor_tab").text($(selected).find('td:eq(0)').text());
+        $(selected).addClass('active').siblings().removeClass('active');
+        await editor.clear_editor();
+    }
 
     // Handle click on drafts table
     $('#draft_table').on('click', 'tr', async function () {
         // Get the selected row's content and update the main text area
-        var conf_id = $(this).attr('data');
-        selected_config = conf_id;
-        await editor.load_config(conf_id);
-        await editor.unlock_editor();
-        $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
-        $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
-        $(this).toggleClass('active').siblings().removeClass('active');
-        $('#history_table tr').not(this).removeClass('active');
+        let selected_row = this;
+        if(await editor.is_config_edited()){
+            $("#unsaved_changes_modal").modal({
+                closable: false,
+                onApprove: async function() {
+                  // Handle "Continue" button click
+                    await editor.unlock_editor();
+                    await select_config(selected_row);
+                },
+                onDeny: async function() {
+                  // Handle "Cancel" button click
+                    return;
+                }
+            }).modal('show');
+        }else{
+            await editor.unlock_editor();
+            await select_config(selected_row);    
+        }
     }); 
     
     // Handle click on config history table rows
     $('#history_table').on('click', 'tr', async function () {
-        var conf_id = $(this).attr('data');
+        let selected_row = this;
+        if(await editor.is_config_edited()){
+            $("#unsaved_changes_modal").modal({
+                closable: false,
+                onApprove: async function() {
+                  // Handle "Continue" button click
+                    console.log("Continuing without saving...");
+                    await editor.lock_editor();
+                    await select_config(selected_row);
+                },
+                onDeny: async function() {
+                  // Handle "Cancel" button click
+                    console.log("Canceled");
+                    return;
+                }
+            }).modal('show');
+        }else{
+            await editor.lock_editor();
+            await select_config(selected_row);    
+        }
+
+    });
+
+    async function select_config(selected){
+        var conf_id = $(selected).attr('data');
         selected_config = conf_id;
         await editor.load_config(conf_id);
-        await editor.lock_editor();
-        $("[name='name']", "#save_draft_modal").val($(this).find('td:eq(0)').text());
-        $("[name='name']", "#release_modal").val($(this).find('td:eq(0)').text());
-        $(this).toggleClass('active').siblings().removeClass('active');
-        $('#draft_table tr').not(this).removeClass('active');
-    });
+        $("[name='name']", "#save_draft_modal").val($(selected).find('td:eq(0)').text());
+        $("[name='name']", "#release_modal").val($(selected).find('td:eq(0)').text());
+        $(selected).addClass('active').siblings().removeClass('active');
+        $('#draft_table tr').not(selected).removeClass('active');
+    }
 
     $('#save_draft_btn').on('click', async function () {
         if(selected_config!=0){
@@ -86,7 +139,7 @@ $(document).ready(function () {
         }else if(await editor.is_conf_released(selected_config)){
             $("#already_released_modal").modal("show");
         }else{
-            if(await editor.is_config_edited()){
+            if(!await editor.is_config_edited()){
                 $("[name='changelog']", "#release_modal").val(await editor.get_selected_changelog());
                 $("[name='changelog']", "#release_modal").val();
                 $("#release_modal").modal("show");
@@ -125,8 +178,8 @@ $(document).ready(function () {
             $("#new_config_modal").modal("hide");
             $("[name='name']", "#new_config_modal").val("");
             $("[name='changelog']", "#new_config_modal").val("");
-            editor.clear_editor();
-            editor.unlock_editor();
+            await editor.clear_editor();
+            await editor.unlock_editor();
         }else{
             document.getElementById("nameWarning").style.display = "inline";
         }

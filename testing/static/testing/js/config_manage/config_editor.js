@@ -165,7 +165,7 @@ class config_editor{
     async is_config_edited(){
         // Returns true if the text in the config does not match 
         // the latest entry in the database
-        if(this.editor.getValue().replace(/\r\n/g, "\n")===this.last_saved_config.replace(/\r\n/g, "\n")){
+        if(this.editor.getValue().replace(/\r\n/g, "\n")!==this.last_saved_config.replace(/\r\n/g, "\n")){
             return true;
         }
         return false;
