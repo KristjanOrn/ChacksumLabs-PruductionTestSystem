@@ -25,9 +25,6 @@ class TestRunner{
           url: 'api/get_new_id',
           type: 'POST',
           data: formdata,
-          headers: {
-            'X-CSRFToken': csrfToken
-          },
           contentType: false,
           processData: false,
           success: function(id) {
@@ -288,49 +285,49 @@ class TestRunner{
     }
     
     async save_results(report){
-      let result = true;
-      for (const key in report) {
-        if (report.hasOwnProperty(key)) {
-          if (report[key].result === "Failed") {
-            result = false;
-            console.log("A test failed during run");
-            break;
-          }
-        }
-      }
-      console.log("Saving results to database...");
-      console.log(this.test_report);
-      var formdata = new FormData();
-      formdata.append("device_id", this.dut_id);
-      formdata.append("device_type", this.device_type);
-      formdata.append("report", JSON.stringify(report));
-      formdata.append("result", result);
-      formdata.append("id", this.test_config_id);
-
-      $.ajax({
-        url: 'api/device-add',
-        type: 'POST',
-        data: formdata,
-        headers: {
-            'X-CSRFToken': csrfToken
-        },
-        contentType: false,
-        cache: false,
-        processData: false,
-        success: function(d) {
-            console.log(d);
-            if (d == "ok") {
-              $.uiAlert({
-                textHead: 'Test run succsesfully saved', // header
-                text: '', // Text
-                bgcolor: '#41B43C', // background-color
-                textcolor: '#fff', // color
-                position: 'bottom-right',// position . top And bottom ||  left / center / right
-                icon: 'checkmark box', // icon in semantic-UI
-                time: 3, // time
-                  });
+      return new Promise((resolve)=>{
+        let result = true;
+        for (const key in report) {
+            if (report.hasOwnProperty(key)) {
+            if (report[key].result === "Failed") {
+                result = false;
+                console.log("A test failed during run");
+                break;
+            }
             }
         }
+        console.log("Saving results to database...");
+        console.log(this.test_report);
+        var formdata = new FormData();
+        formdata.append("device_id", this.dut_id);
+        formdata.append("device_type", this.device_type);
+        formdata.append("report", JSON.stringify(report));
+        formdata.append("result", result);
+        formdata.append("id", this.test_config_id);
+
+        $.ajax({
+            url: 'api/device-add',
+            type: 'POST',
+            data: formdata,
+            contentType: false,
+            cache: false,
+            processData: false,
+            success: function(d) {
+                console.log(d);
+                if (d == "ok") {
+                    $.uiAlert({
+                        textHead: 'Test run succsesfully saved', // header
+                        text: '', // Text
+                        bgcolor: '#41B43C', // background-color
+                        textcolor: '#fff', // color
+                        position: 'bottom-right',// position . top And bottom ||  left / center / right
+                        icon: 'checkmark box', // icon in semantic-UI
+                        time: 3, // time
+                        });
+                    resolve(true);
+                }
+            }
+        });
       });
     }
 
@@ -339,6 +336,7 @@ class TestRunner{
     }
 
     async run_tests(){
+      console.log(this.test_config)
       for(const stage_name of Object.keys(this.test_config)){
         await this.run_stage(stage_name, this.test_config[stage_name]);
         if(this.stop_test){
@@ -346,10 +344,10 @@ class TestRunner{
             return;
         }
       }
-
-      setTimeout(async () => {
+      await this.save_results(this.test_report);
+      /* setTimeout(async () => {
         await this.save_results(this.test_report);
-      },500)
+      },500) */
     }
 
     async set_serial_interfaces(interfaces, configs){

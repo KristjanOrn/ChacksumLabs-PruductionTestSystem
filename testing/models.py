@@ -16,9 +16,6 @@ class TestConfig(models.Model):
     revision = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
     
-    def __int__(self):
-        return self.revision
-    
     def __str__(self):
         return self.name
 

@@ -38,6 +38,7 @@ def config_manager(request):
     return render(request, 'testing/config_manager.html', {'title': title, 'device_type': device_types})
 
 @login_required
+@csrf_exempt
 def api_device_add(request):
 
     """ Adds test results to database, if device does not exist 
@@ -90,13 +91,13 @@ def api_save_test_conf(request):
     entry = TestConfig.objects.get(config_id=request.POST['id'])
     if entry.org == request.user.profile.org:
     # update entry with recived data
-
+        time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         if entry.revision > 0:
             #Create a new entry in the test config with the same config as the one with the ID recived
             new_config = TestConfig.objects.create(
                 # Primary Keys
                 name = request.POST['name'],
-                changelog = entry.changelog+request.POST['changelog'],
+                changelog = "- "+time+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n",
                 device_type = entry.device_type,
                 config = entry.config,
                 updated = datetime.now(),
@@ -105,7 +106,7 @@ def api_save_test_conf(request):
             )
             new_config.save()
         else:
-            entry.changelog += request.POST['changelog']
+            entry.changelog = "- "+time+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n"
             entry.config = request.POST['config']
             entry.updated = datetime.now()
             entry.revision = 0
@@ -117,11 +118,12 @@ def api_save_test_conf(request):
     
 @login_required
 def api_save_new_test_conf(request):
-    #try:
+    try:
         device_type = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
+        time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         new_config = TestConfig.objects.create(
             name = request.POST['name'],
-            changelog = request.POST['changelog'],
+            changelog = "- "+time+"\n"+request.POST['changelog'],
             device_type = device_type,
             config = "",
             updated = datetime.now(),
@@ -130,8 +132,8 @@ def api_save_new_test_conf(request):
         )
         new_config.save()
         return HttpResponse("ok")
-    #except:
-    #    return HttpResponse("error")
+    except:
+        return HttpResponse("error")
    
 @login_required
 def api_release_config(request):
@@ -216,6 +218,7 @@ def api_get_test_report(request, id):
     return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
 
 @login_required
+@csrf_exempt
 def api_get_new_id(request):
      device_type = request.POST['device_type']
      device = DeviceTypes.objects.get(device_type_id = device_type)
