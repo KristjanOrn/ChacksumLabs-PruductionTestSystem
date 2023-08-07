@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'scanning.apps.ScanningConfig',
     'testing.apps.TestingConfig',
     'users.apps.UsersConfig',
+    'bug_reporter.apps.BugReporterConfig',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

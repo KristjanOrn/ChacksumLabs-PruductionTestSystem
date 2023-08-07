@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{title}}{% endblock %}
+{% block scripts %}
+<script>var csrfToken = '{{ csrf_token }}';</script>
+<script src="{% static 'bug_reporter/js/bug_reporter.js' %}" type="module"></script>
+{% endblock %}
+{% block content %}
+<div class="ui container">
+    <div class="ui large header" style="margin-top: 50px;">{{title}}</div>
+    <div class="ui message">
+        <div class="header">
+          Help us make improvements 
+        </div>
+        <p>To help improve the application we would love the get your feedback. 
+        If you have any issues with the system ples submit a bug report descibing 
+        the problems you are having. Or if you would like a new feature let us 
+        now and we will see what we can do to help</p>
+      </div>
+    <div class="ui form">
+        <div class="field">
+            <label>Title</label>
+            <input type="text" name="title">
+        </div>
+        <div class="field">
+            <label></label>
+            <textarea name="report" rows=5></textarea>
+        </div>
+        <div class="actions">
+            <button class="ui button blue right floated" style="margin-bottom: 0;" type="button" id="submit_report_btn">Submit</button>
+        </div>
+    </div>
+    <div class="ui large header" style="margin-top: 10px;">Submited Bug Reports</div>
+    <div class="ui styled fluid accordion" id="user_bug_report_list">
+        {% for report in reports %}
+            <div class="title ">
+                <div class="ui two column grid">
+                    <div class="column"><i class="dropdown icon"></i>{{report.title}}</div>
+                    <div class="column">{{report.status}}</div>
+                  </div>
+            </div>
+            <div class="content">
+                <p class="transition visible" style="display: block !important;">{{report.report}}</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock%}

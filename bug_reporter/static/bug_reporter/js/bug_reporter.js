@@ -1,0 +1,52 @@
+$(document).ready(function() {
+  $('.ui.accordion').accordion();
+
+  $('#submit_report_btn').on('click', async function(){
+    let title = $("[name='title']").val();
+    let report = $("[name='report']").val();
+    await save_bug_report(title, report);
+  });
+
+  async function save_bug_report(title, report){
+    return new Promise((resolve)=>{
+        var formdata = new FormData();
+        formdata.append("title", title);
+        formdata.append("report", report);
+        $.ajax({
+            url: 'api/save_bug_report',
+            type: 'POST',
+            data: formdata,
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            contentType: false,
+            cache: false,
+            processData: false,
+            success:(d) => {
+                if (d == "ok") {
+                    show_notification("Bug report successfully sent","")
+                    reloada_after_delay(2);
+                }
+            }
+        });
+    });
+  }
+  
+  function reloada_after_delay(delay) {
+    setTimeout(function() {
+        location.reload();
+    }, delay*1000); // 5000 milliseconds = 5 seconds
+  }
+
+  function show_notification(label,msg){
+    $.uiAlert({
+      textHead: label, // header
+      text: msg, // Text
+      bgcolor: '#41B43C', // background-color
+      textcolor: '#fff', // color
+      position: 'bottom-right',// position . top And bottom ||  left / center / right
+      icon: 'checkmark box', // icon in semantic-UI
+      time: 3, // time
+    });
+  }
+});

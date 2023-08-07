@@ -26,6 +26,7 @@ urlpatterns = [
     path('scanning/', include('scanning.urls', namespace="scanning")),
     path('testing/', include('testing.urls', namespace="testing")),
     path('users/', include('users.urls', namespace="users")),
+    path('bug_reporter/', include('bug_reporter.urls', namespace="bug_reporter")),
     path('login/', auth_view.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_view.LogoutView.as_view(next_page='/login'), name='logout'),
     path('admin/', admin.site.urls),
