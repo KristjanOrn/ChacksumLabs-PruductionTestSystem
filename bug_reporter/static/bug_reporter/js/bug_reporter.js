@@ -5,7 +5,7 @@ $(document).ready(function() {
     let title = $("[name='title']").val();
     let report = $("[name='report']").val();
     let missing_data = false;
-    if(title === ""){
+     if(title === ""){
       document.getElementById("nameWarning").style.display = "inline";
       missing_data = true;
     }
@@ -36,8 +36,10 @@ $(document).ready(function() {
             processData: false,
             success:(d) => {
                 if (d == "ok") {
-                    show_notification("Bug report successfully sent","")
-                    reloada_after_delay(2);
+                  show_notification("Bug report successfully sent","");
+                  reloada_after_delay(2);
+                }else if(d = "error"){
+                  show_error("Error","Unable to save bug report"); 
                 }
             }
         });
@@ -58,6 +60,17 @@ $(document).ready(function() {
       textcolor: '#fff', // color
       position: 'bottom-right',// position . top And bottom ||  left / center / right
       icon: 'checkmark box', // icon in semantic-UI
+      time: 3, // time
+    });
+  }
+  function show_error(label,msg){
+    $.uiAlert({
+      textHead: label, // header
+      text: msg, // Text
+      bgcolor: '#d62215', // background-color
+      textcolor: '#fff', // color
+      position: 'bottom-right',// position . top And bottom ||  left / center / right
+      icon: 'exclamation triangle', // icon in semantic-UI
       time: 3, // time
     });
   }

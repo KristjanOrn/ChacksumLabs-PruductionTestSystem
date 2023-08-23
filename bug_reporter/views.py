@@ -12,6 +12,8 @@ def index(request):
 def api_save_bug_report(request):
     title = request.POST['title']
     report =  request.POST['report']
+    if title == "" or report == "":
+        return HttpResponse("error")
     new_report = BugReports.objects.create(
         title = title,
         report = report,
