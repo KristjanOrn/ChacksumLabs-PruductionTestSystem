@@ -4,7 +4,19 @@ $(document).ready(function() {
   $('#submit_report_btn').on('click', async function(){
     let title = $("[name='title']").val();
     let report = $("[name='report']").val();
-    await save_bug_report(title, report);
+    let missing_data = false;
+    if(title === ""){
+      document.getElementById("nameWarning").style.display = "inline";
+      missing_data = true;
+    }
+    console.log(report)
+    if(report === ""){
+      document.getElementById("reportWarning").style.display = "inline";
+      missing_data = true;
+    }
+    if(!missing_data){
+      await save_bug_report(title, report);
+    }
   });
 
   async function save_bug_report(title, report){

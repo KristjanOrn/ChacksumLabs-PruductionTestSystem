@@ -21,10 +21,12 @@
         <div class="field">
             <label>Title</label>
             <input type="text" name="title">
+            <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
         </div>
         <div class="field">
             <label></label>
             <textarea name="report" rows=5></textarea>
+            <div id="reportWarning" class="ui pointing red basic label" style="display: none;">Please provide a description of the bug.</div>
         </div>
         <div class="actions">
             <button class="ui button blue right floated" style="margin-bottom: 0;" type="button" id="submit_report_btn">Submit</button>
@@ -34,13 +36,14 @@
     <div class="ui styled fluid accordion" id="user_bug_report_list">
         {% for report in reports %}
             <div class="title ">
-                <div class="ui two column grid">
+                <div class="ui three column grid">
                     <div class="column"><i class="dropdown icon"></i>{{report.title}}</div>
                     <div class="column">{{report.status}}</div>
+                    <div class="column">{{report.date}}</div>
                   </div>
             </div>
             <div class="content">
-                <p class="transition visible" style="display: block !important;">{{report.report}}</p>
+                <p>{{report.report}}</p>
             </div>
         {% endfor %}
     </div>

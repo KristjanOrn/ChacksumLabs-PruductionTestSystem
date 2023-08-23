@@ -5,7 +5,7 @@ from django.http import HttpResponse
 # Create your views here.
 
 def index(request):
-    reports = BugReports.objects.filter(user = request.user).order_by('-status')
+    reports = BugReports.objects.filter(user = request.user).order_by('-date')
     title = "Bug Reporter"
     return render(request, 'bug_reporter/index.html', {'title': title, 'reports':reports})
 
