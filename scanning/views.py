@@ -2,11 +2,11 @@ from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.template import loader
-from .models import Devices, Scans
+from .models import Devices, Scans, DeviceTypes
 from testing.models import TestRuns
 from users.models import Profile, Organisation
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
-from django.contrib.auth.models import User
+import json
 # Create your views here.
 
 @login_required
@@ -22,6 +22,13 @@ def index(request):
 @login_required
 def scanner(request):
     return render(request, 'scanning/scanner.html', {})
+
+@login_required
+def device_manager(request):
+    device_types = DeviceTypes.objects.filter(org=request.user.profile.org).order_by('device_type')
+    title = "Device Manager"
+    return render(request, 'scanning/device_manager.html', {'title': title, 'device_type': device_types})
+
 
 @login_required
 def device_list(request):
@@ -40,3 +47,17 @@ def device_list(request):
         'title' : title,
     }
     return HttpResponse(template.render(context, request))
+
+@login_required
+def api_get_device_type_info(request, device_type):
+    entry = DeviceTypes.objects.get(device_type_id=device_type)
+
+    if entry.org == request.user.profile.org:
+        device_info = {
+            'name': entry.device_type,
+            'lowest_id': entry.lowest_id,
+            'highest_id': entry.highest_id
+        }
+        return HttpResponse(json.dumps(device_info))
+    else:
+        return HttpResponse("What are you trying??")
