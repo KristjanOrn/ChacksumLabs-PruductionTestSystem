@@ -7,6 +7,7 @@
   body {padding-bottom: 10px; overflow-y: scroll !important;}
   .button {margin-bottom: 10px !important;}
 </style>
+<script>var csrfToken = '{{ csrf_token }}';</script>
 <script src="{% static 'scanning/js/device_manager.js' %}" type="module"></script>
 {% endblock %}
 {% block content %}
@@ -40,22 +41,23 @@
         <div class="twelve wide column" style="margin-top: 5%;height: 95%;">
             <div class="ui segment no-padding" style="height: 100%;">
                 <div class="ui large header">{{title}}</div>
-                <div class="ui form">
+                <div class="ui form" id="edit_form">
                     <div class="field">
                         <label>Name</label>
-                        <input type="text" id="device_type_name", required readonly>
-                        <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                        <input type="text" name="device_type_name", required readonly>
+                        <div id="name_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
                     </div>
                     <div class="ui small header">Select device ID range</div>
                     <div class="field">
                         <label>Lowest ID</label>
-                        <input type="text" id="lowest_id_form", required readonly>
-                        <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                        <input type="text" name="lowest_id_form", required readonly>
+                        <div id="lowest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a lowest bound for the device ID.</div>
                     </div>
                     <div class="field">
                         <label>Highest ID</label>
-                        <input type="text" id="highest_id_form", required readonly>
-                        <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                        <input type="text" name="highest_id_form", required readonly>
+                        <div id="highest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a highest bound for the device ID.</div>
+                        <div id="reversed_id_warning" class="ui pointing red basic label" style="display: none;">The <b>Highest ID</b> must be higher than <b>Lowest ID</b>.</div>
                     </div>
                     <div class="actions">
                         <button type="submit" id="save_device_btn" class="ui primary labeled icon button" style="display: none;"><i class="save icon"></i> Save</button>
@@ -78,19 +80,20 @@
         <div class="ui form">
             <div class="field">
                 <label>Name</label>
-                <input type="text" name="name", required>
-                <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                <input type="text" name="device_type_name", required>
+                <div id="name_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
             </div>
             <div class="ui small header">Select device ID range</div>
             <div class="field">
                 <label>Lowest ID</label>
-                <input type="text" name="name", required>
-                <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                <input type="text" name="lowest_id_form", required>
+                <div id="lowest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
             </div>
             <div class="field">
                 <label>Highest ID</label>
-                <input type="text" name="name", required>
-                <div id="nameWarning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                <input type="text" name="highest_id_form", required>
+                <div id="reversed_id_warning" class="ui pointing red basic label" style="display: none;">The <b>Highest ID</b> must be higher than <b>Lowest ID</b>.</div>
+                <div id="highest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
             </div>
             <div class="actions">
                 <button type="submit" id="save_new_conf_btn" class="ui primary labeled icon button"><i class="save icon"></i> Save</button>

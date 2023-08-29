@@ -8,7 +8,7 @@ from users.models import Organisation
 
 class DeviceTypes(models.Model):
     device_type_id = models.AutoField(primary_key=True)
-    device_type = models.CharField(max_length = 128)
+    device_type = models.CharField(max_length = 128, unique=True)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
@@ -34,7 +34,7 @@ class DeviceTypes(models.Model):
     
 class DeviceStatus(models.Model):
     state_id = models.AutoField(primary_key=True)
-    status  = models.CharField(max_length=40)
+    status  = models.CharField(max_length=40, unique=True)
 
     def __str__(self):
         return self.status

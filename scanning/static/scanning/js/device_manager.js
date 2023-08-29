@@ -2,15 +2,94 @@ $(document).ready(function () {
 
 
     let selected_device = 0;
+    let editing = false;
+
+    $("#new_device_button").on('click', async function(){
+        if(editing){
+            $("#unsaved_changes_modal").modal({
+                closable: false,
+                onApprove: async function() {
+                  // Handle "Continue" button click
+                  $("#new_device_modal").modal("show");
+                  cancel_edit();
+                  editing=false;
+                },
+                onDeny: async function() {
+                  // Handle "Cancel" button click
+                  return;
+                }
+            }).modal('show');
+        }else{
+            $("#new_device_modal").modal("show")
+        }
+    });
+
+    $("#save_new_conf_btn").on('click', async function(){
+        if(await validate_device_form("#new_device_modal")){
+            let name = $("[name= 'device_type_name']", "#new_device_modal").val();
+            let lowest_id = $("[name = 'lowest_id_form']", "#new_device_modal").val();
+            let highest_id = $("[name = 'highest_id_form']", "#new_device_modal").val();
+            save_new_device_type(name, lowest_id, highest_id)
+            $("#new_device_modal").modal("hide")
+            let devices = await get_device_types();
+            await update_device_list(devices);
+        } 
+    })
+
+    $('#edit_device_btn').on('click', async function() {
+        $("#save_device_btn").show();
+        $("#edit_device_btn").hide();
+        $("#cancel_device_edit_btn").show();
+        $("[name = 'device_type_name']", "#edit_form").removeAttr('readonly');
+        $("[name = 'lowest_id_form']", "#edit_form").removeAttr('readonly');
+        $("[name = 'highest_id_form']", "#edit_form").removeAttr('readonly');
+        editing = true;
+    });
+
+    $('#save_device_btn').on('click', async function() {
+
+        if(await validate_device_form("#edit_form")){
+            let name = $("[name = 'device_type_name']", "#edit_form").val();
+            let lowest_id = $("[name = 'lowest_id_form']", "#edit_form").val();
+            let highest_id = $("[name = 'highest_id_form']", "#edit_form").val();
+            await save_device_type_edit(name, lowest_id, highest_id)
+            $("#save_device_btn").hide();
+            $("#edit_device_btn").show();
+            $("#cancel_device_edit_btn").hide();
+            $("[name = 'device_type_name']", "#edit_form").attr('readonly', true);
+            $("[name = 'lowest_id_form']", "#edit_form").attr('readonly', true);
+            $("[name = 'highest_id_form']", "#edit_form").attr('readonly', true);
+            editing = false;
+        } 
+    });
+
+    $('#cancel_device_edit_btn').on('click', cancel_edit());
+    
+    async function cancel_edit() {
+        $("#save_device_btn").hide();
+        $("#edit_device_btn").show();
+        $("#cancel_device_edit_btn").hide();
+        let device_info = await get_device_type_info(selected_device);
+        await update_device_view(device_info);
+        $("[name = 'device_type_name']", "#edit_form").attr('readonly', true);
+        $("[name = 'lowest_id_form']", "#edit_form").attr('readonly', true);
+        $("[name = 'highest_id_form']", "#edit_form").attr('readonly', true);
+        $("#highest_id_warning", "#edit_form").css("display", "none");
+        $("#lowest_id_warning", "#edit_form").css("display", "none");
+        $("#name_warning", "#edit_form").css("display", "none");
+        $("#reversed_id_warning", "#edit_form").css("display", "none");
+        editing = false;
+    }
 
     $('#device_type_table').on('click','tr', async function() {
         let selected_row = this;
-        if(await device_is_edited()){
+        if(editing){
             $("#unsaved_changes_modal").modal({
                 closable: false,
                 onApprove: async function() {
                   // Handle "Continue" button click
                   await select_device_type(selected_row);
+                  editing=false;
                 },
                 onDeny: async function() {
                   // Handle "Cancel" button click
@@ -22,6 +101,99 @@ $(document).ready(function () {
         }
     });
 
+    async function save_device_type_edit(name, lowest_id, highest_id){
+        return new Promise((resolve,reject)=>{
+            var formdata = new FormData();
+            formdata.append("device_type", selected_device);
+            formdata.append("name", name);
+            formdata.append("lowest_id", lowest_id);
+            formdata.append("highest_id", highest_id);
+            $.ajax({
+                url: '/scanning/api/edit_device_type',
+                type: 'POST',
+                data: formdata,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                contentType: false,
+                cache: false,
+                processData: false,
+                success: (d) => {
+                    if (d == "ok") {
+                        resolve(true);
+                    }
+                }
+            });
+        });
+    }
+
+    async function save_new_device_type(name, lowest_id, highest_id){
+        return new Promise((resolve,reject)=>{
+            var formdata = new FormData();
+            formdata.append("name", name);
+            formdata.append("lowest_id", lowest_id);
+            formdata.append("highest_id", highest_id);
+            $.ajax({
+                url: '/scanning/api/add_device_type',
+                type: 'POST',
+                data: formdata,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                contentType: false,
+                cache: false,
+                processData: false,
+                success: (d) => {
+                    if (d == "ok") {
+                        resolve(true);
+                    }
+                }
+            });
+        });
+    }
+    
+    async function get_device_types(device_type){
+        return new Promise((resolve)=>{
+            $.ajax({
+                dataType: "json",
+                url: "/scanning/api/get_device_types",
+                success: function(data) {   
+                    resolve(data);
+                }
+            });
+        });
+    }
+
+    async function validate_device_form(form){
+        const selector = $(form);
+        let ret = true;
+        if($("[name = 'device_type_name']", selector).val()===""){
+            $("#name_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#name_warning", selector).css("display", "none");
+        }
+        if($("[name = 'lowest_id_form']", selector).val()===""){
+            $("#lowest_id_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#lowest_id_warning", selector).css("display", "none");
+        }
+        if($("[name = 'highest_id_form']", selector).val()===""){
+            $("#highest_id_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#highest_id_warning", selector).css("display", "none");
+        }
+        if(+$("[name = 'highest_id_form']", selector).val()<+$("[name = 'lowest_id_form']", selector).val()){
+            $("#reversed_id_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#reversed_id_warning", selector).css("display", "none");
+        }
+        return ret;
+    }
+
     async function select_device_type(selected){
         var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
         selected_device = device_type_id;
@@ -31,10 +203,6 @@ $(document).ready(function () {
         $("#save_device_btn").hide();
         $("#edit_device_btn").show();
         $("#cancel_device_edit_btn").hide();
-    }
-
-    async function device_is_edited(){
-        return false;
     }
 
     async function get_device_type_info(device_type){
@@ -50,9 +218,17 @@ $(document).ready(function () {
     }
 
     async function update_device_view(device_info){
-        $("#device_type_name").val(device_info['name']);
-        $("#lowest_id_form").val(device_info['lowest_id']);
-        $("#highest_id_form").val(device_info['highest_id']);
+        $("[name = 'device_type_name']", "#edit_form").val(device_info['name']);
+        $("[name = 'lowest_id_form']", "#edit_form").val(device_info['lowest_id']);
+        $("[name = 'highest_id_form']", "#edit_form").val(device_info['highest_id']);
     }
 
+    async function update_device_list(result){
+        let device_table_html="";
+        result.forEach(device => {
+            let device_html_row = "<tr data='"+device['id']+"'><td>"+device['name']+"</td></tr>";
+            device_table_html += device_html_row;
+        });
+        await $("#device_type_table").html(device_table_html);
+    }
 });

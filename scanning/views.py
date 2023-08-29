@@ -7,6 +7,7 @@ from testing.models import TestRuns
 from users.models import Profile, Organisation
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
 import json
+from django.core.serializers.json import DjangoJSONEncoder
 # Create your views here.
 
 @login_required
@@ -61,3 +62,42 @@ def api_get_device_type_info(request, device_type):
         return HttpResponse(json.dumps(device_info))
     else:
         return HttpResponse("What are you trying??")
+
+@login_required
+def api_edit_device_type(request):
+
+    entry = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
+    if entry.org == request.user.profile.org:
+        entry.device_type = request.POST['name']
+        entry.lowest_id = request.POST['lowest_id']
+        entry.highest_id = request.POST['highest_id']
+        entry.save()
+        return HttpResponse('ok')
+    else:
+        return HttpResponse('error')
+
+@login_required
+def api_add_device_type(request):
+
+    new_device_type = DeviceTypes.objects.create(
+        device_type=request.POST['name'],
+        lowest_id=request.POST['lowest_id'],
+        highest_id=request.POST['highest_id'],
+        org=request.user.profile.org
+    )
+    new_device_type.save()
+
+    return HttpResponse('ok')
+
+@login_required
+def api_get_device_types(request):
+    entry = DeviceTypes.objects.filter(org=request.user.profile.org)
+    devices = []
+    for i in entry:
+        entry_data = {
+            'id': i.device_type_id,
+            'name': i.device_type
+        }
+        devices.append(entry_data)
+
+    return HttpResponse(json.dumps(devices,  cls=DjangoJSONEncoder))
