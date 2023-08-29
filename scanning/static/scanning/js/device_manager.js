@@ -63,7 +63,7 @@ $(document).ready(function () {
         } 
     });
 
-    $('#cancel_device_edit_btn').on('click', cancel_edit());
+    $('#cancel_device_edit_btn').on('click', cancel_edit);
     
     async function cancel_edit() {
         $("#save_device_btn").hide();
