@@ -52,7 +52,6 @@ class config_editor{
     async save_config(config_id, name, changelog){
         return new Promise((resolve,reject)=>{
             var formdata = new FormData();
-            var conf = this.editor.getValue();
             formdata.append("config", this.editor.getValue());
             formdata.append("id", config_id);
             formdata.append("name", name);
@@ -156,6 +155,11 @@ class config_editor{
 
     async clear_editor(){
         this.editor.setValue("");
+    }
+
+    /** Returns a javascript object from the yml in the text editor */
+    async get_config_from_editor(){
+        return YAML.parse(this.editor.getValue());
     }
 
     async get_selected_changelog(){

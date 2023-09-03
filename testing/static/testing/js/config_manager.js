@@ -11,6 +11,7 @@ $(document).ready(function () {
     let editor = new config_editor(text_area);
     let selected_config = 0;
     let selected_device = 0;
+    let test_table_html = "";
 
     $('#device_type_table').on('click','tr', async function() {
         let selected_row = this;
@@ -90,6 +91,23 @@ $(document).ready(function () {
 
     });
 
+    $('#test_result_table').on('click', 'tr', async function() {
+        var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
+        try{
+            let entry = document.getElementById(data+'r').style.display;
+            if(entry === 'none'){
+                document.getElementById(data+'d').style.display = "table-row";
+                document.getElementById(data+'r').style.display = "table-row";
+                document.getElementById(data+'e').style.display = "table-row";
+            }else{
+                document.getElementById(data+'d').style.display = "none";
+                document.getElementById(data+'r').style.display = "none";
+                document.getElementById(data+'e').style.display = "none";
+            }
+        }catch(error){
+        }
+    });
+
     async function select_config(selected){
         var conf_id = $(selected).attr('data');
         selected_config = conf_id;
@@ -98,6 +116,72 @@ $(document).ready(function () {
         $("[name='name']", "#release_modal").val($(selected).find('td:eq(0)').text());
         $(selected).addClass('active').siblings().removeClass('active');
         $('#draft_table tr').not(selected).removeClass('active');
+    }
+    
+    function update_result_table(stage_name, report){
+
+        if(report['result']==="Passed"){
+            test_table_html += 
+            "<tr class='positive'>";
+        }else{
+            test_table_html += 
+            "<tr class='negative'>"
+        }
+        test_table_html += "<td>"+stage_name+"</td>";
+            
+        if(report['result']==="Passed"){
+            test_table_html +=
+                "<td>Passed</td></tr>";
+        }else{
+            test_table_html +=
+                "<td>Failed</td></tr>";
+        }
+        if(report['description']!==''){
+            test_table_html += 
+                "<tr style='display:none;' id='"+stage_name+"d'>"+
+                    "<td colspan='2'><b>Description: </b>"+report['description']+"</td>"+
+                "</tr>";
+        }
+        if(stage_name==="identify"){
+            test_table_html += 
+                "<tr style='display:none;' id='"+stage_name+"r'>"+
+                    "<td colspan='2'>"+
+                        "<div class='ui bulleted list'>"+
+                            "<div class='item'>First test: "+report['first_test']+"</div>"+
+                            "<div class='item'>Device ID: "+report['id']+"</div>"+
+                            "<div class='item'>Runtime: "+report['runtime']+" ms</div>"+
+                        "</div>"+
+                    "</td>"+
+                "</tr>";
+        }else{
+            test_table_html +=
+                "<tr style='display:none;' id='"+stage_name+"r'>"+
+                    "<td>"+
+                        "<b>Criteria</b>"+
+                        "<div class='ui bulleted list'>";
+            for(let criteria in report['criteria']){
+                test_table_html+="<div class='item'>"+criteria+": "+report['criteria'][criteria]+"</div>";
+            }
+            test_table_html +=
+                        "</div>"+
+                    "</td>"+
+                    "<td>"+ 
+                        "<div class='ui bulleted list'>"+
+                            "<div class='item'>Value: "+report['val']+"</div>"+
+                            "<div class='item'>Run time: "+report['runtime']+"ms</div>"+
+                        "</div>"+
+                    "</td>"+
+                "</tr>";
+        }
+        if(report['error']){
+            test_table_html +=
+                "<tr style='display:none;' id='"+stage_name+"e'>"+
+                    "<td colspan='2'><b>Error: </b>"+
+                        report['error']+
+                    "</td>"+
+                "</tr>";
+        }
+        $("#test_result_table").html(test_table_html);
     }
 
     $('#save_draft_btn').on('click', async function () {
@@ -184,6 +268,39 @@ $(document).ready(function () {
             document.getElementById("nameWarning").style.display = "inline";
         }
     });
+
+    $("#cancel_run_test_btn").on('click', ()=>{
+        tester.stop_test_run();
+    });
+
+    $("#run_test_btn").on('click', async function(){
+        console.log("run button pressed");
+        if(Object.keys(serial).length === 0){
+          show_worning(
+            'No device connected',
+            'Plees connect a device to run test'
+          );
+          return;
+        }   
+        if(selected_device!=0){
+          /** TODO: run test button should change to cansel when test is running */
+          $("#run_test_btn").hide();
+          $("#cancel_run_test_btn").show();
+          test_table_html = "";
+          $("#test_result_table").html(test_table_html);
+          const test_config = await editor.get_config_from_editor();
+          console.log(test_config);
+          tester = new TestRunner(test_config, selected_device, null, serial, update_result_table);
+          await tester.run_tests();
+          $("#run_test_btn").show();
+          $("#cancel_run_test_btn").hide();
+        }else{
+          show_worning(
+            'No test config selected', 
+            'Select a device to test before pressing run test'
+          );
+        }
+      });
 
     if('serial' in navigator){
         console.log("Serial supported");

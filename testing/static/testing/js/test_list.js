@@ -44,7 +44,6 @@ $(document).ready(function(){
         $("#test_id").text("Test ID: "+result['test_id']);
         $("#test_date").text(result['test_date'].slice(0, -5));
         $("#conf_rev").text(+result['test_conf']);
-
         if(result['result']){
             $("#result").text('Passed');
         }else{
@@ -108,7 +107,7 @@ $(document).ready(function(){
                 "<td colspan='3'>"+
                     "<b>Criteria</b>"+
                     "<div class='ui bulleted list'>";
-        for(criteria in stage_result['criteria']){
+        for(let criteria in stage_result['criteria']){
             test_table_html+="<div class='item'>"+criteria+": "+stage_result['criteria'][criteria]+"</div>";
         }
         test_table_html +=

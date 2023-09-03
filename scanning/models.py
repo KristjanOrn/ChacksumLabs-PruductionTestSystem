@@ -21,7 +21,8 @@ class DeviceTypes(models.Model):
     
     def validate_id_range(self, low,high):
         if low > high:
-            raise ValidationError('Highest ID must be greater than Lowest ID')
+            print(low)
+            raise ValidationError('Highest ID must be greater than Lowest ID, low: '+str(low)+', high: '+str(high))
     
     def clean(self):
         self.validate_id_range(self.lowest_id, self.highest_id)

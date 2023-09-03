@@ -6,6 +6,7 @@ $(document).ready(function(){
   
   const serial = {};
   let tester;
+  let test_table_html = "";
 
   if('serial' in navigator){
     console.log("Serial supported");
@@ -71,6 +72,30 @@ $(document).ready(function(){
     });  
   }
 
+  async function update_result_table(stage_name, report){
+    if(report['result']==="Passed"){
+        test_table_html = test_table_html + 
+        "<tr class='positive'><td>";
+    }else{
+        test_table_html = test_table_html + 
+        "<tr class='negative'><td>"
+    }
+    test_table_html = 
+        test_table_html + stage_name+
+        "</td><td>"+report['description']+
+        "</td><td>"+report['error']+
+        "</td><td class='right aligned'>";
+    
+    if(report['result']==="Passed"){
+        test_table_html = test_table_html +
+            "Passed</td></tr>";
+    }else{
+        test_table_html = test_table_html +
+            "Failed</td></tr>";
+    }
+    $("#test_table").html(test_table_html);
+}
+
   function show_worning(label, msg){
     $.uiAlert({
       textHead: label, // header
@@ -107,9 +132,15 @@ $(document).ready(function(){
 
     if(device_type!=0){
       $("#run_test").attr("disabled", "disabled");
+      test_table_html = "";
+      $("#test_table").html(test_table_html);
       const test_config = await get_config(device_type);
-      tester = new TestRunner(test_config, device_type, serial);
+      tester = new TestRunner(test_config['config'], device_type, test_config['id'], serial, update_result_table);
       await tester.run_tests();
+      if(await tester.save_results()){
+        show_notification("Test run succsesfully saved", "");
+      }
+
       $("#run_test").attr("disabled", null);
     }else{
       show_worning(

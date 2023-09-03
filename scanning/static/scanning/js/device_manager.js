@@ -1,6 +1,5 @@
 $(document).ready(function () {
 
-
     let selected_device = 0;
     let editing = false;
 
@@ -106,8 +105,8 @@ $(document).ready(function () {
             var formdata = new FormData();
             formdata.append("device_type", selected_device);
             formdata.append("name", name);
-            formdata.append("lowest_id", lowest_id);
-            formdata.append("highest_id", highest_id);
+            formdata.append("lowest_id", +lowest_id);
+            formdata.append("highest_id", +highest_id);
             $.ajax({
                 url: '/scanning/api/edit_device_type',
                 type: 'POST',

@@ -1,8 +1,8 @@
 class TestRunner{
-    constructor(config, type, serial){
+    constructor(config, type, config_id, serial, ui_callback){
       console.log("Test instance created.");
-      this.test_config=config['config'];
-      this.test_config_id=config['id'];
+      this.test_config=config;
+      this.test_config_id = config_id;
       this.device_type = type;
       this.serial = serial;
       this.equipment ={};
@@ -12,7 +12,7 @@ class TestRunner{
       this.dut_id = 0;
       this.sub_assembly_ids=[]
       this.stop_test = false;
-      $("#test_table").html(this.test_table_html);
+      this.update_ui = ui_callback;
     };
 
     /* Requests new ID from backend, returnes a promes of new ID
@@ -51,7 +51,7 @@ class TestRunner{
                 throw new Error("unknown-responce '"+value.data+"' at command: "+command);
             }
         }catch(error){
-            return {error: error, command: command};
+            return {error: error.message, command: command};
         }       
       }
       return {error: null, command: null};
@@ -138,16 +138,19 @@ class TestRunner{
             }else{
                 this.sub_assembly_ids.push(id.data);
             }
+            run_time = Math.trunc(performance.now()-run_time);
+            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
+            //this.update_ui("Identify", "Assigne or get ID from DUT", "",true);
+            await this.update_ui("identify", this.test_report["identify"]);
         }catch(error){
             this.stop_test = true;
-            console.log(error);
-            this.write_to_table("Identify", "Assigne or get ID from DUT", error,false);
+            run_time = Math.trunc(performance.now()-run_time);
+            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, error, run_time,"Failed");
+            //this.update_ui("Identify", "Assigne or get ID from DUT", error,false);
+            await this.update_ui("identify", this.test_report["identify"]);
             return;
         }
       }
-      run_time = Math.trunc(performance.now()-run_time);
-      this.write_identify_results("identify", first_test, this.dut_id, run_time);
-      this.write_to_table("Identify", "Assigne or get ID from DUT", "",true);
     }
 
     async is_key_stage(stage, stage_config){
@@ -175,7 +178,7 @@ class TestRunner{
             return;
         }
         if(!stage_config.description){
-            stage_config.description = "Missing Description";
+            stage_config.description = "";
         }
         try{ 
             console.log("Running test: "+stage_name);
@@ -224,49 +227,31 @@ class TestRunner{
             }
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_results("Passed", stage_name, stage_config, Number(value.data), "",run_time);
-            this.write_to_table(stage_name, stage_config.description, "",true);
+            this.update_ui(stage_name, this.test_report[stage_name]);
         }catch(error){
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_results("Failed", stage_name, stage_config, Number(value.data), error.message,run_time);
-            this.write_to_table(stage_name, stage_config.description, error.message,false);
+            this.update_ui(stage_name, this.test_report[stage_name]);
+            //this.update_ui(stage_name, stage_config.description, error.message, false);
             return;
         }
-    }
+    }    
 
-    async write_to_table(stage_name, description, error, result){
-        if(result){
-            this.test_table_html = this.test_table_html + 
-            "<tr class='positive'><td>";
-        }else{
-            this.test_table_html = this.test_table_html + 
-            "<tr class='negative'><td>"
-        }
-        this.test_table_html = 
-            this.test_table_html + stage_name+
-            "</td><td>"+description+
-            "</td><td>"+error+
-            "</td><td class='right aligned'>";
-        
-        if(result){
-            this.test_table_html = this.test_table_html +
-                "Passed</td></tr>";
-        }else{
-            this.test_table_html = this.test_table_html +
-                "Failed</td></tr>";
-        }
-        $("#test_table").html(this.test_table_html);
-    }
-
-    async write_identify_results(stage_name, first_test, id, time){
+    async write_identify_results(stage_name, description, first_test, id, e, time, result){
         let results = {
             [stage_name]:{
+                description: description,
                 first_test: first_test,
                 id: id,
-                runtime: time
+                runtime: time,
+                error: e,
+                result: result
             }
         }
         this.test_report = Object.assign(this.test_report, results);
     }
+
+    /** Write test stage result to buffer that will be sent to backend */
     async write_results(test_result, stage_name, stage_config, value, e, time){
         
         let results = {
@@ -284,12 +269,12 @@ class TestRunner{
         this.test_report = Object.assign(this.test_report, results);
     }
     
-    async save_results(report){
+    async save_results(){
       return new Promise((resolve)=>{
         let result = true;
-        for (const key in report) {
-            if (report.hasOwnProperty(key)) {
-            if (report[key].result === "Failed") {
+        for (const key in  this.test_report) {
+            if ( this.test_report.hasOwnProperty(key)) {
+            if ( this.test_report[key].result === "Failed") {
                 result = false;
                 console.log("A test failed during run");
                 break;
@@ -301,7 +286,7 @@ class TestRunner{
         var formdata = new FormData();
         formdata.append("device_id", this.dut_id);
         formdata.append("device_type", this.device_type);
-        formdata.append("report", JSON.stringify(report));
+        formdata.append("report", JSON.stringify( this.test_report));
         formdata.append("result", result);
         formdata.append("id", this.test_config_id);
 
@@ -315,15 +300,6 @@ class TestRunner{
             success: function(d) {
                 console.log(d);
                 if (d == "ok") {
-                    $.uiAlert({
-                        textHead: 'Test run succsesfully saved', // header
-                        text: '', // Text
-                        bgcolor: '#41B43C', // background-color
-                        textcolor: '#fff', // color
-                        position: 'bottom-right',// position . top And bottom ||  left / center / right
-                        icon: 'checkmark box', // icon in semantic-UI
-                        time: 3, // time
-                        });
                     resolve(true);
                 }
             }
@@ -344,10 +320,6 @@ class TestRunner{
             return;
         }
       }
-      await this.save_results(this.test_report);
-      /* setTimeout(async () => {
-        await this.save_results(this.test_report);
-      },500) */
     }
 
     async set_serial_interfaces(interfaces, configs){

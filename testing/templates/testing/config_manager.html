@@ -3,6 +3,7 @@
 {% block title %}{{title}}{% endblock %}
 {% block scripts %}
 <script>var csrfToken = '{{ csrf_token }}';</script>
+<script src="{% static 'common/js/yaml.js' %}" type="module"></script>
 <script src="{% static 'testing/js/config_manager.js' %}" type="module"></script>
 <!-- Include CodeMirror CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/codemirror.min.css">
@@ -69,7 +70,7 @@
                 </div>
             </div>
         </div>
-        <div class="ten wide column" style="margin-top: 5%;height: 95%;">
+        <div class="nine wide column" style="margin-top: 5%;height: 95%;">
             <div class="ui row" style="height: 25%;">
                 <div class="ui grid" style="height: 100%; width: 100%; margin: 0px;">
                     <div class="six wide column" style="height: 100%;">
@@ -100,13 +101,14 @@
                     <div class="ui bottom attached tab segment active" data-tab="tab1" style="height: calc(100% - 90px);">
                         <textarea id="yaml-editor" ></textarea>
                     </div>
+                    <button class="ui button red right floated" style="display: none; margin-bottom: 0;" type="button" id="cancel_run_test_btn">Cancel test run</button>
                     <button class="ui button blue right floated" style="margin-bottom: 0;" type="button" id="run_test_btn">Run Test</button>
                     <button class="ui button blue right floated" type="button" id="save_draft_btn">Save Draft</button>
                     <button class="ui button blue left floated" type="button" id="release_btn">Release</button>
                 </div>
             </div>
         </div>
-        <div class="three wide column" style="margin-top: 5%;height: 95%;">
+        <div class="four wide column" style="margin-top: 5%;height: 95%;">
             <div class="ui row" style="height: 45%;">
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Top Right table 
@@ -129,7 +131,11 @@
                     <table class="ui celled table unstackable selectable">
                         <thead>
                             <tr>
-                                <th>Test Resutls</th>
+                                <th colspan="2">Test Resutls</th>
+                            </tr>
+                            <tr>
+                                <th>Stage Name</th>
+                                <th>Result</th>
                             </tr>
                         </thead>
                         <tbody id="test_result_table">
