@@ -66,10 +66,11 @@ class config_editor{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success: (d) => {
-                    if (d == "ok") {
+                success: (responce) => {
+                    responce = JSON.parse(responce);
+                    if (responce['status'] === "ok") {
                         this.last_saved_config = this.editor.getValue();
-                        resolve(true);
+                        resolve(responce['id']);
                     }
                 }
             });
@@ -92,10 +93,11 @@ class config_editor{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success:(d) => {
-                    if (d == "ok") {
+                success:(responce) => {
+                    responce = JSON.parse(responce);
+                    if (responce['status'] === "ok") {
                         this.last_saved_config = this.editor.getValue();
-                        resolve(true);
+                        resolve(responce['id']);
                     }
                 }
             });
@@ -155,6 +157,7 @@ class config_editor{
 
     async clear_editor(){
         this.editor.setValue("");
+        this.last_saved_config = "";
     }
 
     /** Returns a javascript object from the yml in the text editor */
@@ -169,6 +172,8 @@ class config_editor{
     async is_config_edited(){
         // Returns true if the text in the config does not match 
         // the latest entry in the database
+        //console.log("in editor: " + this.editor.getValue().replace(/\r\n/g, "\n").length);
+        //console.log("last saved: "+this.last_saved_config.replace(/\r\n/g, "\n").length);
         if(this.editor.getValue().replace(/\r\n/g, "\n")!==this.last_saved_config.replace(/\r\n/g, "\n")){
             return true;
         }

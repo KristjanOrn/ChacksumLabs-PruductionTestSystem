@@ -69,8 +69,8 @@ def api_edit_device_type(request):
     entry = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
     if entry.org == request.user.profile.org:
         entry.device_type = request.POST['name']
-        entry.lowest_id = request.POST['lowest_id']
-        entry.highest_id = request.POST['highest_id']
+        entry.lowest_id = int(request.POST['lowest_id'])
+        entry.highest_id = int(request.POST['highest_id'])
         entry.save()
         return HttpResponse('ok')
     else:

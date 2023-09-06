@@ -105,16 +105,26 @@ def api_save_test_conf(request):
                 org = entry.org,
             )
             new_config.save()
+            responce = {
+                'status': 'ok',
+                'id': new_config.config_id
+            }
         else:
             entry.changelog = "- "+time+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n"
             entry.config = request.POST['config']
             entry.updated = datetime.now()
             entry.revision = 0
             entry.save()
-        print("saved conf lenght: " + str(len(request.POST['config'])))
-        return HttpResponse("ok")
-
-    return HttpResponse("What are you trying??")
+            responce = {
+                'status': 'ok',
+                'id': entry.config_id
+            } 
+        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
+    responce = {
+            'status': 'error',
+            'id': None
+    } 
+    return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
     
 @login_required
 def api_save_new_test_conf(request):
@@ -131,9 +141,17 @@ def api_save_new_test_conf(request):
             org = request.user.profile.org,
         )
         new_config.save()
-        return HttpResponse("ok")
+        responce = {
+            'status':'ok',
+            'id':new_config.config_id
+        }
+        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
     except:
-        return HttpResponse("error")
+        responce = {
+            'status':'error',
+            'id':None
+        }
+        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
    
 @login_required
 def api_release_config(request):

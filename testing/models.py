@@ -21,14 +21,14 @@ class TestConfig(models.Model):
 
 class TestRuns(models.Model):
     test_id = models.AutoField(primary_key=True)
-    device_id = models.ForeignKey(Devices, on_delete=models.CASCADE, editable=False)
+    device_id = models.ForeignKey(Devices, on_delete=models.CASCADE )
     test_date = models.DateTimeField(default=timezone.now, editable=False)
-    report = models.TextField(default='', editable=False)
+    report = models.TextField(default=''  )
     results = models.BooleanField(default=False)
-    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE, editable=False)
+    device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
     test_conf_rev = models.ForeignKey(TestConfig, on_delete=models.CASCADE, default=0)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
-    tester = models.ForeignKey(User, on_delete=models.CASCADE, editable=False)
+    org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
+    tester = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):
-        return self.test_id
+        return str(self.test_id)

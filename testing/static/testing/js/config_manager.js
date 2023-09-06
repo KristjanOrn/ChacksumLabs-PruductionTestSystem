@@ -46,7 +46,7 @@ $(document).ready(function () {
     // Handle click on drafts table
     $('#draft_table').on('click', 'tr', async function () {
         // Get the selected row's content and update the main text area
-        let selected_row = this;
+        var selected_row = $(this).attr('data');
         if(await editor.is_config_edited()){
             $("#unsaved_changes_modal").modal({
                 closable: false,
@@ -68,7 +68,7 @@ $(document).ready(function () {
     
     // Handle click on config history table rows
     $('#history_table').on('click', 'tr', async function () {
-        let selected_row = this;
+        var selected_row = $(this).attr('data');
         if(await editor.is_config_edited()){
             $("#unsaved_changes_modal").modal({
                 closable: false,
@@ -108,14 +108,19 @@ $(document).ready(function () {
         }
     });
 
-    async function select_config(selected){
-        var conf_id = $(selected).attr('data');
+    async function select_config(conf_id){
         selected_config = conf_id;
         await editor.load_config(conf_id);
-        $("[name='name']", "#save_draft_modal").val($(selected).find('td:eq(0)').text());
-        $("[name='name']", "#release_modal").val($(selected).find('td:eq(0)').text());
+        var selected = "[data='" + conf_id + "']";
+         // Select elements in multiple contexts and combine them into a single jQuery object
+        var selectedElements = $()
+            .add(selected, "#draft_table")
+            .add(selected, "#history_table");
+        $("[name='name']", "#save_draft_modal").val(selectedElements.text());
+        $("[name='name']", "#release_modal").val(selectedElements.text());
         $(selected).addClass('active').siblings().removeClass('active');
         $('#draft_table tr').not(selected).removeClass('active');
+        $('#history_table tr').not(selected).removeClass('active');
     }
     
     function update_result_table(stage_name, report){
@@ -201,9 +206,12 @@ $(document).ready(function () {
         let name = $("[name='name']", "#save_draft_modal").val().trim();
         let changelog = $("[name='changelog']", "#save_draft_modal").val();
         if(name!=""){
-            if(await editor.save_config(selected_config, name, changelog)){
+            if(selected_config !== 0){
+                let conf_id = await editor.save_config(selected_config, name, changelog);
                 let result = await editor.get_config_history(selected_device);
                 await update_config_manager_tables(result);
+                await select_config(conf_id);
+                await editor.unlock_editor();
                 show_notification("","Config succsesfully saved");
             }else{
                 show_worning("", "No config selected");
@@ -211,7 +219,8 @@ $(document).ready(function () {
             $("#save_draft_modal").modal("hide");
             $("[name='changelog']", "#save_draft_modal").val("");
         }else{
-            document.getElementById("nameWarning").style.display = "inline";
+            $("[name='name_warning']", "#save_draft_modal").css("display", "inline");
+
         }
     });
 
@@ -250,22 +259,21 @@ $(document).ready(function () {
 
     $("#save_new_conf_btn").on('click', async function(){
         let name = $("[name='name']", "#new_config_modal").val().trim();
+        console.log("save new config button pressed");
         if(name != ""){
             let changelog = $("[name='changelog']", "#new_config_modal").val();
-            if(await editor.save_new_config(name, changelog, selected_device)){
-                let result = await editor.get_config_history(selected_device);
-                await update_config_manager_tables(result);
-                show_notification("","Config succsesfully saved");
-            }else{
-                show_worning("", "No config selected");
-            }
+            selected_config = await editor.save_new_config(name, changelog, selected_device);
             $("#new_config_modal").modal("hide");
+            let result = await editor.get_config_history(selected_device);
+            await update_config_manager_tables(result);
+            show_notification("","Config succsesfully saved");
             $("[name='name']", "#new_config_modal").val("");
             $("[name='changelog']", "#new_config_modal").val("");
+            await select_config(selected_config);
             await editor.clear_editor();
             await editor.unlock_editor();
         }else{
-            document.getElementById("nameWarning").style.display = "inline";
+            $("[name='name_warning']", "#new_config_modal").css("display", "inline");
         }
     });
 
