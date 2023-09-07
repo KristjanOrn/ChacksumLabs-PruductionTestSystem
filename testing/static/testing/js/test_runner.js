@@ -200,7 +200,7 @@ class TestRunner{
                         throw new Error("Timeout getting responce at command: "+command);
                     }
                 }
-                let conf = stage_config['var'];
+                let conf = stage_config['criteria'];
                 if(conf['max']&&conf['min']){
                     if(Number(value.data)>=Number(conf['max'])||Number(value.data)<=conf['min']){
                         throw new Error("Test value out of range, expected max: "+conf['max']+"  min: "+conf['min']+"  but recived: "+value.data);

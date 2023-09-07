@@ -19,7 +19,9 @@ from django.contrib.auth import views as auth_view
 from django.conf.urls.static import static
 from django.conf import settings
 from . import views as pms_views
+from django.conf.urls import handler404
 
+handler404 = 'pms.views.page_not_found'
 
 urlpatterns = [
     path('', pms_views.index, name="index"),
