@@ -15,6 +15,7 @@ class TestConfig(models.Model):
     updated = models.DateTimeField()
     revision = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
+    developer = models.ManyToManyField(User)
     
     def __str__(self):
         return self.name
