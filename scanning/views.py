@@ -30,7 +30,6 @@ def device_manager(request):
     title = "Device Manager"
     return render(request, 'scanning/device_manager.html', {'title': title, 'device_type': device_types})
 
-
 @login_required
 def device_list(request):
     latest = TestRuns.objects.filter(device_id=OuterRef('pk')

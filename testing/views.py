@@ -169,15 +169,18 @@ def api_release_config(request):
 
 @login_required
 def api_get_latest_test_conf(request, device):
-    entry = TestConfig.objects.filter(device_type__device_type_id=device).filter(org=request.user.profile.org).order_by('-revision')[0]
+    entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-revision')[0]
 
-    yaml = YAML(typ='safe')
-    test_config = yaml.load(entry.config)
-    config = {
-        'config': test_config,
-        'id':  entry.config_id
-    }
-    return HttpResponse(json.dumps(config))
+    if entry.org == request.user.profile.org:
+        yaml = YAML(typ='safe')
+        test_config = yaml.load(entry.config)
+        config = {
+            'config': test_config,
+            'id':  entry.config_id
+        }
+        return HttpResponse(json.dumps(config))
+    return HttpResponse("error")
+
 
 @login_required
 def api_get_test_conf_by_id(request, config_id):
@@ -208,47 +211,53 @@ def api_is_conf_released(request, config_id):
 @login_required
 def api_get_device_test_conf_history(request, device_type_id):
     """Returns a json list of test config history with revision number and date"""
-    entry = TestConfig.objects.filter(device_type__device_type_id=device_type_id).order_by('-revision')
-    history = []
-    for i in entry:
-        entry_data = {
-            'revision': i.revision,
-            'date': i.updated,
-            'id': i.config_id,
-            'name': i.name
-        }
-        history.append(entry_data)
-
-    return HttpResponse(json.dumps(history,  cls=DjangoJSONEncoder))
+    entry = TestConfig.objects.filter(device_type__device_type_id=device_type_id).filter(org=request.user.profile.org).order_by('-revision')
+    if len(entry)>0:
+        history = []
+        for i in entry:
+            entry_data = {
+                'revision': i.revision,
+                'date': i.updated,
+                'id': i.config_id,
+                'name': i.name
+            }
+            history.append(entry_data)
+        return HttpResponse(json.dumps(history,  cls=DjangoJSONEncoder))
+    return HttpResponse("error")
 
 @login_required
 def api_get_test_report(request, id):
     entry = TestRuns.objects.get(test_id=id)
-    report ={
-        "test_id": entry.test_id,
-    	"device_id": entry.device_id.device_id,
-        "test_date": entry.test_date,
-        "report": entry.report,
-        "result": entry.results,
-        "device_type": entry.device_type.device_type,
-        "test_conf": entry.test_conf_rev.config_id
-    }
-    return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
+    if entry.org == request.user.profile.org:
+        report ={
+            "test_id": entry.test_id,
+            "device_id": entry.device_id.device_id,
+            "test_date": entry.test_date,
+            "report": entry.report,
+            "result": entry.results,
+            "device_type": entry.device_type.device_type,
+            "test_conf": entry.test_conf_rev.config_id
+        }
+        return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
+    return HttpResponse("error")
 
 @login_required
 @csrf_exempt
 def api_get_new_id(request):
-     device_type = request.POST['device_type']
-     device = DeviceTypes.objects.get(device_type_id = device_type)
-     highest_id_of_device_type = Devices.objects.filter(
-          device_id__gte=device.lowest_id, device_id__lte=device.highest_id
-          ).aggregate(max_value=Max('device_id'))['max_value']
+    device_type = request.POST['device_type']
+    device = DeviceTypes.objects.get(device_type_id = device_type)
+    if device.org == request.user.profile.org:
+        highest_id_of_device_type = Devices.objects.filter(
+            device_id__gte=device.lowest_id, device_id__lte=device.highest_id
+            ).aggregate(max_value=Max('device_id'))['max_value']
 
-    # If no device registered in range create first ID
-     if highest_id_of_device_type is None:
-          id = device.lowest_id
-          return HttpResponse(id)
+        # If no device registered in range create first ID
+        if highest_id_of_device_type is None:
+            id = device.lowest_id
+            return HttpResponse(id)
+        
+        id = highest_id_of_device_type + 1
+
+        return HttpResponse(id)
+    return HttpResponse("error")
      
-     id = highest_id_of_device_type + 1
-
-     return HttpResponse(id)
