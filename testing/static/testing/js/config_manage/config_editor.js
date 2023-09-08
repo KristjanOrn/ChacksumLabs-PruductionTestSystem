@@ -49,6 +49,11 @@ class config_editor{
         });
     }
 
+    async get_changelog_from_id(config_id){
+        let config = await this.fetch_config_from_id(config_id);
+        return config['changelog'];
+    }
+
     async save_config(config_id, name, changelog){
         return new Promise((resolve,reject)=>{
             var formdata = new FormData();

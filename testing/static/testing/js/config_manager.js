@@ -363,21 +363,33 @@ $(document).ready(function () {
     }
 
     async function update_config_manager_tables(result){
-        let config_history_table_html="";
-        let config_draft_table_html="";
-        let new_line;
+        await $("#history_table").html("");
+        $("#draft_table").html("");
+
+        var row ;
+        var name;
+        var actionsCell;
+        var changelog_btn;
+
         result.forEach(conf => {
+                row = $('<tr>').attr('data', conf['id']);
+                name = $('<td>').text(conf['name']);
+                actionsCell = $('<td>').css({'text-align': 'right'});
+                changelog_btn = $('<button>').addClass('ui icon blue button').append($('<i>').addClass('ui clipboard outline icon')).attr('data', conf['id']);
+                actionsCell.append(changelog_btn);
+                row.append(name, actionsCell);
             if(conf['revision']!=0){
-                let new_history = "<tr data='"+conf['id']+"'><td>Rev: "+conf['revision']+" - "+conf['name']+"</td></tr>";
-                config_history_table_html += new_history;
+                $('#history_table').append(row);
             }else{
-                let new_draft = "<tr data='"+conf['id']+"'><td>"+conf['name']+"</td></tr>";
-                config_draft_table_html += new_draft;
+                $("#draft_table").append(row);
             }
+            changelog_btn.on('click', async function(){
+                let selected_id = $(this).attr('data');
+                $("#changelog_model_header").text(conf['name']+' - Changelog');
+                $("#changelog_text_id").text(await editor.get_changelog_from_id(selected_id))
+                $("#changelog_modal").modal("show");        
+            });
         });
-            
-        await $("#history_table").html(config_history_table_html);
-        await $("#draft_table").html(config_draft_table_html);
     }
 
 

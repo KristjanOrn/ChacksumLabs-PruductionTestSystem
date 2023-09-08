@@ -61,7 +61,7 @@
                         <table  class="ui striped table unstackable selectable">
                             <thead>
                                 <tr>
-                                    <th>Config Drafts</th>
+                                    <th colspan="2">Config Drafts</th>
                                 </tr>
                             </thead>
                             <tbody id="draft_table">
@@ -116,7 +116,7 @@
                     <table  class="ui striped table unstackable selectable">
                         <thead>
                             <tr>
-                                <th>Config History (read only)</th>
+                                <th colspan="2">Config History (read only)</th>
                             </tr>
                         </thead>
                         <tbody id="history_table">
@@ -229,6 +229,15 @@
     <div class="content">
       <p>The selected config has already been released. Save the config as a 
         draft to create a new editable version of the config</p>
+    </div>
+    <div class="actions">
+        <button class="ui cancel button">Okay</button>
+    </div>
+</div>
+<div class="ui modal small" id="changelog_modal">
+    <div class="header" id="changelog_model_header"><i class="close icon"></i></div>
+    <div class="content">
+      <pre id="changelog_text_id"></pre>
     </div>
     <div class="actions">
         <button class="ui cancel button">Okay</button>
