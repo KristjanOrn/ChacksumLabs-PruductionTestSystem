@@ -97,7 +97,7 @@ def api_save_test_conf(request):
             new_config = TestConfig.objects.create(
                 # Primary Keys
                 name = request.POST['name'],
-                changelog = "- "+time+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n",
+                changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n",
                 device_type = entry.device_type,
                 config = entry.config,
                 updated = datetime.now(),
@@ -110,7 +110,7 @@ def api_save_test_conf(request):
                 'id': new_config.config_id
             }
         else:
-            entry.changelog = "- "+time+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n"
+            entry.changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n"
             entry.config = request.POST['config']
             entry.updated = datetime.now()
             entry.revision = 0
@@ -133,7 +133,7 @@ def api_save_new_test_conf(request):
         time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         new_config = TestConfig.objects.create(
             name = request.POST['name'],
-            changelog = "- "+time+"\n"+request.POST['changelog'],
+            changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog'],
             device_type = device_type,
             config = "",
             updated = datetime.now(),
