@@ -234,7 +234,6 @@ $(document).ready(function () {
         }else{
             if(!await editor.is_config_edited()){
                 $("[name='changelog']", "#release_modal").val(await editor.get_selected_changelog());
-                $("[name='changelog']", "#release_modal").val();
                 $("#release_modal").modal("show");
             }else{
                 show_worning("Unsaved changes in editor", "You have unsaved changes in your editor, config must be saved before releasing")
@@ -243,7 +242,7 @@ $(document).ready(function () {
     });
 
     $('#release_new_conf_btn').on('click', async function(){
-        editor.release_config(selected_config);
+        await editor.release_config(selected_config, await editor.get_selected_changelog());
         let result = await editor.get_config_history(selected_device);
         await update_config_manager_tables(result);
         $("#release_modal").modal("hide");
