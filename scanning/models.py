@@ -58,7 +58,7 @@ class Scans(models.Model):
     scan_id = models.AutoField(primary_key=True)
     description = models.TextField(default='')
     date = models.DateTimeField('Date of Scann', default=timezone.now)
-    devices = models.TextField(default='')
+    devices = models.ManyToManyField(Devices)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
