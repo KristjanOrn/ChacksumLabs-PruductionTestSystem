@@ -4,7 +4,7 @@
 {% block scripts %}
 <script>var csrfToken = '{{ csrf_token }}';</script>
 <script src="{% static 'common/js/yaml.js' %}" type="module"></script>
-<script src="{% static 'testing/js/config_manager.js' %}" type="module"></script>
+<script src="{% static 'testing/js/config_manager_ui.js' %}" type="module"></script>
 <!-- Include CodeMirror CSS -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/codemirror.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/theme/dracula.css">
@@ -92,7 +92,8 @@
             <div class="ui row" style="height: 70%;">    
                 <div class="ui segment" style="height: 100%;">
                     <div class="ui top attached tabular menu">
-                        <a class="active item" data-tab="tab1" id="editor_tab">No Device Selected</a>
+                        <a class="active item" data-tab="tab1" id="editor_tab">Test Config</a>
+                        <a class="item" data-tab="tab2" id="json_editor_tab">DUT Json Commands</a>
                         <div class="right menu">
                             <button class="ui button blue" type="button" id="new_config_btn">New Config</button>
                         </div>
@@ -100,6 +101,9 @@
                     
                     <div class="ui bottom attached tab segment active" data-tab="tab1" style="height: calc(100% - 90px);">
                         <textarea id="yaml-editor" ></textarea>
+                    </div>
+                    <div class="ui bottom attached tab segment" data-tab="tab2" style="height: calc(100% - 90px);">
+                        <textarea id="json-editor" ></textarea>
                     </div>
                     <button class="ui button red right floated" style="display: none; margin-bottom: 0;" type="button" id="cancel_run_test_btn">Cancel test run</button>
                     <button class="ui button blue right floated" style="margin-bottom: 0;" type="button" id="run_test_btn">Run Test</button>

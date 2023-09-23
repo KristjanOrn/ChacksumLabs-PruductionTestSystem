@@ -1,21 +1,36 @@
 import Serial from './test_serial.js';
 import TestRunner from './test_runner.js';
-import config_editor from './config_manage/config_editor.js';
+import config_manager from './config_manager/config_manager.js';
+import config_editor from './config_manager/config_editor.js'
+
 
 $(document).ready(function () {
 
     const serial = {};
     let tester;
-
-    var text_area = document.getElementById('yaml-editor');
-    let editor = new config_editor(text_area);
+    let test_config_text = document.getElementById('yaml-editor');
+    let json_command_text = document.getElementById('json-editor');
+    let conf_editor = new config_editor(test_config_text, 'yaml');
+    let json_editor = new config_editor(json_command_text,'json');
+    let cm = new config_manager(conf_editor, json_editor);
     let selected_config = 0;
     let selected_device = 0;
     let test_table_html = "";
+    $('.tabular.menu .item').tab();
+
+    // Reload editors when a tab is selected
+    $('.menu .item').on('click', function() {
+        const activeTab = $(this).attr('data-tab');
+        if (activeTab === 'tab1') {
+            conf_editor.refresh();
+        } else if (activeTab === 'tab2') {
+            json_editor.refresh();
+        }
+    });
 
     $('#device_type_table').on('click','tr', async function() {
         let selected_row = this;
-        if(await editor.is_config_edited()){
+        if(await cm.is_config_edited()){
             $("#unsaved_changes_modal").modal({
                 closable: false,
                 onApprove: async function() {
@@ -35,24 +50,23 @@ $(document).ready(function () {
     async function select_device_type(selected){
         var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
         selected_device = device_type_id;
-        let result = await editor.get_config_history(device_type_id);
+        let result = await cm.get_config_history(device_type_id);
         await update_config_manager_tables(result);
         $("#test_result_table").html("");
-        $("#editor_tab").text($(selected).find('td:eq(0)').text());
         $(selected).addClass('active').siblings().removeClass('active');
-        await editor.clear_editor();
+        await cm.clear_editors();
     }
 
     // Handle click on drafts table
     $('#draft_table').on('click', 'tr', async function () {
         // Get the selected row's content and update the main text area
         var selected_row = $(this).attr('data');
-        if(await editor.is_config_edited()){
+        if(await cm.is_config_edited()){
             $("#unsaved_changes_modal").modal({
                 closable: false,
                 onApprove: async function() {
                   // Handle "Continue" button click
-                    await editor.unlock_editor();
+                    await cm.unlock_editor(conf_editor);
                     await select_config(selected_row);
                 },
                 onDeny: async function() {
@@ -61,7 +75,7 @@ $(document).ready(function () {
                 }
             }).modal('show');
         }else{
-            await editor.unlock_editor();
+            await cm.unlock_editor(conf_editor);
             await select_config(selected_row);    
         }
     }); 
@@ -69,13 +83,13 @@ $(document).ready(function () {
     // Handle click on config history table rows
     $('#history_table').on('click', 'tr', async function () {
         var selected_row = $(this).attr('data');
-        if(await editor.is_config_edited()){
+        if(await cm.is_config_edited()){
             $("#unsaved_changes_modal").modal({
                 closable: false,
                 onApprove: async function() {
                   // Handle "Continue" button click
                     console.log("Continuing without saving...");
-                    await editor.lock_editor();
+                    await cm.lock_editor(conf_editor);
                     await select_config(selected_row);
                 },
                 onDeny: async function() {
@@ -85,7 +99,7 @@ $(document).ready(function () {
                 }
             }).modal('show');
         }else{
-            await editor.lock_editor();
+            await cm.lock_editor(conf_editor);
             await select_config(selected_row);    
         }
 
@@ -110,7 +124,7 @@ $(document).ready(function () {
 
     async function select_config(conf_id){
         selected_config = conf_id;
-        await editor.load_config(conf_id);
+        await cm.load_config(conf_id);
         var selected = "[data='" + conf_id + "']";
          // Select elements in multiple contexts and combine them into a single jQuery object
         var selectedElements = $()
@@ -121,6 +135,11 @@ $(document).ready(function () {
         $(selected).addClass('active').siblings().removeClass('active');
         $('#draft_table tr').not(selected).removeClass('active');
         $('#history_table tr').not(selected).removeClass('active');
+        if(await cm.is_json_command_enabled()){
+            await cm.unlock_editor(json_editor);
+        }else{
+            await cm.lock_editor(json_editor);
+        }
     }
     
     function update_result_table(stage_name, report){
@@ -192,7 +211,7 @@ $(document).ready(function () {
     $('#save_draft_btn').on('click', async function () {
         if(selected_config!=0){
             $("#save_draft_modal").modal("show");        
-            if(await editor.is_conf_released(selected_config)){
+            if(await cm.is_conf_released(selected_config)){
                 $("[name='name']", "#save_draft_modal").prop("readOnly", false);
             }else{
                 $("[name='name']", "#save_draft_modal").attr("readOnly", true);
@@ -207,11 +226,11 @@ $(document).ready(function () {
         let changelog = $("[name='changelog']", "#save_draft_modal").val();
         if(name!=""){
             if(selected_config !== 0){
-                let conf_id = await editor.save_config(selected_config, name, changelog);
-                let result = await editor.get_config_history(selected_device);
+                let conf_id = await cm.save_config(selected_config, name, changelog);
+                let result = await cm.get_config_history(selected_device);
                 await update_config_manager_tables(result);
                 await select_config(conf_id);
-                await editor.unlock_editor();
+                await cm.unlock_editor(conf_editor);
                 show_notification("","Config succsesfully saved");
             }else{
                 show_worning("", "No config selected");
@@ -229,11 +248,11 @@ $(document).ready(function () {
             show_worning("", "No config selected");
         }else if(selected_device === 0){
             show_worning("", "No device type selected");
-        }else if(await editor.is_conf_released(selected_config)){
+        }else if(await cm.is_conf_released(selected_config)){
             $("#already_released_modal").modal("show");
         }else{
-            if(!await editor.is_config_edited()){
-                $("[name='changelog']", "#release_modal").val(await editor.get_selected_changelog());
+            if(!await cm.is_config_edited()){
+                $("[name='changelog']", "#release_modal").val(await cm.get_selected_changelog());
                 $("#release_modal").modal("show");
             }else{
                 show_worning("Unsaved changes in editor", "You have unsaved changes in your editor, config must be saved before releasing")
@@ -242,8 +261,8 @@ $(document).ready(function () {
     });
 
     $('#release_new_conf_btn').on('click', async function(){
-        await editor.release_config(selected_config, await editor.get_selected_changelog());
-        let result = await editor.get_config_history(selected_device);
+        await cm.release_config(selected_config, await cm.get_selected_changelog());
+        let result = await cm.get_config_history(selected_device);
         await update_config_manager_tables(result);
         $("#release_modal").modal("hide");
     });
@@ -261,16 +280,16 @@ $(document).ready(function () {
         console.log("save new config button pressed");
         if(name != ""){
             let changelog = $("[name='changelog']", "#new_config_modal").val();
-            selected_config = await editor.save_new_config(name, changelog, selected_device);
+            selected_config = await cm.save_new_config(name, changelog, selected_device);
             $("#new_config_modal").modal("hide");
-            let result = await editor.get_config_history(selected_device);
+            let result = await cm.get_config_history(selected_device);
             await update_config_manager_tables(result);
             show_notification("","Config succsesfully saved");
             $("[name='name']", "#new_config_modal").val("");
             $("[name='changelog']", "#new_config_modal").val("");
             await select_config(selected_config);
-            await editor.clear_editor();
-            await editor.unlock_editor();
+            await cm.clear_editors();
+            await cm.unlock_editor(conf_editor);
         }else{
             $("[name='name_warning']", "#new_config_modal").css("display", "inline");
         }
@@ -295,7 +314,7 @@ $(document).ready(function () {
           $("#cancel_run_test_btn").show();
           test_table_html = "";
           $("#test_result_table").html(test_table_html);
-          const test_config = await editor.get_config_from_editor();
+          const test_config = await cm.get_config_from_editor();
           console.log(test_config);
           tester = new TestRunner(test_config, selected_device, null, serial, update_result_table);
           await tester.run_tests();
@@ -308,6 +327,17 @@ $(document).ready(function () {
           );
         }
       });
+    
+    $("#json_editor_tab").on('click', async function(){
+        if(selected_config!=0){
+            if(await cm.is_json_command_enabled()){
+                await cm.unlock_editor(json_editor);
+            }else{
+                await cm.lock_editor(json_editor);
+                show_worning("JSON commands not enabled","Set the dut format to 'json' to use json comands")
+            }
+        }
+    });
 
     if('serial' in navigator){
         console.log("Serial supported");
@@ -385,7 +415,7 @@ $(document).ready(function () {
             changelog_btn.on('click', async function(){
                 let selected_id = $(this).attr('data');
                 $("#changelog_model_header").text(conf['name']+' - Changelog');
-                $("#changelog_text_id").text(await editor.get_changelog_from_id(selected_id))
+                $("#changelog_text_id").text(await cm.get_changelog_from_id(selected_id))
                 $("#changelog_modal").modal("show");        
             });
         });

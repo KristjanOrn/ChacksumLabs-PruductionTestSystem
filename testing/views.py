@@ -92,7 +92,7 @@ def api_save_test_conf(request):
     if entry.org == request.user.profile.org:
     # update entry with recived data
         time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        if entry.revision > 0:
+        if entry.revision > 0: # Is saved config already released
             #Create a new entry in the test config with the same config as the one with the ID recived
             new_config = TestConfig.objects.create(
                 # Primary Keys
@@ -100,6 +100,7 @@ def api_save_test_conf(request):
                 changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n",
                 device_type = entry.device_type,
                 config = entry.config,
+                json_commands = request.POST['json_commands'],
                 updated = datetime.now(),
                 revision = 0,
                 org = entry.org,
@@ -112,6 +113,7 @@ def api_save_test_conf(request):
         else:
             entry.changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog']+"\n"+entry.changelog+"\n\n"
             entry.config = request.POST['config']
+            entry.json_commands = request.POST['json_commands']
             entry.updated = datetime.now()
             entry.revision = 0
             entry.save()
@@ -181,7 +183,6 @@ def api_get_latest_test_conf(request, device):
         return HttpResponse(json.dumps(config))
     return HttpResponse("error")
 
-
 @login_required
 def api_get_test_conf_by_id(request, config_id):
     entry = TestConfig.objects.get(config_id=config_id)
@@ -189,6 +190,7 @@ def api_get_test_conf_by_id(request, config_id):
     if entry.org == request.user.profile.org:
         config = {
             'config': entry.config,
+            'json_commands': entry.json_commands,
             'changelog': entry.changelog,
             'name': entry.name
         }

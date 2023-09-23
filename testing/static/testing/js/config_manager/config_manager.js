@@ -1,28 +1,56 @@
-class config_editor{
+import config_editor from './config_editor.js'
+
+class config_manager{
 
 
-    constructor(text_area){
-        this.editor = CodeMirror.fromTextArea(text_area, {
-            mode: 'yaml',      // Use 'yaml' for YAML mode
-            lineNumbers: true, // Optionally, enable line numbers
-            theme: 'dracula',  // Optionally, set the CodeMirror theme
-            readOnly: true,
-            // More configuration options can be added as needed
-            });
-        this.editor.setSize("100%","100%");
+    constructor(conf_editor, json_editor){
+        this.config_editor = conf_editor;
+        this.json_editor = json_editor;
         this.last_saved_config = "";
-        this.active_config;
-        this.selected_config=0;
+        this.last_saved_json_commands = "";
         this.current_changelog="";
+        this.json_not_configured_message ="Json commands are not enabled in the test config. \nSet the dut format to 'json' to use json";
+
     }
+
     /**
      * Get config from database and update text editor with data
      */
     async load_config(config_id){
         let config = await this.fetch_config_from_id(config_id);
         this.last_saved_config = config['config'];
-        this.editor.setValue(config['config']);
+        this.last_saved_json_commands = config['json_commands'];
+        await this.config_editor.set_editor(config['config']);
+        await this.json_editor.set_editor(config['json_commands'])
         this.current_changelog = config['changelog'];
+    }
+
+    async is_json_command_enabled(){
+        try{
+            let conf = await this.config_editor.get_yaml_from_editor();
+            if(conf['equipment']['dut']['format'] === 'json'){
+                return true;
+            }else{
+                return false;
+            }
+        }catch(error){
+            return false;
+        }
+    }
+
+    async lock_editor(editor){
+        editor.lock_editor();
+    }
+
+    async unlock_editor(editor){
+        editor.unlock_editor();
+    }
+
+    async clear_editors(){
+        this.config_editor.clear_editor();
+        this.json_editor.clear_editor();
+        this.last_saved_config = "";
+        this.last_saved_json_commands = "";
     }
 
     async get_config_history(device_type){
@@ -55,9 +83,10 @@ class config_editor{
     }
 
     async save_config(config_id, name, changelog){
-        return new Promise((resolve,reject)=>{
+        return new Promise(async (resolve,reject)=>{
             var formdata = new FormData();
-            formdata.append("config", this.editor.getValue());
+            formdata.append("config", await this.config_editor.get_text_from_editor());
+            formdata.append("json_commands", await this.json_editor.get_text_from_editor());    
             formdata.append("id", config_id);
             formdata.append("name", name);
             formdata.append("changelog", changelog);
@@ -71,10 +100,11 @@ class config_editor{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success: (responce) => {
+                success: async (responce) => {
                     responce = JSON.parse(responce);
                     if (responce['status'] === "ok") {
-                        this.last_saved_config = this.editor.getValue();
+                        this.last_saved_config = await this.config_editor.get_text_from_editor();
+                        this.last_saved_json_commands= await this.json_editor.get_text_from_editor();
                         resolve(responce['id']);
                     }
                 }
@@ -101,7 +131,7 @@ class config_editor{
                 success:(responce) => {
                     responce = JSON.parse(responce);
                     if (responce['status'] === "ok") {
-                        this.last_saved_config = this.editor.getValue();
+                        this.last_saved_config = this.config_editor.get_text_from_editor();
                         resolve(responce['id']);
                     }
                 }
@@ -152,24 +182,6 @@ class config_editor{
         });
     }
 
-    async lock_editor(){
-        this.editor.setOption('readOnly', true);
-    }
-
-    async unlock_editor(){
-        this.editor.setOption('readOnly', false);
-    }
-
-    async clear_editor(){
-        this.editor.setValue("");
-        this.last_saved_config = "";
-    }
-
-    /** Returns a javascript object from the yml in the text editor */
-    async get_config_from_editor(){
-        return YAML.parse(this.editor.getValue());
-    }
-
     async get_selected_changelog(){
         return this.current_changelog;
     }
@@ -177,13 +189,18 @@ class config_editor{
     async is_config_edited(){
         // Returns true if the text in the config does not match 
         // the latest entry in the database
-        //console.log("in editor: " + this.editor.getValue().replace(/\r\n/g, "\n").length);
-        //console.log("last saved: "+this.last_saved_config.replace(/\r\n/g, "\n").length);
-        if(this.editor.getValue().replace(/\r\n/g, "\n")!==this.last_saved_config.replace(/\r\n/g, "\n")){
+        let editor_config = await this.config_editor.get_text_from_editor();
+        let editor_commands = await this.json_editor.get_text_from_editor();
+        /* console.log("config editor: "+editor_config.replace(/\r\n/g, "\n").length);
+        console.log("last saved config: "+this.last_saved_config.replace(/\r\n/g, "\n").length);
+        console.log("command editor: "+editor_commands.length);
+        console.log("last saved commands: "+this.last_saved_json_commands.length); */
+        if(editor_config.replace(/\r\n/g, "\n")!==this.last_saved_config.replace(/\r\n/g, "\n")
+            ||editor_commands.replace(/\r\n/g, "\n")!==this.last_saved_json_commands.replace(/\r\n/g, "\n")){
             return true;
         }
         return false;
     }
 }
 
-export default config_editor;
+export default config_manager;
