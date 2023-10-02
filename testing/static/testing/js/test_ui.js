@@ -1,10 +1,12 @@
-import Serial from './test_serial.js';
+import equipment_handler from './test_runner/equipment_handler.js';
 import TestRunner from './test_runner.js'
+import connection_handler from './test_runner/connection_handler.js'
 
 $(document).ready(function(){
   
   
-  const serial = {};
+  let connections = [];
+  let equipment;
   let tester;
   let test_table_html = "";
 
@@ -15,49 +17,42 @@ $(document).ready(function(){
   }
 
   $("#connect_button").on('click', async function(){
-    let equipment = new Serial();
 
-    if(await equipment.connect()){
-      let vendorId;
-      try{
-        const portInfo = await equipment.port.getInfo()
-        vendorId = portInfo.usbVendorId;
-        serial[vendorId] = equipment;
-        show_notification("Connected","");
-      }catch(error){
-        show_worning(
-          'Problem opening serial port',
-          'Make sure a serial device is connected and you are connecting to the corect device', 
+    let device = new connection_handler();
+    let ret = await device.connect_serial_device();
+    if(ret.status === 'error'){
+      show_warning('Warning', ret.error);
+      return;
+    }
+    connections.push(device);
+    let device_data = await device.get_equipment_info();
+    var row = $('<tr>');
+    var infoCell = $('<td>').text("Connected to: ");
+    var idCell = $('<td>').text(device_data.ids.vendor_id);
+    var actionsCell = $('<td>');
+    var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
+  
+    disconnectButton.click(async function() {
+      let ret = await device.disconnect();
+      if(ret.status==='ok'){
+        show_notification("Disconnected")
+        row.remove();
+        // Remove the device from the connections array
+        const index = connections.indexOf(device);
+        if (index !== -1) {
+          connections.splice(index, 1);
+        }
+      }else{
+        show_warning(
+          'Problem closing serial port',
+          ret.error, 
         );
       }
-      var row = $('<tr>');
-      var infoCell = $('<td>').text("Connected to: ");
-      var idCell = $('<td>').text(vendorId);
-      var actionsCell = $('<td>');
-      var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
-    
-      disconnectButton.click(async function() {
-        if(await serial[vendorId].disconnect()){
-          show_notification("Disconnected")
-          row.remove();
-          delete serial[vendorId];
-        }else{
-          show_worning(
-            'Problem closing serial port',
-            '', 
-          );
-        }
-      });
-    
-      actionsCell.append(disconnectButton);
-      row.append(infoCell, idCell, actionsCell);
-      $('#device_table tbody').append(row);
-    }else{
-      show_worning(
-        'Problem opening serial port',
-        'Make sure a serial device is connected and you are connecting to the corect device', 
-      );
-    }    
+    });
+  
+    actionsCell.append(disconnectButton);
+    row.append(infoCell, idCell, actionsCell);
+    $('#device_table tbody').append(row);  
   });
 
   async function get_config(device_type){
@@ -96,7 +91,7 @@ $(document).ready(function(){
     $("#test_table").html(test_table_html);
 }
 
-  function show_worning(label, msg){
+  function show_warning(label, msg){
     $.uiAlert({
       textHead: label, // header
       text: msg, // Text
@@ -121,8 +116,8 @@ $(document).ready(function(){
   }
 
   $("#run_test").on('click', async function(){
-    if(Object.keys(serial).length === 0){
-      show_worning(
+    if(connections.length === 0){
+      show_warning(
         'No device connected',
         'Plees connect a device to run test'
       );
@@ -135,15 +130,20 @@ $(document).ready(function(){
       test_table_html = "";
       $("#test_table").html(test_table_html);
       const test_config = await get_config(device_type);
-      tester = new TestRunner(test_config['config'], device_type, test_config['id'], serial, update_result_table);
-      await tester.run_tests();
-      if(await tester.save_results()){
-        show_notification("Test run succsesfully saved", "");
-      }
-
+      equipment = new equipment_handler();
+      let equipment_status = await equipment.identify_equipment(connections, test_config.config.equipment);
+      if(equipment_status.status==='ok'){
+        tester = new TestRunner(test_config['config'], test_config['json_commands'], device_type, test_config['id'], equipment, update_result_table);
+        await tester.run_tests();
+        if(await tester.save_results()){
+          show_notification("Test run succsesfully saved", "");
+        }
+      }else{
+        show_warning("Unable to identify equipment", equipment_status.error);
+      }     
       $("#run_test").attr("disabled", null);
     }else{
-      show_worning(
+      show_warning(
         'No test config selected', 
         'Select a device to test before pressing run test'
       );
@@ -158,7 +158,7 @@ $(document).ready(function(){
         ""
       );
     }catch(error){
-      show_worning(
+      show_warning(
         "No test running",
         ""
         );

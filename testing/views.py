@@ -176,8 +176,13 @@ def api_get_latest_test_conf(request, device):
     if entry.org == request.user.profile.org:
         yaml = YAML(typ='safe')
         test_config = yaml.load(entry.config)
+        if entry.json_commands:
+            json_commands = json.loads(entry.json_commands)
+        else:
+            json_commands = {}
         config = {
             'config': test_config,
+            'json_commands': json_commands,
             'id':  entry.config_id
         }
         return HttpResponse(json.dumps(config))

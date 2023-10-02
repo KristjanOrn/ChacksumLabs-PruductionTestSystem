@@ -1,0 +1,71 @@
+/**
+ * Class that creates the connection to equipment. One instance 
+ * of the class should be asosiated with a single device. 
+ */
+import Serial from '../test_serial.js';
+
+class connection_handler{
+    constructor(){
+        this.equipment_info = {};
+        this.con_status = false;
+    }
+
+    async connect_serial_device(){
+        if(this.con_status){
+            return {
+                statur: 'error',
+                error: 'Instance already connected'
+            }
+        }
+        this.con_status = true;
+        let device = new Serial();
+        try{
+            if(!await device.connect()){
+                throw new Error("Could not open serial port");
+            }
+            const portInfo = await device.port.getInfo()
+            let vendorId = portInfo.usbVendorId;
+
+            this.equipment_info={
+                interface: device,
+                com_type: 'serial',
+                ids:{
+                    vendor_id: vendorId
+                }
+            }
+            return {
+                status: 'ok',
+                error: '',
+            };
+        }catch(e){
+            return {
+                status: 'error',
+                error: e,
+            };
+        }
+    }
+
+    async disconnect(){
+        if(Object.keys(this.equipment_info).length===0){
+            return {
+                status: 'error',
+                error: 'No connection astablihed'
+            }
+        }
+        switch(this.equipment_info.com_type){
+            case 'serial':
+                this.equipment_info.interface.disconnect();
+                break;
+        }
+        return {
+            status: 'ok',
+            error: ''
+        }
+    }
+
+    async get_equipment_info(){
+        return this.equipment_info;
+    }
+
+}
+export default connection_handler;

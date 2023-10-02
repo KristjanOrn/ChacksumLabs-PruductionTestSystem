@@ -11,8 +11,8 @@ class Serial {
       this.port = await navigator.serial.requestPort();
       await this.port.open({ baudRate: 9600 });
 
-      this.reader = this.port.readable.getReader();
-      this.writer = this.port.writable.getWriter();
+      this.reader = await this.port.readable.getReader();
+      this.writer = await this.port.writable.getWriter();
       
       this.status = true;
       console.log("Connected to serial port");
@@ -68,11 +68,18 @@ class Serial {
           break;
         }
       }
-      return {error: null, data: receivedText.trim()}
+      return {
+        status: "ok", 
+        error: "", 
+        responce: receivedText.trim()
+      }
 
 
     } catch (e) {
-      return {error: e, data: null}
+      return {
+        status: "error",
+        error: e, 
+        responce: ""}
     }
   }
 
@@ -94,6 +101,82 @@ class Serial {
 
   async get_status(){
     return this.status;
+  }
+
+  async send_serial_command(command, format){
+    let e = "";
+    switch(format){
+      case 'json':
+        // Here the device sends a serial command
+        break;
+      case 'shell':
+        await this.write(command);
+        break;
+      default:
+        e = "Unsuported serial format";
+    }
+    return {
+      status: e==="" ? "ok" : "error",
+      error: e,
+    }
+  }
+
+  async read_serial_responce(command, format, timeout=5000){
+    let e = "";
+    switch(format){
+      case "json":
+        break;
+      case "shell":
+        let res = await this.read(timeout);
+        if(res.status==="ok"){
+          return await this.parse_shell_format(res.responce, command);
+        }else{
+          e = res.error;
+        }
+      break;
+      default:
+        e = "unsuported serial format"
+    }
+    return {
+      status: e==="" ? "ok" : "error",
+      value: null,
+      error: e,
+    }
+  }
+
+  async parse_shell_format(responce, command){
+    // Responses ar on the format
+    // "ok-value" where "-value" is optional
+    let e = "";
+    let status;
+    let value;
+    responce = responce.replace(/\s/g, "");
+    let len = responce.length;
+    let index =  responce.indexOf("-");
+    if(index > 0){
+      status = responce.substring(0, index);
+      value = responce.substring(index+1, len);
+      try{
+        value = Number(value);
+      }catch(error){ 
+        e = "Return value must be a number"
+      }
+    }else{
+      status = responce;
+      value = null;
+    }
+    console.log(status);
+    console.log(value);
+
+    if(status != "ok"){
+      e = "Failed to acknowledge responce at command: "+command
+    }
+    
+    return {
+      status: e==="" ? "ok" : "error",
+      error: e,
+      value: value
+    }
   }
 }
 
