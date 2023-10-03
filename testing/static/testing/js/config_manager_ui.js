@@ -1,12 +1,15 @@
 import Serial from './test_serial.js';
-import TestRunner from './test_runner.js';
+import TestRunner from './test_runner/test_runner.js';
 import config_manager from './config_manager/config_manager.js';
 import config_editor from './config_manager/config_editor.js'
+import equipment_handler from './test_runner/equipment_handler.js';
+import connection_handler from './test_runner/connection_handler.js';
 
 
 $(document).ready(function () {
 
-    const serial = {};
+    let connections = [];
+    let equipment;
     let tester;
     let test_config_text = document.getElementById('yaml-editor');
     let json_command_text = document.getElementById('json-editor');
@@ -217,7 +220,7 @@ $(document).ready(function () {
                 $("[name='name']", "#save_draft_modal").attr("readOnly", true);
             }
         }else{
-            show_worning("", "No config selected");
+            show_warning("", "No config selected");
         }
     });
 
@@ -233,7 +236,7 @@ $(document).ready(function () {
                 await cm.unlock_editor(conf_editor);
                 show_notification("","Config succsesfully saved");
             }else{
-                show_worning("", "No config selected");
+                show_warning("", "No config selected");
             }
             $("#save_draft_modal").modal("hide");
             $("[name='changelog']", "#save_draft_modal").val("");
@@ -245,9 +248,9 @@ $(document).ready(function () {
 
     $("#release_btn").on('click', async function(){
         if(selected_config === 0){
-            show_worning("", "No config selected");
+            show_warning("", "No config selected");
         }else if(selected_device === 0){
-            show_worning("", "No device type selected");
+            show_warning("", "No device type selected");
         }else if(await cm.is_conf_released(selected_config)){
             $("#already_released_modal").modal("show");
         }else{
@@ -255,7 +258,7 @@ $(document).ready(function () {
                 $("[name='changelog']", "#release_modal").val(await cm.get_selected_changelog());
                 $("#release_modal").modal("show");
             }else{
-                show_worning("Unsaved changes in editor", "You have unsaved changes in your editor, config must be saved before releasing")
+                show_warning("Unsaved changes in editor", "You have unsaved changes in your editor, config must be saved before releasing")
             }
         }
     });
@@ -271,7 +274,7 @@ $(document).ready(function () {
         if(selected_device!=0){
             $("#new_config_modal").modal("show");
         }else{
-            show_worning("", "No device type selected");
+            show_warning("", "No device type selected");
         }
     });
 
@@ -300,32 +303,42 @@ $(document).ready(function () {
     });
 
     $("#run_test_btn").on('click', async function(){
-        console.log("run button pressed");
-        if(Object.keys(serial).length === 0){
-          show_worning(
-            'No device connected',
-            'Plees connect a device to run test'
-          );
-          return;
-        }   
-        if(selected_device!=0){
-          /** TODO: run test button should change to cansel when test is running */
-          $("#run_test_btn").hide();
-          $("#cancel_run_test_btn").show();
-          test_table_html = "";
-          $("#test_result_table").html(test_table_html);
-          const test_config = await cm.get_config_from_editor();
-          console.log(test_config);
-          tester = new TestRunner(test_config, selected_device, null, serial, update_result_table);
-          await tester.run_tests();
-          $("#run_test_btn").show();
-          $("#cancel_run_test_btn").hide();
-        }else{
-          show_worning(
-            'No test config selected', 
-            'Select a device to test before pressing run test'
-          );
+        if(connections.length === 0){
+            show_warning(
+              'No device connected',
+              'Plees connect a device to run test'
+            );
+            return;
         }
+        if(selected_device===0){
+            show_warning(
+                'No devce selected', 
+                'Select a device to test before pressing run test'
+            );
+            return;
+        }
+        if(selected_config===0){
+            show_warning(
+                'No config selected', 
+                'Select a config to test before pressing run test'
+            );
+            return;
+        }
+        $("#run_test_btn").hide();
+        $("#cancel_run_test_btn").show();
+        test_table_html = "";
+        $("#test_result_table").html(test_table_html);
+        const test_config = await conf_editor.get_yaml_from_editor();
+        equipment = new equipment_handler();
+        let equipment_status = await equipment.identify_equipment(connections, test_config.equipment);
+        if(equipment_status.status==='ok'){
+            tester = new TestRunner(test_config, {}, selected_device, null, equipment, update_result_table);
+            await tester.run_tests();
+        }else{
+            show_warning("Unable to identify equipment", equipment_status.error);
+        }
+        $("#run_test_btn").show();
+        $("#cancel_run_test_btn").hide();
       });
     
     $("#json_editor_tab").on('click', async function(){
@@ -334,7 +347,7 @@ $(document).ready(function () {
                 await cm.unlock_editor(json_editor);
             }else{
                 await cm.lock_editor(json_editor);
-                show_worning("JSON commands not enabled","Set the dut format to 'json' to use json comands")
+                show_warning("JSON commands not enabled","Set the dut format to 'json' to use json comands")
             }
         }
     });
@@ -342,53 +355,47 @@ $(document).ready(function () {
     if('serial' in navigator){
         console.log("Serial supported");
         $("#connect_button").on('click', async function(){
-            let equipment = new Serial();
-        
-            if(await equipment.connect()){
-                let vendorId;
-                try{
-                    const portInfo = await equipment.port.getInfo()
-                    vendorId = portInfo.usbVendorId;
-                    serial[vendorId] = equipment;
-                    show_notification("Connected","");
-                }catch(error){
-                    show_worning(
-                    'Problem opening serial port',
-                    'Make sure a serial device is connected and you are connecting to the corect device', 
-                    );
+
+            let device = new connection_handler();
+            let ret = await device.connect_serial_device();
+            if(ret.status ==="error"){
+                show_warning("Warning", ret.error);
+                return;
+            }
+            connections.push(device);
+            connections.push(device);
+            let device_data = await device.get_equipment_info();
+            var row = $('<tr>');
+            var infoCell = $('<td>').text("Connected to: ");
+            var idCell = $('<td>').text(device_data.ids.vendor_id);
+            var actionsCell = $('<td>');
+            var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
+
+            disconnectButton.click(async function() {
+                let ret = await device.disconnect();
+                if(ret.status==='ok'){
+                  show_notification("Disconnected")
+                  row.remove();
+                  // Remove the device from the connections array
+                  const index = connections.indexOf(device);
+                  if (index !== -1) {
+                    connections.splice(index, 1);
+                  }
+                }else{
+                  show_warning(
+                    'Problem closing serial port',
+                    ret.error, 
+                  );
                 }
-                var row = $('<tr>');
-                var infoCell = $('<td>').text("Connected to: ");
-                var idCell = $('<td>').text(vendorId);
-                var actionsCell = $('<td>');
-                var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
-                
-                disconnectButton.click(async function() {
-                    if(await serial[vendorId].disconnect()){
-                        show_notification("Disconnected")
-                        row.remove();
-                        delete serial[vendorId];
-                    }else{
-                        show_worning(
-                            'Problem closing serial port',
-                            '', 
-                        );
-                    }
-                });
-                
-                actionsCell.append(disconnectButton);
-                row.append(infoCell, idCell, actionsCell);
-                $('#device_table tbody').append(row);
-            }else{
-                show_worning(
-                    'Problem opening serial port',
-                    'Make sure a serial device is connected and you are connecting to the corect device', 
-                );
-            }    
+            });
+
+            actionsCell.append(disconnectButton);
+            row.append(infoCell, idCell, actionsCell);
+            $('#device_table tbody').append(row);  
         });
     }else{
         console.log("Serial NOT supported");
-        show_worning("Serail not Supported", "It apears that your browser does not support serial connection that is requiered to run tests");
+        show_warning("Serail not Supported", "It apears that your browser does not support serial connection that is requiered to run tests");
     }
 
     async function update_config_manager_tables(result){
@@ -422,7 +429,7 @@ $(document).ready(function () {
     }
 
 
-    function show_worning(label, msg){
+    function show_warning(label, msg){
         $.uiAlert({
           textHead: label, // header
           text: msg, // Text

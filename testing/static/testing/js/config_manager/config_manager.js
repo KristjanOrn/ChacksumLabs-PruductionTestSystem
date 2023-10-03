@@ -1,4 +1,3 @@
-import config_editor from './config_editor.js'
 
 class config_manager{
 
