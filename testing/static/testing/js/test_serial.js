@@ -75,11 +75,12 @@ class Serial {
       }
 
 
-    } catch (e) {
+    } catch (error) {
       return {
         status: "error",
-        error: e, 
-        responce: ""}
+        error: error.message, 
+        responce: ""
+      }
     }
   }
 
@@ -88,10 +89,15 @@ class Serial {
       const dataToSend = new TextEncoder().encode(data);
       await this.writer.write(dataToSend);
       await this.writer.ready;
-      return true;
+      return {
+        status: "ok",
+        error: ""
+      }
     } catch (error) {
-      console.error("Error while writing:", error);
-      return false;
+      return {
+        status: "error",
+        error: "Failed to write '"+data+"' to serial port"
+      }
     }
   }
 
@@ -103,44 +109,67 @@ class Serial {
     return this.status;
   }
 
-  async send_serial_command(command, format){
-    let e = "";
-    switch(format){
-      case 'json':
-        // Here the device sends a serial command
-        break;
-      case 'shell':
-        await this.write(command);
-        break;
-      default:
-        e = "Unsuported serial format";
-    }
-    return {
-      status: e==="" ? "ok" : "error",
-      error: e,
+  async send_serial_command(command, args=[], format){
+    try{
+      switch(format){
+        case 'json':
+          // Here the device sends a serial command
+          break;
+        case 'shell':
+          let command_string = command;
+          for(let arg of args){
+            console.log(arg);
+            command_string += ("|"+arg);
+          }
+          console.log(command_string);
+          let write_status = await this.write(command_string);
+          if(write_status.status != "ok"){
+            throw new Error(write_status.error);
+          }
+          break;
+        default:
+          throw new Error("Unsuported serial format");
+      }
+      return {
+        status: "ok",
+        error: "",
+      }
+    }catch(error){
+      return {
+        status: "error",
+        value: null,
+        error: error.message,
+      }
     }
   }
 
   async read_serial_responce(command, format, timeout=5000){
-    let e = "";
-    switch(format){
-      case "json":
+    try{
+      switch(format){
+        case "json":
+          break;
+        case "shell":
+          let res = await this.read(timeout);
+          if(res.status==="ok"){
+            return await this.parse_shell_format(res.responce, command);
+          }else{
+            throw new Error(res.error);
+          }
         break;
-      case "shell":
-        let res = await this.read(timeout);
-        if(res.status==="ok"){
-          return await this.parse_shell_format(res.responce, command);
-        }else{
-          e = res.error;
-        }
-      break;
-      default:
-        e = "unsuported serial format"
-    }
-    return {
-      status: e==="" ? "ok" : "error",
-      value: null,
-      error: e,
+        default:
+          throw new Error("unsuported serial format");
+      }
+      return {
+        status: e==="" ? "ok" : "error",
+        value: null,
+        error: e,
+      }
+    }catch(error){
+      return {
+        status: "error",
+        value: null,
+        error: error.message,
+      }
     }
   }
 
@@ -152,12 +181,16 @@ class Serial {
     let value;
     responce = responce.replace(/\s/g, "");
     let len = responce.length;
-    let index =  responce.indexOf("-");
+    let index =  responce.indexOf("|");
     if(index > 0){
       status = responce.substring(0, index);
       value = responce.substring(index+1, len);
       try{
-        value = Number(value);
+        if(value === "null"){
+          value=null;
+        }else{
+          value = Number(value);
+        }
       }catch(error){ 
         e = "Return value must be a number"
       }

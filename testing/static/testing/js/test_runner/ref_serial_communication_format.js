@@ -1,4 +1,8 @@
-var responce_from_dut = {
+/**
+ * JSON interface
+ */
+
+var json_responce_from_dut = {
     /** Every message/command sent to the device must responde with message
      *  containing atleaset the 'status' and 'ack' key-value pairs. 
      * 
@@ -14,7 +18,7 @@ var responce_from_dut = {
 	'debug': 'Expected x but got y, is the cable connected?' // optional debug message send from the device
 };
 
-var command_to_dut = {
+var json_command_to_dut = {
     /** Only requierment for the device commands is 
      *  that it comtains a single command string with 
      *  the key 'command'. This is for message acknowledgement.
@@ -26,7 +30,9 @@ var command_to_dut = {
     '...': '...'
 }
 
-
+/**
+ * Example JSON messages
+ */
 // command to device
 {
     'command':'get_unique_id'
@@ -40,3 +46,17 @@ var command_to_dut = {
     'unit':'id'
     'debig':'some message from device if debug is enabled'
 }
+
+/**
+ * Shell inter face 
+ */
+command = "command_name-optional_parameter"
+responce = "acknowlagemetn-return_value"
+
+
+/**
+ * Example shell messages
+ */
+
+command = "set_id-100002"
+respoce = "ok-100"

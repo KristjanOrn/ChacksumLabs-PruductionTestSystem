@@ -14,75 +14,104 @@ class equipment_handler{
         this.equipment = {};
         this.responce_timeout = 5000;
     }
-
-    async send_command(command_string){
-        let e = "";
-        const [device, command] = await this.get_equipment_and_command(command_string);
-        let com_type = this.equipment[device]['com_type']||'undefined';
-        switch(com_type){
-            case 'serial':
-                await this.equipment[device].interface.send_serial_command(
-                    command,
-                    this.equipment[device].format
-                );
-                break;
-            case 'undefined':
-                e = "Unrecognized device or com_type missing";
-                break;
-            default:
-                e = "Communication type "+com_type+" not recognized";
-        }
-        return {
-            status: e==="" ? "ok" : "error",
-            error: e,
+    /**
+     * 
+     * @param {string} command_string 
+     * @param {string list} args - Optional list of arguments that the test runner can 
+     *                              add to the commands. For example set id command
+     * @returns 
+     */
+    async send_command(command_string, args=[]){
+        try{
+            const command_info = await this.get_equipment_and_command(command_string);
+            if(command_info.status === "error"){
+                throw new Error(command_info.error);
+            }
+            let com_type = this.equipment[command_info.device]['com_type']||'undefined';
+            switch(com_type){
+                case 'serial':
+                    await this.equipment[command_info.device].interface.send_serial_command(
+                        command_info.command,
+                        args,
+                        this.equipment[command_info.device].format
+                    );
+                    break;
+                case 'undefined':
+                    throw new Error("Unrecognized device or com_type missing");
+                    break;
+                default:
+                    throw new Error("Communication type "+com_type+" not recognized");
+            }
+            return {
+                status: "ok",
+                error: "",
+            }
+        }catch(error){
+            return {
+                status: "error",
+                error: error.message,
+            }
         }
     }
 
     async await_responce(command_string){
-        let e = "";
-        let data;
-        const [device, command] = await this.get_equipment_and_command(command_string)
-        let com_type = this.equipment[device]['com_type']||'undefined';
-        switch(com_type){
-            case 'serial':
-                // wait for serial responce and interpret the respons
-                console.log(this.equipment[device]);
-                let responce = await this.equipment[device].interface.read_serial_responce(
-                    command,
-                    this.equipment[device].format,
-                    this.responce_timeout
-                );
-                if(responce.status === "error"){
-                    e = responce.error;
-                    data = null;
-                }else{
-                    data = responce.value;
-                }
-                break;
-            case 'undefined':
-                e = "Unrecognized device or com_type missing";
-                break;
-            default:
-                e = "Communication type "+com_type+" not recognized";
-        }
-
-        return {
-            status: e==="" ? "ok" : "error",
-            error: e,
-            value: data
+        try{
+            let data;
+            const command_info = await this.get_equipment_and_command(command_string);
+            if(command_info.status === "error"){
+                throw new Error(command_info.error);
+            }
+            let com_type = this.equipment[command_info.device]['com_type']||'undefined';
+            switch(com_type){
+                case 'serial':
+                    // wait for serial responce and interpret the respons
+                    return await this.equipment[command_info.device].interface.read_serial_responce(
+                        command_info.command,
+                        this.equipment[command_info.device].format,
+                        this.responce_timeout
+                    );
+                    break;
+                case 'undefined':
+                    e = "Unrecognized device or com_type missing";
+                    break;
+                default:
+                    e = "Communication type "+com_type+" not recognized";
+            }
+            return {
+                status: "ok",
+                error: "",
+                value: data
+            }
+        }catch(error){
+            return {
+                status: "error",
+                error: error.message,
+                value: null
+            }
         }
     }
 
     
     
-    async get_equipment_and_command(inputString) {
-        inputString = inputString.replace(/\s/g, "");
+    async get_equipment_and_command(input) {
+        let e = "";
+        let inputString = input.replace(/\s/g, "");
         let len = inputString.length;
         let index =  inputString.indexOf(":$");
-        let device = inputString.substring(0, index);
-        let command = inputString.substring(index+2, len);
- 
-        return [device, command];
+        let device = "";
+        let command = "";
+        if(index>0){
+            device = inputString.substring(0, index);
+            command = inputString.substring(index+2, len);
+        }else{
+            e = "':$' missing or incorrect in command: "+ input
+        }
+        return {
+            status: e===""? "ok":"error",
+            error: e,
+            device: device,
+            command: command
+        };
     }
 
     async identify_equipment(conected_equipment, equipment_conf){

@@ -43,17 +43,6 @@ class TestRunner{
             if(res.status === "error"){
                 throw new Error(res.error);
             }
-            /* await this.equipment[device].write(command);
-            let value = await this.equipment[device].read(this.responce_timeout);
-            if(value.error){
-                if(value.error.message ==='Timeout'){
-                    console.log("timeout error at: "+command);
-                    throw new Error('Timeout getting responce at command: '+command);
-                }
-            }
-            if(value.data!="ok"){
-                throw new Error("unknown-responce '"+value.data+"' at command: "+command);
-            } */
         }catch(error){
             console.log(error)
             return {
@@ -69,46 +58,39 @@ class TestRunner{
     }
 
     /* Reads ID from DUT, if no ID assigned to device, should return 'null' */
-    async get_device_id(entry){
+    async get_device_id(command){
       try{
-        const [device, command] = await this.get_equipment_and_command(entry[0]);
-        await this.equipment[device].write(command);
-        let value = await this.equipment[device].read(this.responce_timeout);
-
-        if(value.error){
-            if(value.error.message ==='Timeout'){
-                throw new Error("Timeout getting responce at command: "+command);
-            }
-        } 
-        return {error: null, data: value.data};
+        this.equipment.send_command(command);
+        let res = await this.equipment.await_responce(command);
+        if(res.status != "ok"){
+            throw new Error(res.error);
+        }
+        return res;
       }catch(error){
         console.log(error)
-        return {error: error, data: null};
-      }
+        return {
+            status: "error",
+            error: error.message, 
+            value: null};
+      } 
     }
 
-    async set_dut_id(id, entry){
+    async set_dut_id(id, command){
         try{
-            const [device, command] = await this.get_equipment_and_command(entry[0]);
-            await this.equipment[device].write(command);
-            let value = await this.equipment[device].read(this.responce_timeout);
-            if(value.data!="ok"){
-                throw new Error('unknown-responce at command: '+command);
+            this.equipment.send_command(command, [id]);
+            let res = await this.equipment.await_responce(command);
+            if(res.status != "ok"){
+                throw new Error(res.error);
+            }else{
+                return res;
             }
-            await this.equipment[device].write(String(id));
-            value = await this.equipment[device].read(this.responce_timeout);
-            if(value.error){
-                if(value.error.message ==='Timeout'){
-                    throw new Error("Timeout getting responce at command: "+command);
-                }
-            }
-            if(value.data!="ok"){
-                throw new Error('unknown-responce at command: '+command);
-            }
-            return {error: null, data: value.data};
           }catch(error){
             console.log(error)
-            return {error: error, data: null};
+            return {
+                status: "error",
+                error: error,
+                value: null
+            };
           }
     }
 
@@ -129,38 +111,36 @@ class TestRunner{
             if(this.stop_test){
                 return;
             }       
-            var id = await this.get_device_id(entries['get']);
-            if(id.error){
+            var id = await this.get_device_id(entries['get'][0]);
+            if(id.status === "error"){
                 throw new Error(id.error);
             }
             if(this.stop_test){
                 return;
             }
             if(device === "dut"){
-                if(id.data==="null"){
+                if(id.value===null){
                     let new_id = await this.get_new_id();
-                    let res = await this.set_dut_id(new_id, entries['set']);
+                    let res = await this.set_dut_id(new_id, entries['set'][0]);
                     first_test=true;
-                    if(res.error){
+                    if(res.status === "error"){
                         throw new Error(res.error);
                     }
                     this.dut_id=new_id;
                 }else{
-                    this.dut_id = Number(id.data);
+                    this.dut_id = Number(id.value);
                 }
             }else{
-                this.sub_assembly_ids.push(id.data);
+                this.sub_assembly_ids.push(id.value);
             }
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
-            //this.update_ui("Identify", "Assigne or get ID from DUT", "",true);
             await this.update_ui("identify", this.test_report["identify"]);
         }catch(error){
             console.log(error)
             this.stop_test = true;
             run_time = Math.trunc(performance.now()-run_time);
-            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, error, run_time,"Failed");
-            //this.update_ui("Identify", "Assigne or get ID from DUT", error,false);
+            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, error.message, run_time,"Failed");
             await this.update_ui("identify", this.test_report["identify"]);
             return;
         }
@@ -169,8 +149,6 @@ class TestRunner{
 
     async is_key_stage(stage, stage_config){
       if(stage === "equipment"){
-        console.log("Encountered key stage Equipment");
-        //this.equipment = await this.set_serial_interfaces(this.serial, stage_config)
         return true;
       }
       if(stage === "setup"){
@@ -215,15 +193,7 @@ class TestRunner{
                 if(res.status === "error"){
                     throw new Error(res.error);
                 }
-                /* value = await this.equipment[device].read(this.responce_timeout);
-                if(value.error){
-                    if(value.error.message ==='Timeout'){
-                        throw new Error("Timeout getting responce at command: "+command);
-                    }
-                } */
                 let criteria = stage_config['criteria'];
-                console.log(res.value);
-                console.log(criteria['equals'])
                 if(criteria['max']&&criteria['min']){
                     if(res.value>=Number(criteria['max'])||res.value<=criteria['min']){
                         throw new Error("Test value out of range, expected max: "+criteria['max']+"  min: "+criteria['min']+"  but recived: "+res.value);
@@ -233,10 +203,10 @@ class TestRunner{
                         throw new Error("Test value out of range, expected: "+criteria['equals']+"  but recived: "+res.value);
                     }
                 }else{
-                    throw new Error("Missing variables");
+                    throw new Error("Test criteria not found in test stage "+stage_name);
                 }
             }else{
-                throw new Error("missing test entry");
+                throw new Error("missing test entry in test stage "+stage_name);
             }
             if(this.stop_test){
                 return;
@@ -296,37 +266,46 @@ class TestRunner{
     async save_results(){
       return new Promise((resolve)=>{
         let result = true;
-        for (const key in  this.test_report) {
-            if ( this.test_report.hasOwnProperty(key)) {
-            if ( this.test_report[key].result === "Failed") {
-                result = false;
-                console.log("A test failed during run");
-                break;
-            }
-            }
-        }
-        console.log("Saving results to database...");
-        var formdata = new FormData();
-        formdata.append("device_id", this.dut_id);
-        formdata.append("device_type", this.device_type);
-        formdata.append("report", JSON.stringify( this.test_report));
-        formdata.append("result", result);
-        formdata.append("id", this.test_config_id);
 
-        $.ajax({
-            url: 'api/device-add',
-            type: 'POST',
-            data: formdata,
-            contentType: false,
-            cache: false,
-            processData: false,
-            success: function(d) {
-                console.log(d);
-                if (d == "ok") {
-                    resolve(true);
+        if (this.dut_id === 0){
+            console.log("Test run not saved to database");
+            resolve(false);
+        }else{
+
+            for (const key in  this.test_report) {
+                if ( this.test_report.hasOwnProperty(key)) {
+                if ( this.test_report[key].result === "Failed") {
+                    result = false;
+                    console.log("A test failed during run");
+                    break;
+                }
                 }
             }
-        });
+            console.log("Saving results to database...");
+            var formdata = new FormData();
+            formdata.append("device_id", this.dut_id);
+            formdata.append("device_type", this.device_type);
+            formdata.append("report", JSON.stringify( this.test_report));
+            formdata.append("result", result);
+            formdata.append("id", this.test_config_id);
+
+            $.ajax({
+                url: 'api/device-add',
+                type: 'POST',
+                data: formdata,
+                contentType: false,
+                cache: false,
+                processData: false,
+                success: function(d) {
+                    console.log(d);
+                    if (d == "ok") {
+                        resolve(true);
+                    }else{
+                        resolve(false);
+                    }
+                }
+            });
+        }
       });
     }
 
@@ -342,28 +321,6 @@ class TestRunner{
             return;
         }
       }
-    }
-
-    /* async set_serial_interfaces(interfaces, configs){
-        let temp ={};
-        for(const [equipment, entries] of Object.entries(configs)){
-            for(const [vendorId, serial] of Object.entries(interfaces)){
-                if(vendorId === String(entries.vendorid)){
-                    temp[equipment]=serial;
-                }
-            }
-        }
-        return temp;
-    } */
-
-    async get_equipment_and_command(inputString) {
-        inputString = inputString.replace(/\s/g, "");
-        let len = inputString.length;
-        let index =  inputString.indexOf(":$");
-        let device = inputString.substring(0, index);
-        let command = inputString.substring(index+2, len);
- 
-        return [device, command];
     }
   };
   export default TestRunner;

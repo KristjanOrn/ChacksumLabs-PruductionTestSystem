@@ -1,7 +1,6 @@
 $(document).ready(function(){
     $('#test-table').on('click','tr', async function() {
         var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
-        console.log(data);
         let result = await get_test_info(data);
         update_sidebar(result);
         $('.ui.sidebar').sidebar('show');
@@ -9,7 +8,6 @@ $(document).ready(function(){
 
     $('#result-table').on('click', 'tr', async function() {
         var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
-        console.log(data);
         try{
             let entry = document.getElementById(data+'r').style.display;
             if(entry === 'none'){
@@ -29,8 +27,7 @@ $(document).ready(function(){
             $.ajax({
                 dataType: "json",
                 url: "/testing/api/report/" + test_id,
-                success: function(data) { 
-                    console.log(data);    
+                success: function(data) {   
                     resolve(data);
                 }
             });
@@ -55,7 +52,6 @@ $(document).ready(function(){
         report = JSON.parse(result['report']);
 
         for(stage in report){
-            console.log(stage);
             new_line = write_result_taple_entry(stage, report[stage]);
             test_table_html += new_line;
         }

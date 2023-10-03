@@ -12,24 +12,29 @@ void setup() {
 }
 
 void loop() {
-  String command = get_serial_input();
-  run_command(command);
+  String command = "";
+  String arg = "";
+  get_serial_input(command, arg);
+  run_command(command, arg);
   //delay(500);
   //Serial.println("responce from arduino...");
-  delay(1000);
+  delay(500);
   digitalWrite(13, LOW);
 }
 
-String get_serial_input(){
+void get_serial_input(String &input_command, String &arg){
   while(!Serial.available());
   if (Serial.available()) {
-    String input_command = Serial.readStringUntil('\n'); // Read the input from Serial and store it in a String object
-    return input_command;
+    input_command = Serial.readStringUntil('\n'); // Read the input from Serial and store it in a String object
+    int var_index=input_command.indexOf("|");
+    if(var_index>0){
+      arg = input_command.substring(var_index+1, input_command.length());
+      input_command = input_command.substring(0,var_index);
+    }
   }
-  return "Error";
 }
 
-void run_command(String command){
+void run_command(String command, String arg){
   if(command == "pwd"){
     digitalWrite(13, HIGH);
     Serial.println(path);
@@ -38,17 +43,16 @@ void run_command(String command){
     Serial.println("ok");
   }else if(command == "get_id"){
     if(device_id == 0){
-      Serial.println("null");
+      Serial.println("ok|null");
     }else{
+      Serial.print("ok|");
       Serial.println(device_id);
     }
   }else if(command == "set_id"){
-    Serial.println("ok");
-    String id = get_serial_input();
-    device_id = id.toInt();
+    device_id=arg.toInt();
     Serial.println("ok");
   }else if(command == "test"){
-    Serial.print("ok-");
+    Serial.print("ok|");
     Serial.println(10);
   }
 

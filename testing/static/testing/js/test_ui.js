@@ -137,6 +137,8 @@ $(document).ready(function(){
         await tester.run_tests();
         if(await tester.save_results()){
           show_notification("Test run succsesfully saved", "");
+        }else{
+          show_warning("Test run not saved","");
         }
       }else{
         show_warning("Unable to identify equipment", equipment_status.error);
