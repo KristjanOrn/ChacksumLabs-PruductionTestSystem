@@ -18,10 +18,11 @@ class connection_handler{
             }
         }
         this.con_status = true;
-        let device = new Serial();
         try{
-            if(!await device.connect()){
-                throw new Error("Could not open serial port");
+            let device = new Serial();
+            let ret = await device.connect();
+            if(ret.status === "error"){
+                throw new Error(ret.error);
             }
             const portInfo = await device.port.getInfo()
             let vendorId = portInfo.usbVendorId;
@@ -37,10 +38,10 @@ class connection_handler{
                 status: 'ok',
                 error: '',
             };
-        }catch(e){
+        }catch(error){
             return {
                 status: 'error',
-                error: e,
+                error: error.message,
             };
         }
     }
@@ -54,7 +55,7 @@ class connection_handler{
         }
         switch(this.equipment_info.com_type){
             case 'serial':
-                this.equipment_info.interface.disconnect();
+                return this.equipment_info.interface.disconnect();
                 break;
         }
         return {

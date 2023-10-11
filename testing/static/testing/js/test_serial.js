@@ -18,8 +18,10 @@ class Serial {
       console.log("Connected to serial port");
       return true;
     } catch (error) {
-      console.error("Failed to connect:", error);
-      return false;
+      return {
+        status: "error",
+        error: error.message
+      };
     }
   }
 
@@ -44,10 +46,15 @@ class Serial {
 
       this.status = false;
       console.log("Disconnected from serial port");
-      return true;
+      return {
+        status: "ok",
+        error: ""
+      };
     } catch (error) {
-      console.error("Failed to disconnect:", error);
-      return false;
+      return {
+        status: "error",
+        error:error.message
+      };
     }
   }
 

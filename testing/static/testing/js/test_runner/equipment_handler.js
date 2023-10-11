@@ -30,11 +30,12 @@ class equipment_handler{
             let com_type = this.equipment[command_info.device]['com_type']||'undefined';
             switch(com_type){
                 case 'serial':
-                    await this.equipment[command_info.device].interface.send_serial_command(
+                    let res = await this.equipment[command_info.device].interface.send_serial_command(
                         command_info.command,
                         args,
                         this.equipment[command_info.device].format
                     );
+                    return res;
                     break;
                 case 'undefined':
                     throw new Error("Unrecognized device or com_type missing");
@@ -126,7 +127,6 @@ class equipment_handler{
                 }
                 switch(com_type){
                     case 'serial':
-                        console.log("Serial")
                         if(await this.identify_serial(connection_info, equipment_conf[equip_name])){
                             device_found = true;
                             continue;

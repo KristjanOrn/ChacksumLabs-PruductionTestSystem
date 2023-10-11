@@ -363,7 +363,6 @@ $(document).ready(function () {
                 return;
             }
             connections.push(device);
-            connections.push(device);
             let device_data = await device.get_equipment_info();
             var row = $('<tr>');
             var infoCell = $('<td>').text("Connected to: ");
