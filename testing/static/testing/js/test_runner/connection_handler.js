@@ -22,7 +22,7 @@ class connection_handler{
             let device = new Serial();
             let ret = await device.connect();
             if(ret.status === "error"){
-                throw new Error(ret.error);
+                throw new Error(ret.msg);
             }
             const portInfo = await device.port.getInfo()
             let vendorId = portInfo.usbVendorId;

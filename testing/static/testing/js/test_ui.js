@@ -116,13 +116,6 @@ $(document).ready(function(){
   }
 
   $("#run_test").on('click', async function(){
-    if(connections.length === 0){
-      show_warning(
-        'No device connected',
-        'Plees connect a device to run test'
-      );
-      return;
-    }
     var device_type = $("[name='device_select']").val();
 
     if(device_type!=0){
@@ -130,9 +123,7 @@ $(document).ready(function(){
       test_table_html = "";
       $("#test_table").html(test_table_html);
       const test_config = await get_config(device_type);
-      equipment = new equipment_handler();
-      let equipment_status = await equipment.identify_equipment(connections, test_config.config.equipment);
-      if(equipment_status.status==='ok'){
+      if(equipment.is_connected){
         tester = new TestRunner(test_config['config'], test_config['json_commands'], device_type, test_config['id'], equipment, update_result_table);
         await tester.run_tests();
         if(await tester.save_results()){
@@ -168,6 +159,25 @@ $(document).ready(function(){
 
   });
 
-  $('.ui.dropdown').dropdown();
+  $('.ui.dropdown').dropdown({
+    onChange: async function (value, text, $selectedItem) {
+      // Handle the selection change here
+      console.log('Selected Value: ', value);
+      console.log('Selected Text: ', text);
+      const test_config = await get_config(value);
+      equipment = new equipment_handler();
+      let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
+      console.log(equipment_status);
+      if(equipment_status.status === "ok"){
+        show_notification("Connected", " Successfully connected to equipment");
+        // TODO: Update UI to indicate that equipment is connected and ready to test
+      }else if(equipment_status.status === "failed"){
+        // cound not finde all the equipment, open connection setup modal
+        show_warning("Warning", equipment_status.msg);
+      } else if(equipment_status.status === "error"){
+        show_warning("Warning", equipment_status.msg);
+      }
+    },
+  });
 
 });

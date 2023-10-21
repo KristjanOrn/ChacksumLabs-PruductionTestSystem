@@ -6,8 +6,10 @@ class Serial {
     this.status = false;
   }
 
-  async connect() {
+  async connect(speed) {
     try {
+      console.log(typeof speed);
+      console.log(speed)
       this.port = await navigator.serial.requestPort();
       await this.port.open({ baudRate: 9600 });
 
@@ -16,11 +18,13 @@ class Serial {
       
       this.status = true;
       console.log("Connected to serial port");
-      return true;
+      return {
+        status: "ok",
+      };
     } catch (error) {
       return {
         status: "error",
-        error: error.message
+        msg: error.message
       };
     }
   }
@@ -41,7 +45,6 @@ class Serial {
 
       if (this.port) {
         await this.port.close();
-        this.port = null;
       }
 
       this.status = false;
@@ -177,6 +180,32 @@ class Serial {
         value: null,
         error: error.message,
       }
+    }
+  }
+  
+/**
+ *  Takes in equipment config and looks for a already approved serial port to connect to and sets this.port
+ * @param {*} equipment_conf 
+ * @retuns status object, status: 'ok' if serial port found, 
+ *          status: 'unauthorised' if not found in list of available ports
+ */
+  async finde_port(equipment_conf){
+    const ports = await navigator.serial.getPorts();
+    let port_info;
+    for(let port of ports){
+      port_info = port.getInfo();
+      console.log(port_info);
+      for(let conf in equipment_conf){
+        if(port_info.hasOwnProperty(conf)){
+          this.port = port;
+          return {
+            status: 'ok',
+          }
+        }
+      }
+    }
+    return {
+      status: 'unauthorised',
     }
   }
 
