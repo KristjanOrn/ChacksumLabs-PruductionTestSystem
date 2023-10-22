@@ -3,7 +3,7 @@
  * The API supports differents types of message formats, shell and json.
  * It handles the inturpretation and returns the data available for each format
  */
-//import Serial from './test_serial.js';
+import Serial from '../test_serial.js';
 
 class equipment_handler{
     /**
@@ -12,6 +12,7 @@ class equipment_handler{
      */
     constructor(connections, equipment_config){
         this.equipment = {};
+        this.is_connected = false;
         this.responce_timeout = 5000;
     }
     /**
@@ -92,8 +93,6 @@ class equipment_handler{
         }
     }
 
-    
-    
     async get_equipment_and_command(input) {
         let e = "";
         let inputString = input.replace(/\s/g, "");
@@ -115,54 +114,65 @@ class equipment_handler{
         };
     }
 
-    async identify_equipment(conected_equipment, equipment_conf){
-        let device_found = false;
-        let connection_info;
-        for(let equip_name in equipment_conf){
-            let com_type = equipment_conf[equip_name]['com_type']||'undefined';
-            for(let connection of conected_equipment){
-                connection_info=connection.equipment_info;
-                if(connection_info.com_type != com_type){
-                    continue;
-                }
+    async identify_equipment(equipment_conf){
+        let ret = {status: "error"};
+        try{
+            if(equipment_conf === undefined){
+                throw new Error("Missing equipment config in test config");
+            }
+            console.log(equipment_conf)
+            for(let equip_name in equipment_conf){
+                let com_type = equipment_conf[equip_name]['com_type']||'undefined';
                 switch(com_type){
                     case 'serial':
-                        if(await this.identify_serial(connection_info, equipment_conf[equip_name])){
-                            device_found = true;
-                            continue;
+                        if(!equipment_conf[equip_name].hasOwnProperty("speed")){
+                            throw new Error("missing serial speed config for equipment: "+equip_name);
                         }
+                        if(!(equipment_conf[equip_name].hasOwnProperty("usbVendorId")||
+                            equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
+                                throw new Error("Missing equipment identification");
+                            }
+                        let device = new Serial();
+                        ret = await device.finde_port(equipment_conf[equip_name]);
+                    
+                        if(ret.status === "ok"){
+                            ret = await device.connect(equipment_conf[equip_name].speed);
+                            if(ret.status === "error"){
+                                throw new Error("Unable to connect to equipment: "+equip_name+" - "+ret.msg);
+                            }
+                        }else if(ret.status === "unauthorised"){
+                            throw new Error('Equipment: '+equip_name+" - not accessable, to use the equipment you must grant access to it.");
+                        }else if(ret.status==="error"){
+                            throw new Error(ret.error);
+                        }else{
+                            throw new Error("Unknown responce: "+ret+" - when geting available ports");
+                            //TODO: log error in log file here
+                        }
+                        this.equipment[equip_name] = {
+                            com_type: com_type,
+                            format: equipment_conf[equip_name].format,
+                            interface: device,
+                        };
+                        console.log(this.equipment);
                         break;
                     case 'undefined':
-                        return {
-                            status: 'error',
-                            error: 'Equipment '+equip_name+' missig com_type in config'
-                        }
+                        throw new Error('Equipment '+equip_name+' missig com_type in config')
                     default: 
-                        return{
-                            status: 'error',
-                            error: 'Unsuported com_type in config: '+com_type
-                        }
-                }
-            }            
-            //return error if no device was found for config
-            if(!device_found){
-                return {
-                    status: 'error',
-                    error: 'Could not finde equipment: '+equip_name
-                }
+                        throw new Error('Unsuported com_type: '+com_type+', in equipment: '+equip_name);
+                }       
+                
             }
-            this.equipment[equip_name] = {
-                com_type: com_type,
-                format: equipment_conf[equip_name].format,
-                interface: connection_info.interface
-
+            this.is_connected = true;
+            return {
+                status: 'ok',
+                msg: ''
             };
+        }catch(error){
+            return {
+                status: ret.status,
+                msg: error.message
+            }
         }
-        console.log(this.equipment);
-        return {
-            status: 'ok',
-            error: ''
-        };
     }
 
     async identify_serial(connection, equip_config){
