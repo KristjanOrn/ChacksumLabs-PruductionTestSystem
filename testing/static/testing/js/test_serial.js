@@ -8,10 +8,7 @@ class Serial {
 
   async connect(speed) {
     try {
-      console.log(typeof speed);
-      console.log(speed)
-      this.port = await navigator.serial.requestPort();
-      await this.port.open({ baudRate: 9600 });
+      await this.port.open({ baudRate: speed });
 
       this.reader = await this.port.readable.getReader();
       this.writer = await this.port.writable.getWriter();
@@ -191,15 +188,20 @@ class Serial {
  */
   async finde_port(equipment_conf){
     const ports = await navigator.serial.getPorts();
+
     let port_info;
     for(let port of ports){
       port_info = port.getInfo();
       console.log(port_info);
       for(let conf in equipment_conf){
         if(port_info.hasOwnProperty(conf)){
-          this.port = port;
-          return {
-            status: 'ok',
+          if(equipment_conf[conf]===port_info.usbProductId||
+            equipment_conf[conf]===port_info.usbVendorId
+            ){
+            this.port = port;
+            return {
+              status: 'ok',
+            }
           }
         }
       }

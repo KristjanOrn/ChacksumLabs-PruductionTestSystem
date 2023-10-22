@@ -117,8 +117,6 @@ class equipment_handler{
     async identify_equipment(equipment_conf){
         let ret = {status: "error"};
         try{
-            let device_found = false;
-            let device;
             if(equipment_conf === undefined){
                 throw new Error("Missing equipment config in test config");
             }
@@ -134,7 +132,7 @@ class equipment_handler{
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
                                 throw new Error("Missing equipment identification");
                             }
-                        device = new Serial();
+                        let device = new Serial();
                         ret = await device.finde_port(equipment_conf[equip_name]);
                     
                         if(ret.status === "ok"){
@@ -150,19 +148,20 @@ class equipment_handler{
                             throw new Error("Unknown responce: "+ret+" - when geting available ports");
                             //TODO: log error in log file here
                         }
+                        this.equipment[equip_name] = {
+                            com_type: com_type,
+                            format: equipment_conf[equip_name].format,
+                            interface: device,
+                        };
+                        console.log(this.equipment);
                         break;
                     case 'undefined':
                         throw new Error('Equipment '+equip_name+' missig com_type in config')
                     default: 
                         throw new Error('Unsuported com_type: '+com_type+', in equipment: '+equip_name);
                 }       
-                this.equipment[equip_name] = {
-                    com_type: com_type,
-                    format: equipment_conf[equip_name].format,
-                    interface: device,
-                };
+                
             }
-            console.log(this.equipment);
             this.is_connected = true;
             return {
                 status: 'ok',

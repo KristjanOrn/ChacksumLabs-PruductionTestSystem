@@ -132,7 +132,7 @@ $(document).ready(function(){
           show_warning("Test run not saved","");
         }
       }else{
-        show_warning("Unable to identify equipment", equipment_status.error);
+        show_warning("Warning","Unable to identify equipment");
       }     
       $("#run_test").attr("disabled", null);
     }else{
@@ -175,6 +175,8 @@ $(document).ready(function(){
         // cound not finde all the equipment, open connection setup modal
         show_warning("Warning", equipment_status.msg);
       } else if(equipment_status.status === "error"){
+        show_warning("Warning", equipment_status.msg);
+      }else if (equipment_status.status ==="unauthorised"){
         show_warning("Warning", equipment_status.msg);
       }
     },
