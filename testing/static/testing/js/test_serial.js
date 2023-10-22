@@ -207,7 +207,7 @@ class Serial {
       }
     }
     return {
-      status: 'unauthorised',
+      status: 'failed',
     }
   }
 

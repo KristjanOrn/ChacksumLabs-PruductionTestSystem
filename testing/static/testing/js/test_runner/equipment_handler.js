@@ -140,8 +140,8 @@ class equipment_handler{
                             if(ret.status === "error"){
                                 throw new Error("Unable to connect to equipment: "+equip_name+" - "+ret.msg);
                             }
-                        }else if(ret.status === "unauthorised"){
-                            throw new Error('Equipment: '+equip_name+" - not accessable, to use the equipment you must grant access to it.");
+                        }else if(ret.status === "failed"){
+                            throw new Error('Equipment: '+equip_name+" - not found, make sure the equipment is connected and you have granted access to it");
                         }else if(ret.status==="error"){
                             throw new Error(ret.error);
                         }else{
