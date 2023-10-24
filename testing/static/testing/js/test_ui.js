@@ -6,7 +6,7 @@ $(document).ready(function(){
   
   
   let connections = [];
-  let equipment;
+  let equipment = new equipment_handler();
   let tester;
   let test_table_html = "";
 
@@ -17,7 +17,8 @@ $(document).ready(function(){
   }
 
   $("#connect_button").on('click', async function(){
-
+    const ports = await navigator.serial.getPorts();
+    console.log(ports)
     let device = new connection_handler();
     let ret = await device.connect_serial_device();
     if(ret.status === 'error'){
@@ -162,10 +163,9 @@ $(document).ready(function(){
   $('.ui.dropdown').dropdown({
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
-      console.log('Selected Value: ', value);
-      console.log('Selected Text: ', text);
       const test_config = await get_config(value);
-      equipment = new equipment_handler();
+      //equipment = new equipment_handler();
+      await equipment.disconnect_all();
       let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
       console.log(equipment_status);
       if(equipment_status.status === "ok"){

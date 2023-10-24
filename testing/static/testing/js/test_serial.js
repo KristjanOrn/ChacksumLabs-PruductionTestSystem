@@ -48,12 +48,12 @@ class Serial {
       console.log("Disconnected from serial port");
       return {
         status: "ok",
-        error: ""
+        msg: ""
       };
     } catch (error) {
       return {
         status: "error",
-        error:error.message
+        msg:error.message
       };
     }
   }

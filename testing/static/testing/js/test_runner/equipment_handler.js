@@ -175,16 +175,39 @@ class equipment_handler{
         }
     }
 
-    async identify_serial(connection, equip_config){
-        for(let identifyer in connection.ids){
-            if(equip_config.hasOwnProperty(identifyer)){
-                if(connection.ids[identifyer]===equip_config[identifyer]){
-                    return true;
+    async disconnect_all(){
+        try{
+            let ret;
+            if(Object.keys(this.equipment).length===0){
+                return {
+                    status: 'error',
+                    error: 'No connection astablihed'
                 }
-                break;
+            }
+            for(let equip_name in this.equipment){
+                switch(this.equipment[equip_name].com_type){
+                    case 'serial':
+                        ret = await this.equipment[equip_name].interface.disconnect();
+                        if(ret.status!="ok"){
+                            throw new Error("Unable to disconnect equioment: "+equip_name+" - "+ret.msg)
+                        }
+                        //delete this.equipment[equip_name];
+                        break;
+                    default:
+                        throw new Error("Error disconnecting equipment: "+equip_name+" - unknown com_type")
+                }
+            }
+            this.equipment = {};
+            return {
+                status: 'ok',
+                error: ''
+            }
+        }catch(error){
+            return {
+                status: 'error',
+                msg: error.message
             }
         }
-        return false;
     }
 }
 
