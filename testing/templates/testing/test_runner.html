@@ -7,13 +7,10 @@
 {% block content%}
 <div class="ui container">
     <div class="ui large header" style="margin-top: 50px;">{{title}}</div>
-    <button class="ui button green" type="button" id="connect_button">Connect</button>
-    <table style="margin-top: 10px;" id="device_table">
-        <tbody></tbody>
-    </table>
     <form class="ui form">
-        <div class="field">
-            <div class="ui search selection dropdown" id="device_selection" style="margin-top: 10px;">
+        <div class="field" style="display: flex; align-items: center; justify-content: space-between;">
+            <button class="ui icon button" id="refresh_connection_button" type="button"><i class="ui redo icon"></i></button>
+            <div class="ui search selection dropdown" id="device_selection">
                 <input type="hidden" name="device_select">
                 <i class="dropdown icon"></i>
                 <div class="default text">Select DUT</div>
@@ -25,8 +22,9 @@
                     {% endfor %}
                 </div>
             </div>
+            <button class="ui icon button" id="connection_button" type="button"><i class="ui cog icon"></i></button>
         </div>
-    </form>  
+    </form> 
     <button class="ui button blue left floated" style="margin-top: 15px;" type="button" id="run_test">Run Test</button>
     <button class="ui button red right floated" style="margin-top: 15px;" type="button" id="cancel_test">Cancel Test</button>   
 
@@ -43,3 +41,30 @@
     </table>
 </div>
 {% endblock%}
+{% block modals %}
+<div class="ui modal" style="max-width: 70%; max-height: 50%;" id="connection_modal">
+    <i class="close icon"></i>
+    <div class="header">
+      Manage connected equipment
+    </div>
+    <div class="content" style="max-height: 100%; padding-top: 0%; overflow-y: auto;">
+        <table class="ui striped table unstackable">
+          <thead style="position: sticky; top: 0;">
+            <tr>
+              <th>Equipment name</th>
+              <th>Con Type</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="device_type_table" style="max-height: 100%;">
+            <!-- Your table rows here -->
+          </tbody>
+        </table>
+      </div>
+    <div class="actions">
+        <button class="ui primary button left floated">Add Equipment</button>
+        <button class="ui cancel button">Cancel</button>
+    </div>
+  </div>
+
+{% endblock %}

@@ -56,6 +56,11 @@ $(document).ready(function(){
     $('#device_table tbody').append(row);  
   });
 
+  $("#connection_button").on('click', async function(){
+    console.log("manage connections button pressed");
+    $("#connection_modal").modal("show");
+  });
+
   async function get_config(device_type){
     return new Promise((resolve, reject)=>{
       $.ajax({
