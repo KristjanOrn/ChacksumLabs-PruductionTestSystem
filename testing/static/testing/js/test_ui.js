@@ -165,25 +165,32 @@ $(document).ready(function(){
 
   });
 
+  $("#refresh_connection_button").on('click', async function(){
+    var device_type = $("[name='device_select']").val();
+    await connect_equipment(device_type);
+  });
+
+  async function connect_equipment(device_type){
+    const test_config = await get_config(device_type);
+    await equipment.disconnect_all();
+    let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
+    if(equipment_status.status === "ok"){
+      show_notification("Connected", " Successfully connected to equipment");
+      // TODO: Update UI to indicate that equipment is connected and ready to test
+    }else if(equipment_status.status === "failed"){
+      // cound not finde all the equipment, open connection setup modal
+      show_warning("Warning", equipment_status.msg);
+    } else if(equipment_status.status === "error"){
+      show_warning("Warning", equipment_status.msg);
+    }else if (equipment_status.status ==="unauthorised"){
+      show_warning("Warning", equipment_status.msg);
+    }
+  }
+
   $('.ui.dropdown').dropdown({
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
-      const test_config = await get_config(value);
-      //equipment = new equipment_handler();
-      await equipment.disconnect_all();
-      let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
-      console.log(equipment_status);
-      if(equipment_status.status === "ok"){
-        show_notification("Connected", " Successfully connected to equipment");
-        // TODO: Update UI to indicate that equipment is connected and ready to test
-      }else if(equipment_status.status === "failed"){
-        // cound not finde all the equipment, open connection setup modal
-        show_warning("Warning", equipment_status.msg);
-      } else if(equipment_status.status === "error"){
-        show_warning("Warning", equipment_status.msg);
-      }else if (equipment_status.status ==="unauthorised"){
-        show_warning("Warning", equipment_status.msg);
-      }
+      await connect_equipment(value);
     },
   });
 
