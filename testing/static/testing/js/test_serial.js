@@ -30,13 +30,13 @@ class Serial {
     try {
       if (this.reader) {
         await this.reader.cancel();
-        this.reader.releaseLock();
+        await this.reader.releaseLock();
         this.reader = null;
       }
 
       if (this.writer) {
         await this.writer.close();
-        this.writer.releaseLock();
+        await this.writer.releaseLock();
         this.writer = null;
       }
 
@@ -125,7 +125,6 @@ class Serial {
         case 'shell':
           let command_string = command;
           for(let arg of args){
-            console.log(arg);
             command_string += ("|"+arg);
           }
           console.log(command_string);
@@ -192,7 +191,6 @@ class Serial {
     let port_info;
     for(let port of ports){
       port_info = port.getInfo();
-      console.log(port_info);
       for(let conf in equipment_conf){
         if(port_info.hasOwnProperty(conf)){
           if(equipment_conf[conf]===port_info.usbProductId||
@@ -236,8 +234,6 @@ class Serial {
       status = responce;
       value = null;
     }
-    console.log(status);
-    console.log(value);
 
     if(status != "ok"){
       e = "Failed to acknowledge responce at command: "+command

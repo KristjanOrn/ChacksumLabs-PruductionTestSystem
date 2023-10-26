@@ -167,15 +167,18 @@ $(document).ready(function(){
 
   $("#refresh_connection_button").on('click', async function(){
     var device_type = $("[name='device_select']").val();
-    await connect_equipment(device_type);
+    if(device_type !=""){
+      await connect_equipment(device_type);
+    }
   });
 
   async function connect_equipment(device_type){
+    $("#run_test").attr("disabled", "disabled");
     const test_config = await get_config(device_type);
     await equipment.disconnect_all();
     let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
     if(equipment_status.status === "ok"){
-      show_notification("Connected", " Successfully connected to equipment");
+      await show_notification("Connected", " Successfully connected to equipment");
       // TODO: Update UI to indicate that equipment is connected and ready to test
     }else if(equipment_status.status === "failed"){
       // cound not finde all the equipment, open connection setup modal
@@ -185,6 +188,10 @@ $(document).ready(function(){
     }else if (equipment_status.status ==="unauthorised"){
       show_warning("Warning", equipment_status.msg);
     }
+    setTimeout(function() {
+      // Code to execute after the specified delay
+      $("#run_test").attr("disabled", null);
+    }, 2000); // This will execute the code after a 2-second delay
   }
 
   $('.ui.dropdown').dropdown({

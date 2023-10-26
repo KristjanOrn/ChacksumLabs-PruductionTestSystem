@@ -120,15 +120,14 @@ class equipment_handler{
             if(equipment_conf === undefined){
                 throw new Error("Missing equipment config in test config");
             }
-            console.log(equipment_conf)
             for(let equip_name in equipment_conf){
                 let com_type = equipment_conf[equip_name]['com_type']||'undefined';
                 switch(com_type){
                     case 'serial':
-                        if(!equipment_conf[equip_name].hasOwnProperty("speed")){
+                        if(!await equipment_conf[equip_name].hasOwnProperty("speed")){
                             throw new Error("missing serial speed config for equipment: "+equip_name);
                         }
-                        if(!(equipment_conf[equip_name].hasOwnProperty("usbVendorId")||
+                        if(!(await equipment_conf[equip_name].hasOwnProperty("usbVendorId")||
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
                                 throw new Error("Missing equipment identification");
                             }
@@ -153,7 +152,6 @@ class equipment_handler{
                             format: equipment_conf[equip_name].format,
                             interface: device,
                         };
-                        console.log(this.equipment);
                         break;
                     case 'undefined':
                         throw new Error('Equipment '+equip_name+' missig com_type in config')
