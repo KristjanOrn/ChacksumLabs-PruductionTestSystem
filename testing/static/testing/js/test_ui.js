@@ -4,7 +4,8 @@ import connection_handler from './test_runner/connection_handler.js'
 
 $(document).ready(function(){
   
-  
+  //forgetAllPorts();
+
   let connections = [];
   let equipment = new equipment_handler();
   let tester;
@@ -173,16 +174,17 @@ $(document).ready(function(){
       test_table_html = "";
       $("#test_table").html(test_table_html);
       const test_config = await get_config(device_type);
-      if(equipment.is_connected){
+      let equipment_status = await equipment.check_connections(test_config.config.equipment);
+      if(equipment_status.status === 'ok'){
         tester = new TestRunner(test_config['config'], test_config['json_commands'], device_type, test_config['id'], equipment, update_result_table);
         await tester.run_tests();
         if(await tester.save_results()){
           show_notification("Test run succsesfully saved", "");
         }else{
-          show_warning("Test run not saved","");
+          show_warning("Test run NOT saved","");
         }
       }else{
-        show_warning("Warning","Unable to identify equipment");
+        show_warning("Warning",equipment_status.msg);
       }     
       $("#run_test").attr("disabled", null);
     }else{
@@ -249,5 +251,21 @@ $(document).ready(function(){
       await connect_equipment(test_config.config.equipment);
     },
   });
+
+  async function forgetAllPorts() {
+    try {
+      // Get a list of all connected ports
+      const ports = await navigator.serial.getPorts();
+  
+      // Close each port in the list
+      for (const port of ports) {
+        await port.forget();
+      }
+  
+      console.log('All ports have been closed and forgotten.');
+    } catch (error) {
+      console.error('Error while forgetting ports:', error);
+    }
+  }
 
 });

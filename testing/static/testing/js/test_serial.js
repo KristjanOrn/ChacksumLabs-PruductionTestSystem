@@ -209,31 +209,37 @@ class Serial {
     }
   }
 
-  async add_port(equipment_conf, use_filter = false){
-    try{
-      let filter = [{}];
-      if(use_filter){
-        if(equioment_conf.hasOwnProperty("usbVendorId")){
-          filter[0].usbVendorId = equipment_conf.usbVendorId;
+  async add_port(equipment_conf, use_filter = false) {
+    try {
+      let filter = use_filter ? {} : null;
+  
+      if (use_filter) {
+        if (equipment_conf.hasOwnProperty("usbVendorId")) {
+          filter.usbVendorId = equipment_conf.usbVendorId;
         }
-        if(equipment_conf.hasOwnProperty("usbProductId")){
-          filter[0].usbProductId = equipment_conf.usbProductId;
+        if (equipment_conf.hasOwnProperty("usbProductId")) {
+          filter.usbProductId = equipment_conf.usbProductId;
         }
-        const port = await navigator.serial.requestPort(filter);
+      }
+      console.log(filter)
+      const port = await navigator.serial.requestPort({filters:[filter]});
+      let port_info = port.getInfo();
+      if(port_info.usbProductId === equipment_conf.usbProductId||
+          port_info.usbVendorId === equipment_conf.usbVendorId){
         this.port = port;
       }else{
-        const port = await navigator.serial.requestPort();
-        this.port = port;
+        throw new Error("Selected port did not match the selected equipment")
       }
       return {
         status: "ok",
-      }
-  }catch(error){
-    return {
-      status: 'error',
-      msg: "Unable to open serial port"
+      };
+    } catch (error) {
+      console.log(error);
+      return {
+        status: 'error',
+        msg: "Unable to open serial port",
+      };
     }
-  }
   }
 
   async parse_shell_format(responce, command){

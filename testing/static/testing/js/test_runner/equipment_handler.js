@@ -131,7 +131,7 @@ class equipment_handler{
                         throw new Error("Missing equipment identification");
                     }
                     let device = new Serial();
-                    ret = await device.add_port(equipment_conf);
+                    ret = await device.add_port(equipment_conf, true);
                 
                     if(ret.status === "ok"){
                         ret = await device.connect(equipment_conf.speed);
@@ -263,6 +263,26 @@ class equipment_handler{
                 status: 'error',
                 msg: error.message
             }
+        }
+    }
+
+    async check_connections(equipment_conf){
+        if(equipment_conf === undefined){
+            return{
+                status: 'error',
+                msg: 'Missing equipment config'
+            }
+        }
+        for(let equip in equipment_conf){
+            if(!this.equipment.hasOwnProperty(equip)){
+                return {
+                    status: 'failed',
+                    msg: 'Not connected to equipment: '+equip
+                }
+            }
+        }
+        return {
+            status: 'ok'
         }
     }
 }
