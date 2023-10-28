@@ -114,6 +114,60 @@ class equipment_handler{
         };
     }
 
+    async add_equipment(equipment_conf, name){
+        let ret = {status: "error"};
+        try{
+            if(equipment_conf === undefined){
+                throw new Error("Missing equipment config in test config");
+            }
+            let com_type = equipment_conf['com_type']||'undefined';
+            switch(com_type){
+                case "serial":
+                    if(!await equipment_conf.hasOwnProperty("speed")){
+                        throw new Error("missing serial speed config for equipment config");
+                    }
+                    if(!(await equipment_conf.hasOwnProperty("usbVendorId")||
+                            equipment_conf.hasOwnProperty("usbProductId"))){
+                        throw new Error("Missing equipment identification");
+                    }
+                    let device = new Serial();
+                    ret = await device.add_port(equipment_conf);
+                
+                    if(ret.status === "ok"){
+                        ret = await device.connect(equipment_conf.speed);
+                        if(ret.status === "error"){
+                            throw new Error("Unable to connect to equipment - "+ret.msg);
+                        }
+                    }else if(ret.status === "failed"){
+                        throw new Error('Equipment: '+equip_name+" - not found, make sure the equipment is connected and you have granted access to it");
+                    }else if(ret.status==="error"){
+                        throw new Error(ret.error);
+                    }else{
+                        throw new Error("Unknown responce: "+ret+" - when geting available ports");
+                        //TODO: log error in log file here
+                    }
+                    this.equipment[name] = {
+                        com_type: com_type,
+                        format: equipment_conf.format,
+                        interface: device,
+                    };  
+                    break;
+                default:
+                    throw new Error("com type missing from equipment config");
+            }
+            return {
+                status: 'ok',
+                msg: ''
+            };
+        }catch(error){
+            console.log(error);
+            return {
+                status: "error",
+                msg: error.message,
+            }
+        }
+    }
+
     async identify_equipment(equipment_conf){
         let ret = {status: "error"};
         try{
@@ -122,6 +176,10 @@ class equipment_handler{
             }
             for(let equip_name in equipment_conf){
                 let com_type = equipment_conf[equip_name]['com_type']||'undefined';
+                if(this.equipment.hasOwnProperty(equip_name)){
+                    ret.status = "redundant";
+                    throw new Error("Equipment: "+equip_name+" - already connected");
+                }
                 switch(com_type){
                     case 'serial':
                         if(!await equipment_conf[equip_name].hasOwnProperty("speed")){

@@ -7,7 +7,10 @@
 {% block content%}
 <div class="ui container">
     <div class="ui large header" style="margin-top: 50px;">{{title}}</div>
-    <form class="ui form">
+    <div class="ui red large label" id="connection_indicator">
+      Disconnected
+    </div>
+    <form class="ui form" style="margin-top: 10px;">
         <div class="field" style="display: flex; align-items: center; justify-content: space-between;">
             <button class="ui icon button" id="refresh_connection_button" type="button"><i class="ui redo icon"></i></button>
             <div class="ui search selection dropdown" id="device_selection">
@@ -22,7 +25,7 @@
                     {% endfor %}
                 </div>
             </div>
-            <button class="ui icon button" id="connection_button" type="button"><i class="ui cog icon"></i></button>
+            <button class="ui icon button" id="manage_connection_button" type="button"><i class="ui cog icon"></i></button>
         </div>
     </form> 
     <button class="ui button blue left floated" style="margin-top: 15px;" type="button" id="run_test">Run Test</button>
@@ -42,7 +45,7 @@
 </div>
 {% endblock%}
 {% block modals %}
-<div class="ui modal" style="max-width: 70%; max-height: 50%;" id="connection_modal">
+<div class="ui modal" style="max-width: 60%; max-height: 50%;" id="connection_modal">
     <i class="close icon"></i>
     <div class="header">
       Manage connected equipment
@@ -56,14 +59,13 @@
               <th>Status</th>
             </tr>
           </thead>
-          <tbody id="device_type_table" style="max-height: 100%;">
+          <tbody id="connection_table" style="max-height: 100%;">
             <!-- Your table rows here -->
           </tbody>
         </table>
       </div>
     <div class="actions">
-        <button class="ui primary button left floated">Add Equipment</button>
-        <button class="ui cancel button">Cancel</button>
+        <button class="ui cancel button">Close</button>
     </div>
   </div>
 

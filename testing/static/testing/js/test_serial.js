@@ -209,6 +209,33 @@ class Serial {
     }
   }
 
+  async add_port(equipment_conf, use_filter = false){
+    try{
+      let filter = [{}];
+      if(use_filter){
+        if(equioment_conf.hasOwnProperty("usbVendorId")){
+          filter[0].usbVendorId = equipment_conf.usbVendorId;
+        }
+        if(equipment_conf.hasOwnProperty("usbProductId")){
+          filter[0].usbProductId = equipment_conf.usbProductId;
+        }
+        const port = await navigator.serial.requestPort(filter);
+        this.port = port;
+      }else{
+        const port = await navigator.serial.requestPort();
+        this.port = port;
+      }
+      return {
+        status: "ok",
+      }
+  }catch(error){
+    return {
+      status: 'error',
+      msg: "Unable to open serial port"
+    }
+  }
+  }
+
   async parse_shell_format(responce, command){
     // Responses ar on the format
     // "ok-value" where "-value" is optional

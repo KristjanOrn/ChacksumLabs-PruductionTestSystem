@@ -56,9 +56,53 @@ $(document).ready(function(){
     $('#device_table tbody').append(row);  
   });
 
-  $("#connection_button").on('click', async function(){
-    console.log("manage connections button pressed");
-    $("#connection_modal").modal("show");
+  $("#manage_connection_button").on('click', async function(){
+    $('#connection_table').html("");  
+    var device_type = $("[name='device_select']").val();
+    let row = $('<tr>');
+    if(device_type != ""){
+      let config = await get_config(device_type);
+      console.log(config);
+      if(config.config.hasOwnProperty("equipment")){
+        let equipment_conf = config.config.equipment
+        for(let equip in equipment_conf){
+          row = $('<tr>');
+          let name = $('<td>').text(equip)
+          let com_type = $('<td>').text(equipment_conf[equip].com_type);
+          let action_cell = $('<td>').attr('id', equip);
+          // Check if equipment is connected
+          let equipment_status = await equipment.identify_equipment({[equip]:equipment_conf[equip]});
+          
+          if(equipment_status.status === "redundant" || equipment_status.status==="ok"){
+            // equipment is connected
+            action_cell.append('<div class="ui green horizontal label">Connected</div>')
+          }else{
+            // Not connected, show add button that connects a device
+            var add_button = $('<button>').addClass('ui button mini').text('Add');
+            add_button.click(async function(){
+              let ret = await equipment.add_equipment(equipment_conf[equip], equip);
+              console.log("#"+equip);
+              console.log(ret);
+              if(ret.status==="ok"){
+                // TODO update row with connected label
+                console.log("#"+equip);
+                $("#"+equip).html('<div class="ui green horizontal label">Connected</div>')
+              }else{
+                show_warning("Warning", ret.msg);
+              }
+            });
+            action_cell.append(add_button);
+          }
+          row.append(name, com_type,action_cell);
+          $('#connection_table').append(row);  
+        }
+      }else{
+        show_warning("Warning", "Test config has not equipment entry");
+      }
+      $("#connection_modal").modal("show");
+    }else{
+      show_warning("Select a device to test","");
+    }
   });
 
   async function get_config(device_type){
@@ -168,24 +212,28 @@ $(document).ready(function(){
   $("#refresh_connection_button").on('click', async function(){
     var device_type = $("[name='device_select']").val();
     if(device_type !=""){
-      await connect_equipment(device_type);
+      const test_config = await get_config(device_type);
+      await connect_equipment(test_config.config.equipment);
     }
   });
 
-  async function connect_equipment(device_type){
+  async function connect_equipment(equipment_conf){
     $("#run_test").attr("disabled", "disabled");
-    const test_config = await get_config(device_type);
     await equipment.disconnect_all();
-    let equipment_status = await equipment.identify_equipment(test_config.config.equipment);
+    let equipment_status = await equipment.identify_equipment(equipment_conf);
     if(equipment_status.status === "ok"){
       await show_notification("Connected", " Successfully connected to equipment");
       // TODO: Update UI to indicate that equipment is connected and ready to test
+      $("#connection_indicator").text("Connected");
+      $("#connection_indicator").removeClass("red").addClass("green");
     }else if(equipment_status.status === "failed"){
       // cound not finde all the equipment, open connection setup modal
+      $("#connection_indicator").text("Disonnected");
+      $("#connection_indicator").removeClass("green").addClass("red");
       show_warning("Warning", equipment_status.msg);
-    } else if(equipment_status.status === "error"){
-      show_warning("Warning", equipment_status.msg);
-    }else if (equipment_status.status ==="unauthorised"){
+    }else{
+      $("#connection_indicator").text("Disonnected");
+      $("#connection_indicator").removeClass("green").addClass("red");
       show_warning("Warning", equipment_status.msg);
     }
     setTimeout(function() {
@@ -197,7 +245,8 @@ $(document).ready(function(){
   $('.ui.dropdown').dropdown({
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
-      await connect_equipment(value);
+      const test_config = await get_config(value);
+      await connect_equipment(test_config.config.equipment);
     },
   });
 
