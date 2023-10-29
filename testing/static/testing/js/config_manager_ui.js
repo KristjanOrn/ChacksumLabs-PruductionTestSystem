@@ -8,8 +8,7 @@ import connection_handler from './test_runner/connection_handler.js';
 
 $(document).ready(function () {
 
-    let connections = [];
-    let equipment;
+    let equipment = new equipment_handler();
     let tester;
     let test_config_text = document.getElementById('yaml-editor');
     let json_command_text = document.getElementById('json-editor');
@@ -51,8 +50,12 @@ $(document).ready(function () {
     });
 
     async function select_device_type(selected){
+        equipment.disconnect_all();
+        $("#connection_indicator").text("Disonnected");
+        $("#connection_indicator").removeClass("green").addClass("red");
         var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
         selected_device = device_type_id;
+        selected_config = 0;
         let result = await cm.get_config_history(device_type_id);
         await update_config_manager_tables(result);
         $("#test_result_table").html("");
@@ -126,6 +129,9 @@ $(document).ready(function () {
     });
 
     async function select_config(conf_id){
+        equipment.disconnect_all();
+        $("#connection_indicator").text("Disonnected");
+        $("#connection_indicator").removeClass("green").addClass("red");
         selected_config = conf_id;
         await cm.load_config(conf_id);
         var selected = "[data='" + conf_id + "']";
@@ -303,13 +309,6 @@ $(document).ready(function () {
     });
 
     $("#run_test_btn").on('click', async function(){
-        if(connections.length === 0){
-            show_warning(
-              'No device connected',
-              'Plees connect a device to run test'
-            );
-            return;
-        }
         if(selected_device===0){
             show_warning(
                 'No devce selected', 
@@ -329,13 +328,13 @@ $(document).ready(function () {
         test_table_html = "";
         $("#test_result_table").html(test_table_html);
         const test_config = await conf_editor.get_yaml_from_editor();
-        equipment = new equipment_handler();
-        let equipment_status = await equipment.identify_equipment(connections, test_config.equipment);
-        if(equipment_status.status==='ok'){
+        //const json_commands = await json_editor.get_json_from_editor();
+        let equipment_status = await equipment.check_connections(test_config.equipment);
+        if(equipment_status.status === 'ok'){
             tester = new TestRunner(test_config, {}, selected_device, null, equipment, update_result_table);
             await tester.run_tests();
         }else{
-            show_warning("Unable to identify equipment", equipment_status.error);
+            show_warning("Warning",equipment_status.msg);
         }
         $("#run_test_btn").show();
         $("#cancel_run_test_btn").hide();
@@ -352,50 +351,86 @@ $(document).ready(function () {
         }
     });
 
-    if('serial' in navigator){
-        console.log("Serial supported");
-        $("#connect_button").on('click', async function(){
+    $("#refresh_connection_button").on('click', async function(){
+        if(selected_config!=0 && selected_device!=0){
+          let conf = await conf_editor.get_yaml_from_editor();
+          await connect_equipment(conf.equipment);
+        }else{
+            show_warning("Warning", "Plees select a config so equipment can be connected and setup")
+        }
+    });
 
-            let device = new connection_handler();
-            let ret = await device.connect_serial_device();
-            if(ret.status ==="error"){
-                show_warning("Warning", ret.error);
-                return;
-            }
-            connections.push(device);
-            let device_data = await device.get_equipment_info();
-            var row = $('<tr>');
-            var infoCell = $('<td>').text("Connected to: ");
-            var idCell = $('<td>').text(device_data.ids.vendor_id);
-            var actionsCell = $('<td>');
-            var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
-
-            disconnectButton.click(async function() {
-                let ret = await device.disconnect();
-                if(ret.status==='ok'){
-                  show_notification("Disconnected")
-                  row.remove();
-                  // Remove the device from the connections array
-                  const index = connections.indexOf(device);
-                  if (index !== -1) {
-                    connections.splice(index, 1);
+    $("#manage_connection_button").on('click', async function(){
+        $('#connection_table').html("");  
+        let row = $('<tr>');
+        if(selected_device != 0){
+          let config = await conf_editor.get_yaml_from_editor();
+          if(config.hasOwnProperty("equipment")){
+            let equipment_conf = config.equipment
+            for(let equip in equipment_conf){
+              row = $('<tr>');
+              let name = $('<td>').text(equip)
+              let com_type = $('<td>').text(equipment_conf[equip].com_type);
+              let action_cell = $('<td>').attr('id', equip);
+              // Check if equipment is connected
+              let equipment_status = await equipment.identify_equipment({[equip]:equipment_conf[equip]});
+              
+              if(equipment_status.status === "redundant" || equipment_status.status==="ok"){
+                // equipment is connected
+                action_cell.append('<div class="ui green horizontal label">Connected</div>')
+              }else{
+                // Not connected, show add button that connects a device
+                var add_button = $('<button>').addClass('ui button mini').text('Add');
+                add_button.click(async function(){
+                  let ret = await equipment.add_equipment(equipment_conf[equip], equip);
+                  console.log("#"+equip);
+                  console.log(ret);
+                  if(ret.status==="ok"){
+                    // TODO update row with connected label
+                    console.log("#"+equip);
+                    $("#"+equip).html('<div class="ui green horizontal label">Connected</div>')
+                  }else{
+                    show_warning("Warning", ret.msg);
                   }
-                }else{
-                  show_warning(
-                    'Problem closing serial port',
-                    ret.error, 
-                  );
-                }
-            });
+                });
+                action_cell.append(add_button);
+              }
+              row.append(name, com_type,action_cell);
+              $('#connection_table').append(row);  
+            }
+          }else{
+            show_warning("Warning", "Test config has not equipment entry");
+          }
+          $("#connection_modal").modal("show");
+        }else{
+          show_warning("Select a device to test","");
+        }
+      });
 
-            actionsCell.append(disconnectButton);
-            row.append(infoCell, idCell, actionsCell);
-            $('#device_table tbody').append(row);  
-        });
-    }else{
-        console.log("Serial NOT supported");
-        show_warning("Serail not Supported", "It apears that your browser does not support serial connection that is requiered to run tests");
-    }
+    async function connect_equipment(equipment_conf){
+        $("#run_test_btn").attr("disabled", "disabled");
+        await equipment.disconnect_all();
+        let equipment_status = await equipment.identify_equipment(equipment_conf);
+        if(equipment_status.status === "ok"){
+          await show_notification("Connected", " Successfully connected to equipment");
+          // TODO: Update UI to indicate that equipment is connected and ready to test
+          $("#connection_indicator").text("Connected");
+          $("#connection_indicator").removeClass("red").addClass("green");
+        }else if(equipment_status.status === "failed"){
+          // cound not finde all the equipment, open connection setup modal
+          $("#connection_indicator").text("Disonnected");
+          $("#connection_indicator").removeClass("green").addClass("red");
+          show_warning("Warning", equipment_status.msg);
+        }else{
+          $("#connection_indicator").text("Disonnected");
+          $("#connection_indicator").removeClass("green").addClass("red");
+          show_warning("Warning", equipment_status.msg);
+        }
+        setTimeout(function() {
+          // Code to execute after the specified delay
+          $("#run_test_btn").attr("disabled", null);
+        }, 2000); // This will execute the code after a 2-second delay
+      }
 
     async function update_config_manager_tables(result){
         await $("#history_table").html("");

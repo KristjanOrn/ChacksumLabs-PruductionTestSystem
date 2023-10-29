@@ -75,16 +75,16 @@
                 <div class="ui grid" style="height: 100%; width: 100%; margin: 0px;">
                     <div class="six wide column" style="height: 100%;">
                         <div class="ui segment no-padding" style="height: 100%;">
-                            <div class="ui large header">{{title}}</div>
-                            <button class="ui fluid button green" type="button" id="connect_button">Connect</button>
+                            <div class="ui center aligned large header">{{title}}</div>
+                            <button class="ui icon button" id="refresh_connection_button" type="button"><i class="ui redo icon"></i></button>
+                            <div class="ui red large label" id="connection_indicator">Disconnected</div>
+                            <button class="ui icon button" id="manage_connection_button" type="button"><i class="ui cog icon"></i></button>
+                         
                         </div>
                     </div>
                     <div class="ten wide column" style="height: 100%;">
-                        <div class="ui segment no-padding" style="height: 100%; overflow-y: scroll; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
-                            <table id="device_table" class="ui table unstackable">
-                                <tbody>
-                                </tbody>
-                            </table>
+                        <div class="ui segment" style="display: flex; justify-content: center; align-items: center; height: 100%; padding: 0;">
+                            <!-- Will finde something interesting to do here :) -->
                         </div>
                     </div>
                 </div>
@@ -152,6 +152,7 @@
 </div>
 {% endblock%}
 {% block modals %}
+{% include "testing/modals/connection_modal.html" %}
 <div class="ui modal small" id="new_config_modal">
     <i class="close icon"></i>
     <div class="header">
