@@ -10,6 +10,7 @@ from django.db.models import Max
 from django.core.serializers.json import DjangoJSONEncoder
 from django.contrib.auth.decorators import login_required
 from datetime import datetime
+import yaml
 
 
 # Create your views here.
@@ -133,11 +134,43 @@ def api_save_new_test_conf(request):
     try:
         device_type = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
         time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        conf_template = {
+            "equipment": {
+                "dut": {
+                    "com_type": "serial",
+                    "format": "shell",
+                    "usbVendorId": 6790,
+                    "speed": 9600
+                }
+            },
+            "identify": {
+                "dut":{
+                    "get": [
+                        "dut:$get_id_command"
+                    ],
+                    "set": [
+                        "dut:$set_id_command"
+                    ]
+                }
+            },
+            "test1": {
+                "description": [
+                    "Short description of test1 for test report"
+                ],
+                "criteria": {
+                    "max": 110,
+                    "min": 90
+                },
+                "test": [
+                    "dut:$test command that returns value"
+                ]
+            }
+        }
         new_config = TestConfig.objects.create(
             name = request.POST['name'],
             changelog = "- "+time+" - "+request.user.username+"\n"+request.POST['changelog'],
             device_type = device_type,
-            config = "",
+            config = yaml.dump(conf_template),
             updated = datetime.now(),
             revision = 0,
             org = request.user.profile.org,

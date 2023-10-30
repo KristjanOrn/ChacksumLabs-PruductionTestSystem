@@ -137,7 +137,6 @@ class TestRunner{
             await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
             await this.update_ui("identify", this.test_report["identify"]);
         }catch(error){
-            console.log(error)
             this.stop_test = true;
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, error.message, run_time,"Failed");
@@ -222,7 +221,6 @@ class TestRunner{
             await this.write_results("Passed", stage_name, stage_config, Number(res.value), "",run_time);
             this.update_ui(stage_name, this.test_report[stage_name]);
         }catch(error){
-            console.log(error);
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_results("Failed", stage_name, stage_config, Number(res.value), error.message,run_time);
             this.update_ui(stage_name, this.test_report[stage_name]);

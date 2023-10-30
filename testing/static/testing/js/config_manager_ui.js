@@ -3,7 +3,6 @@ import TestRunner from './test_runner/test_runner.js';
 import config_manager from './config_manager/config_manager.js';
 import config_editor from './config_manager/config_editor.js'
 import equipment_handler from './test_runner/equipment_handler.js';
-import connection_handler from './test_runner/connection_handler.js';
 
 
 $(document).ready(function () {
@@ -297,7 +296,7 @@ $(document).ready(function () {
             $("[name='name']", "#new_config_modal").val("");
             $("[name='changelog']", "#new_config_modal").val("");
             await select_config(selected_config);
-            await cm.clear_editors();
+            await cm.load_config(selected_config);
             await cm.unlock_editor(conf_editor);
         }else{
             $("[name='name_warning']", "#new_config_modal").css("display", "inline");
