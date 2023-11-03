@@ -13,6 +13,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/addon/edit/closetag.js"></script>
 <!-- Include CodeMirror YAML mode -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.2/mode/yaml/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.62.0/mode/javascript/javascript.min.js"></script>
 <style>
      /* Reduce horizontal gutter size to 0.5rem (8px) */
      .ui.grid > .column:not(.row) {
@@ -120,7 +121,7 @@
                     <table  class="ui striped table unstackable selectable">
                         <thead >
                             <tr style="position: sticky;">
-                                <th colspan="2" style="position: sticky; top: 0; z-index: 1;">Config History (read only)</th>
+                                <th colspan="3" style="position: sticky; top: 0; z-index: 1;">Config History (read only)</th>
                             </tr>
                         </thead>
                         <tbody id="history_table">

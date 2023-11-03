@@ -263,7 +263,7 @@ def api_get_device_test_conf_history(request, device_type_id):
             }
             history.append(entry_data)
         return HttpResponse(json.dumps(history,  cls=DjangoJSONEncoder))
-    return HttpResponse("error")
+    return HttpResponse(json.dumps({},  cls=DjangoJSONEncoder))
 
 @login_required
 def api_get_test_report(request, id):

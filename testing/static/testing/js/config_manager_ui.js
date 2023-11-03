@@ -12,7 +12,7 @@ $(document).ready(function () {
     let test_config_text = document.getElementById('yaml-editor');
     let json_command_text = document.getElementById('json-editor');
     let conf_editor = new config_editor(test_config_text, 'yaml');
-    let json_editor = new config_editor(json_command_text,'json');
+    let json_editor = new config_editor(json_command_text,'application/json');
     let cm = new config_manager(conf_editor, json_editor);
     let selected_config = 0;
     let selected_device = 0;
@@ -434,22 +434,28 @@ $(document).ready(function () {
     async function update_config_manager_tables(result){
         await $("#history_table").html("");
         $("#draft_table").html("");
-
+        // Return if result variable is empty
+        if(Object.keys(result).length===0){
+            return;
+        }
         var row ;
+        var revision;
         var name;
         var actionsCell;
         var changelog_btn;
 
         result.forEach(conf => {
                 row = $('<tr>').attr('data', conf['id']);
+                revision = $('<td>').text("Rev: "+conf['revision']);
                 name = $('<td>').text(conf['name']);
                 actionsCell = $('<td>').css({'text-align': 'right'});
                 changelog_btn = $('<button>').addClass('ui icon blue button').append($('<i>').addClass('ui clipboard outline icon')).attr('data', conf['id']);
                 actionsCell.append(changelog_btn);
-                row.append(name, actionsCell);
             if(conf['revision']!=0){
+                row.append(revision, name, actionsCell);
                 $('#history_table').append(row);
             }else{
+                row.append(name, actionsCell);
                 $("#draft_table").append(row);
             }
             changelog_btn.on('click', async function(){

@@ -1,6 +1,5 @@
 import equipment_handler from './test_runner/equipment_handler.js';
 import TestRunner from './test_runner/test_runner.js'
-import connection_handler from './test_runner/connection_handler.js'
 
 $(document).ready(function(){
   
