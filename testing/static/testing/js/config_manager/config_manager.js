@@ -26,7 +26,7 @@ class config_manager{
     async is_json_command_enabled(){
         try{
             let conf = await this.config_editor.get_yaml_from_editor();
-            if(conf['equipment']['dut']['format'] === 'json'){
+            if(conf.config.equipment.dut.format === 'json'){
                 return true;
             }else{
                 return false;

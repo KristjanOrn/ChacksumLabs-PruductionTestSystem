@@ -322,18 +322,31 @@ $(document).ready(function () {
             );
             return;
         }
+        const test_config = await conf_editor.get_yaml_from_editor();
+        if(test_config.status !="ok"){
+            show_warning("Error in config", test_config.msg);
+            return;
+        }
+        const json_commands = await json_editor.get_json_from_editor();
+        if(json_commands.status !="ok"){
+            show_warning("Error in config", json_commands.msg);
+            return;
+        }
+        let connection_status = await equipment.check_connections(test_config.config.equipment);
+        if(await cm.is_config_edited()||connection_status.status ==="failed"){
+            await connect_equipment({config:test_config.config, json_commands:json_commands.config});
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+        connection_status = await equipment.check_connections(test_config.config.equipment);
         $("#run_test_btn").hide();
         $("#cancel_run_test_btn").show();
         test_table_html = "";
         $("#test_result_table").html(test_table_html);
-        const test_config = await conf_editor.get_yaml_from_editor();
-        //const json_commands = await json_editor.get_json_from_editor();
-        let equipment_status = await equipment.check_connections(test_config.equipment);
-        if(equipment_status.status === 'ok'){
-            tester = new TestRunner(test_config, {}, selected_device, null, equipment, update_result_table);
+        if(connection_status.status === 'ok'){
+            tester = new TestRunner(test_config.config, {}, selected_device, null, equipment, update_result_table);
             await tester.run_tests();
         }else{
-            show_warning("Warning",equipment_status.msg);
+            show_warning("Warning",connection_status.msg);
         }
         $("#run_test_btn").show();
         $("#cancel_run_test_btn").hide();
@@ -353,8 +366,16 @@ $(document).ready(function () {
     $("#refresh_connection_button").on('click', async function(){
         if(selected_config!=0 && selected_device!=0){
             let conf = await conf_editor.get_yaml_from_editor();
+            if(conf.status !="ok"){
+                show_warning("Error in config", conf.msg);
+                return;
+            }
             let json = await json_editor.get_json_from_editor();
-            await connect_equipment({config:conf, json_commands:json});
+            if(json.status !="ok"){
+                show_warning("Error in config", json.msg);
+                return;
+              }
+            await connect_equipment({config:conf.config, json_commands:json.config});
         }else{
             show_warning("Warning", "Plees select a config so equipment can be connected and setup")
         }
@@ -364,9 +385,13 @@ $(document).ready(function () {
         $('#connection_table').html("");  
         let row = $('<tr>');
         if(selected_device != 0){
-          let config = await conf_editor.get_yaml_from_editor();
-          if(config.hasOwnProperty("equipment")){
-            let equipment_conf = config.equipment
+          let conf = await conf_editor.get_yaml_from_editor();
+          if(conf.status !="ok"){
+            show_warning("Error in config", conf.msg);
+            return;
+          }
+          if(conf.config.hasOwnProperty("equipment")){
+            let equipment_conf = conf.config.equipment
             for(let equip in equipment_conf){
               row = $('<tr>');
               let name = $('<td>').text(equip)

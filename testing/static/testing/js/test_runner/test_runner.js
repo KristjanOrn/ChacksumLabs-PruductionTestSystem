@@ -192,7 +192,6 @@ class TestRunner{
                 //await this.equipment[device].write(command);
                 await this.equipment.send_command(stage_config['test'][0]);
                 res = await this.equipment.await_responce(stage_config['test'][0]);
-                console.log(res);
                 if(res.status === "error"){
                     throw new Error(res.error);
                 }
