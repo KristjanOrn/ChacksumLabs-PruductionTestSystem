@@ -31,8 +31,12 @@ class config_editor{
 
     /** Returns a javascript object from the yml in the text editor */
     async get_yaml_from_editor(){
-        try{        
-            let conf = YAML.parse(this.editor.getValue());
+        try{  
+            let text = this.editor.getValue();
+            if(text === ""){
+                throw new Error("Test config empty");
+            }      
+            let conf = YAML.parse(text);
             return {
                 status:"ok",
                 config: conf

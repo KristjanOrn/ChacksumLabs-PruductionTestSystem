@@ -259,6 +259,16 @@ $(document).ready(function () {
         }else if(await cm.is_conf_released(selected_config)){
             $("#already_released_modal").modal("show");
         }else{
+            let conf = await conf_editor.get_yaml_from_editor();
+            if(conf.status !="ok"){
+                show_warning("Error in config", conf.msg);
+                return;
+            }
+            let json = await json_editor.get_json_from_editor();
+            if(json.status !="ok"){
+                show_warning("Error in config", json.msg);
+                return;
+            }
             if(!await cm.is_config_edited()){
                 $("[name='changelog']", "#release_modal").val(await cm.get_selected_changelog());
                 $("#release_modal").modal("show");
@@ -374,7 +384,7 @@ $(document).ready(function () {
             if(json.status !="ok"){
                 show_warning("Error in config", json.msg);
                 return;
-              }
+            }
             await connect_equipment({config:conf.config, json_commands:json.config});
         }else{
             show_warning("Warning", "Plees select a config so equipment can be connected and setup")
