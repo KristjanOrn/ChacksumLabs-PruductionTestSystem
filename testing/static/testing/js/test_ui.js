@@ -111,7 +111,11 @@ $(document).ready(function(){
           dataType: "json",
           url: "api/get_latest_config/" + device_type,
           success: function(data) {
-            resolve(data);
+            if(data.status == 'ok'){
+              resolve(data);
+            }else{
+              show_warning("Warning", data.msg);
+            }
           }
       });
     });  
@@ -214,7 +218,7 @@ $(document).ready(function(){
     var device_type = $("[name='device_select']").val();
     if(device_type !=""){
       const test_config = await get_config(device_type);
-      await connect_equipment(test_config.config.equipment);
+      await connect_equipment(test_config);
     }
   });
 
@@ -247,7 +251,7 @@ $(document).ready(function(){
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
       const test_config = await get_config(value);
-      await connect_equipment(test_config.config.equipment);
+      await connect_equipment(test_config);
     },
   });
 

@@ -207,6 +207,12 @@ def api_get_latest_test_conf(request, device):
     entry = TestConfig.objects.filter(device_type__device_type_id=device).order_by('-revision')[0]
 
     if entry.org == request.user.profile.org:
+        if entry.revision == 0:
+            config = {
+                'status': 'error',
+                'msg': 'No config has been released for requested device'
+            }
+            return HttpResponse(json.dumps(config))
         yaml = YAML(typ='safe')
         test_config = yaml.load(entry.config)
         if entry.json_commands:
@@ -214,6 +220,7 @@ def api_get_latest_test_conf(request, device):
         else:
             json_commands = {}
         config = {
+            'status': "ok",
             'config': test_config,
             'json_commands': json_commands,
             'id':  entry.config_id

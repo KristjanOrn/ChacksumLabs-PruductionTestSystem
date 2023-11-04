@@ -1,9 +1,10 @@
 class Serial {
-  constructor() {
+  constructor(json_commands) {
     this.port = null;
     this.reader = null;
     this.writer = null;
     this.status = false;
+    this.json_commands = json_commands;
   }
 
   async connect(speed) {
@@ -116,14 +117,28 @@ class Serial {
     return this.status;
   }
 
-  async send_serial_command(command, args=[], format){
+  async send_serial_command(command, format, args=[]){
     try{
+      let ret;
+      let command_string;
       switch(format){
         case 'json':
           // Here the device sends a serial command
+          if(!this.json_commands.hasOwnProperty(command)){
+            throw new Error("referance to Json command: "+command+" - not found");
+          }
+          command_string = this.json_commands[command];
+          if(args.length>0){
+            command_string['id'] = args[0];
+          }
+          console.log(command_string);
+          ret = await this.write(JSON.stringify(command_string));
+          if(ret.status != "ok"){
+            throw new Error(ret.error);
+          }
           break;
         case 'shell':
-          let command_string = command;
+          command_string = command;
           for(let arg of args){
             command_string += ("|"+arg);
           }
@@ -151,11 +166,18 @@ class Serial {
 
   async read_serial_responce(command, format, timeout=5000){
     try{
+      let res;
       switch(format){
         case "json":
+          res = await this.read(timeout);
+          if(res.status==="ok"){
+            return await this.parse_json_format(res.responce, this.json_commands[command]);
+          }else{
+            throw new Error(res.error);
+          }
           break;
         case "shell":
-          let res = await this.read(timeout);
+          res = await this.read(timeout);
           if(res.status==="ok"){
             return await this.parse_shell_format(res.responce, command);
           }else{
@@ -165,11 +187,7 @@ class Serial {
         default:
           throw new Error("unsuported serial format");
       }
-      return {
-        status: e==="" ? "ok" : "error",
-        value: null,
-        error: e,
-      }
+      throw new Error("Something whent wrong when reading from serial")
     }catch(error){
       return {
         status: "error",
@@ -276,6 +294,60 @@ class Serial {
       status: e==="" ? "ok" : "error",
       error: e,
       value: value
+    }
+  }
+
+  async parse_json_format(responce_string, command){
+    try{
+      if(!this.is_valid_JSON(responce_string)){
+        throw new Error("Responce not a valid json format");
+      }
+      let responce = JSON.parse(responce_string);
+      if(!responce.hasOwnProperty("status")){
+        throw new Error("Missing status in responce");
+      }
+      if(responce.status !="ok"){
+        throw new Error("Device responded with status: "+responce.status+" - at command: "+command.command);
+      }
+      if(!responce.hasOwnProperty("ack")){
+        throw new Error("Missing acknowlagement in responce");
+      }
+      if(responce.ack != command.command){
+        throw new Error("Failed to acknawlage responce, expected: "+responce.ack+" - but got: "+command.command);
+      }
+      if(!responce.hasOwnProperty("result")){
+        throw new Error("Missing result in responce");
+      }
+      let value = responce.result;
+      try{
+        if(value === "null"){
+          value=null;
+        }else{
+          value = Number(value);
+        }
+      }catch(error){ 
+        throw new Error("Return value must be a number");
+      }
+
+      return {
+        status: "ok",
+        value: value
+      }
+
+    } catch(error){
+      return{
+        status:"error",
+        msg: error.msg,
+      }
+    }   
+  }
+
+  async is_valid_JSON(jsonString) {
+    try {
+      JSON.parse(jsonString);
+      return true;
+    } catch (error) {
+      return false;
     }
   }
 }

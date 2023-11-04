@@ -33,8 +33,8 @@ class equipment_handler{
                 case 'serial':
                     let res = await this.equipment[command_info.device].interface.send_serial_command(
                         command_info.command,
-                        args,
-                        this.equipment[command_info.device].format
+                        this.equipment[command_info.device].format,
+                        args
                     );
                     return res;
                     break;
@@ -74,16 +74,12 @@ class equipment_handler{
                     );
                     break;
                 case 'undefined':
-                    e = "Unrecognized device or com_type missing";
+                    throw new Error("Unrecognized device or com_type missing");
                     break;
                 default:
-                    e = "Communication type "+com_type+" not recognized";
+                    throw new Error("Communication type "+com_type+" not recognized");
             }
-            return {
-                status: "ok",
-                error: "",
-                value: data
-            }
+            throw new Error("Something when wrong in awaiting for responce");
         }catch(error){
             return {
                 status: "error",
@@ -114,7 +110,8 @@ class equipment_handler{
         };
     }
 
-    async add_equipment(equipment_conf, name){
+    async add_equipment(config, name){
+        let equipment_conf = config.config.equipment;
         let ret = {status: "error"};
         try{
             if(equipment_conf === undefined){
@@ -130,7 +127,7 @@ class equipment_handler{
                             equipment_conf.hasOwnProperty("usbProductId"))){
                         throw new Error("Missing equipment identification");
                     }
-                    let device = new Serial();
+                    let device = new Serial(config.json_commands);
                     ret = await device.add_port(equipment_conf, true);
                 
                     if(ret.status === "ok"){
@@ -168,7 +165,8 @@ class equipment_handler{
         }
     }
 
-    async identify_equipment(equipment_conf){
+    async identify_equipment(config){
+        let equipment_conf = config.config.equipment;
         let ret = {status: "error"};
         try{
             if(equipment_conf === undefined){
@@ -189,7 +187,7 @@ class equipment_handler{
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
                                 throw new Error("Missing equipment identification");
                             }
-                        let device = new Serial();
+                        let device = new Serial(config.json_commands);
                         ret = await device.finde_port(equipment_conf[equip_name]);
                     
                         if(ret.status === "ok"){

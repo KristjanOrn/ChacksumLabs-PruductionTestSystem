@@ -35,7 +35,12 @@ class config_editor{
         return YAML.parse(this.editor.getValue());
     }
     async get_json_from_editor(){
-        return JSON.parse(this.editor.getValue());
+        let text = this.editor.getValue();
+        if(text === ""){
+            return {};
+        }else{
+            return JSON.parse(this.editor.getValue());            
+        }
     }
 
     async get_text_from_editor(){

@@ -54,6 +54,20 @@ void run_command(String command, String arg){
   }else if(command == "test"){
     Serial.print("ok|");
     Serial.println(10);
+  }else if(command == "{\"command\":\"get_id\"}"){
+    if(device_id==0){
+      Serial.println("{\"status\":\"ok\",\"ack\":\"get_id\",\"result\":\"null\"}");
+    }else{
+      Serial.print("{\"status\":\"ok\",\"ack\":\"get_id\",\"result\":\"");
+      Serial.print(device_id);
+      Serial.println("\"}");
+    }
+  }else if(command == "{\"command\":\"test\"}"){
+    Serial.print("{\"status\":\"ok\",\"ack\":\"test\",\"result\":\"");
+    Serial.print(100);
+    Serial.println("\"}");
   }
 
 }
+
+

@@ -352,8 +352,9 @@ $(document).ready(function () {
 
     $("#refresh_connection_button").on('click', async function(){
         if(selected_config!=0 && selected_device!=0){
-          let conf = await conf_editor.get_yaml_from_editor();
-          await connect_equipment(conf.equipment);
+            let conf = await conf_editor.get_yaml_from_editor();
+            let json = await json_editor.get_json_from_editor();
+            await connect_equipment({config:conf, json_commands:json});
         }else{
             show_warning("Warning", "Plees select a config so equipment can be connected and setup")
         }

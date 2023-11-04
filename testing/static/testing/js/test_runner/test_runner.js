@@ -35,11 +35,12 @@ class TestRunner{
     /* Runs a sequens of commands expecting a 'ok' responce*/
     async run_commands(commands){
       for (const entry of commands) {
-        //const [device, command] = await this.get_equipment_and_command(entry);
         try{
-            await this.equipment.send_command(entry);
-            let res = await this.equipment.await_responce(entry);
-
+            let res = await this.equipment.send_command(entry);
+            if(res.status === "error"){
+                throw new Error(res.error);
+            }
+            res = await this.equipment.await_responce(entry);
             if(res.status === "error"){
                 throw new Error(res.error);
             }
@@ -60,8 +61,11 @@ class TestRunner{
     /* Reads ID from DUT, if no ID assigned to device, should return 'null' */
     async get_device_id(command){
       try{
-        this.equipment.send_command(command);
-        let res = await this.equipment.await_responce(command);
+        let res = await this.equipment.send_command(command);
+        if(res.status != "ok"){
+            throw new Error(res.error);
+        }
+        res = await this.equipment.await_responce(command);
         if(res.status != "ok"){
             throw new Error(res.error);
         }
