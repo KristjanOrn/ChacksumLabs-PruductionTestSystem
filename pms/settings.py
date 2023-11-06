@@ -35,6 +35,7 @@ ALLOWED_HOSTS = ['localhost']
 INSTALLED_APPS = [
     'scanning.apps.ScanningConfig',
     'testing.apps.TestingConfig',
+    'docs.apps.DocsConfig',
     'users.apps.UsersConfig',
     'bug_reporter.apps.BugReporterConfig',
     'django.contrib.admin',
@@ -123,9 +124,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = ['./static']
-STATIC_ROOT = '/var/www/html/static/'
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    './static', 
+    './documentations'
+    ]
+STATIC_ROOT = './var/www/html/static/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR,'media')
 MEDIA_URL = '/media/'
@@ -138,3 +142,19 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = '/testing'
 LOGIN_URL = '/login'
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {
+        'file': {
+            'level': 'ERROR',  # Log errors and above
+            'class': 'logging.FileHandler',
+            'filename': './serverLog.log',  # Specify the path to your log file
+        },
+    },
+    'root': {
+        'handlers': ['file'],
+        'level': 'ERROR',
+    },
+}

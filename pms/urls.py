@@ -25,6 +25,8 @@ handler404 = 'pms.views.page_not_found'
 
 urlpatterns = [
     path('', pms_views.index, name="index"),
+    path('404notfound', pms_views.page_not_found, name="404notfound"),
+    path('docs/', include('docs.urls', namespace="docs")),
     path('scanning/', include('scanning.urls', namespace="scanning")),
     path('testing/', include('testing.urls', namespace="testing")),
     path('users/', include('users.urls', namespace="users")),
