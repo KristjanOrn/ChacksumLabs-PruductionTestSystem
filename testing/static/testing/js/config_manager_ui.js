@@ -138,7 +138,7 @@ $(document).ready(function () {
         var selectedElements = $()
             .add(selected, "#draft_table")
             .add(selected, "#history_table");
-        $("[name='name']", "#save_draft_modal").val(selectedElements.text());
+        $("[name='name']", "#save_draft_modal").val(selectedElements.find("td:eq(1)").text().trim());
         $("[name='name']", "#release_modal").val(selectedElements.text());
         $(selected).addClass('active').siblings().removeClass('active');
         $('#draft_table tr').not(selected).removeClass('active');
