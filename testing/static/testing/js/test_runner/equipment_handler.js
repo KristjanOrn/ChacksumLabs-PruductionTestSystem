@@ -111,7 +111,7 @@ class equipment_handler{
     }
 
     async add_equipment(config, name){
-        let equipment_conf = config.config.equipment;
+        let equipment_conf = config.equipment;
         let ret = {status: "error"};
         try{
             if(equipment_conf === undefined){
@@ -165,8 +165,13 @@ class equipment_handler{
         }
     }
 
-    async identify_equipment(config){
-        let equipment_conf = config.config.equipment;
+    /**
+     * 
+     * @param {Object} test_config Ajavascript objcet with the format {equipment:equipment config, json_commands: json command config}
+     * @returns A status object
+     */
+    async identify_equipment(test_config){
+        let equipment_conf = test_config.equipment;
         let ret = {status: "error"};
         try{
             if(equipment_conf === undefined){
@@ -187,7 +192,7 @@ class equipment_handler{
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
                                 throw new Error("Missing equipment identification");
                             }
-                        let device = new Serial(config.json_commands);
+                        let device = new Serial(test_config.json_commands);
                         ret = await device.finde_port(equipment_conf[equip_name]);
                     
                         if(ret.status === "ok"){

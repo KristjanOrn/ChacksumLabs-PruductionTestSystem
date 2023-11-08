@@ -344,7 +344,7 @@ $(document).ready(function () {
         }
         let connection_status = await equipment.check_connections(test_config.config.equipment);
         if(await cm.is_config_edited()||connection_status.status ==="failed"){
-            await connect_equipment({config:test_config.config, json_commands:json_commands.config});
+            await connect_equipment({equipment:test_config.config.equipment, json_commands:json_commands.config});
             await new Promise((resolve) => setTimeout(resolve, 2000));
         }
         connection_status = await equipment.check_connections(test_config.config.equipment);
@@ -385,7 +385,7 @@ $(document).ready(function () {
                 show_warning("Error in config", json.msg);
                 return;
             }
-            await connect_equipment({config:conf.config, json_commands:json.config});
+            await connect_equipment({equipment:conf.config.equipment, json_commands:json.config});
         }else{
             show_warning("Warning", "Plees select a config so equipment can be connected and setup")
         }
@@ -396,6 +396,7 @@ $(document).ready(function () {
         let row = $('<tr>');
         if(selected_device != 0){
           let conf = await conf_editor.get_yaml_from_editor();
+          let json = await json_editor.get_json_from_editor();
           if(conf.status !="ok"){
             show_warning("Error in config", conf.msg);
             return;
@@ -408,7 +409,7 @@ $(document).ready(function () {
               let com_type = $('<td>').text(equipment_conf[equip].com_type);
               let action_cell = $('<td>').attr('id', equip);
               // Check if equipment is connected
-              let equipment_status = await equipment.identify_equipment({[equip]:equipment_conf[equip]});
+              let equipment_status = await equipment.check_connections({[equip]:equipment_conf[equip]});
               
               if(equipment_status.status === "redundant" || equipment_status.status==="ok"){
                 // equipment is connected
@@ -417,9 +418,7 @@ $(document).ready(function () {
                 // Not connected, show add button that connects a device
                 var add_button = $('<button>').addClass('ui button mini').text('Add');
                 add_button.click(async function(){
-                  let ret = await equipment.add_equipment(equipment_conf[equip], equip);
-                  console.log("#"+equip);
-                  console.log(ret);
+                  let ret = await equipment.add_equipment({equipment:equipment_conf[equip], json_commands: json.config}, equip);
                   if(ret.status==="ok"){
                     // TODO update row with connected label
                     console.log("#"+equip);

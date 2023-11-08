@@ -16,46 +16,6 @@ $(document).ready(function(){
     console.log("Serial NOT supported");
   }
 
-  $("#connect_button").on('click', async function(){
-    const ports = await navigator.serial.getPorts();
-    console.log(ports)
-    let device = new connection_handler();
-    let ret = await device.connect_serial_device();
-    if(ret.status === 'error'){
-      show_warning('Warning', ret.error);
-      return;
-    }
-    connections.push(device);
-    let device_data = await device.get_equipment_info();
-    var row = $('<tr>');
-    var infoCell = $('<td>').text("Connected to: ");
-    var idCell = $('<td>').text(device_data.ids.vendor_id);
-    var actionsCell = $('<td>');
-    var disconnectButton = $('<button>').addClass('ui negative button mini').text('Disconnect');
-  
-    disconnectButton.click(async function() {
-      let ret = await device.disconnect();
-      if(ret.status==='ok'){
-        show_notification("Disconnected")
-        row.remove();
-        // Remove the device from the connections array
-        const index = connections.indexOf(device);
-        if (index !== -1) {
-          connections.splice(index, 1);
-        }
-      }else{
-        show_warning(
-          'Problem closing serial port',
-          ret.error, 
-        );
-      }
-    });
-  
-    actionsCell.append(disconnectButton);
-    row.append(infoCell, idCell, actionsCell);
-    $('#device_table tbody').append(row);  
-  });
-
   $("#manage_connection_button").on('click', async function(){
     $('#connection_table').html("");  
     var device_type = $("[name='device_select']").val();
@@ -71,8 +31,7 @@ $(document).ready(function(){
           let com_type = $('<td>').text(equipment_conf[equip].com_type);
           let action_cell = $('<td>').attr('id', equip);
           // Check if equipment is connected
-          let equipment_status = await equipment.identify_equipment({[equip]:equipment_conf[equip]});
-          
+          let equipment_status = await equipment.check_connections({[equip]:equipment_conf[equip]});
           if(equipment_status.status === "redundant" || equipment_status.status==="ok"){
             // equipment is connected
             action_cell.append('<div class="ui green horizontal label">Connected</div>')
@@ -80,9 +39,7 @@ $(document).ready(function(){
             // Not connected, show add button that connects a device
             var add_button = $('<button>').addClass('ui button mini').text('Add');
             add_button.click(async function(){
-              let ret = await equipment.add_equipment(equipment_conf[equip], equip);
-              console.log("#"+equip);
-              console.log(ret);
+              let ret = await equipment.add_equipment({equipment:equipment_conf[equip], json_commands: json.config}, equip);
               if(ret.status==="ok"){
                 // TODO update row with connected label
                 console.log("#"+equip);
@@ -218,7 +175,7 @@ $(document).ready(function(){
     var device_type = $("[name='device_select']").val();
     if(device_type !=""){
       const test_config = await get_config(device_type);
-      await connect_equipment(test_config);
+      await connect_equipment({equipment:test_config.config.equipment, json_commands:test_config.json_commands});
     }
   });
 
@@ -251,7 +208,7 @@ $(document).ready(function(){
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
       const test_config = await get_config(value);
-      await connect_equipment(test_config);
+      await connect_equipment({equipment:test_config.config.equipment, json_commands:test_config.json_commands});
     },
   });
 
