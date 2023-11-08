@@ -120,8 +120,8 @@ class equipment_handler{
             let com_type = equipment_conf['com_type']||'undefined';
             switch(com_type){
                 case "serial":
-                    if(!await equipment_conf.hasOwnProperty("speed")){
-                        throw new Error("missing serial speed config for equipment config");
+                    if(!await equipment_conf.hasOwnProperty("baudrate")){
+                        throw new Error("missing serial baudrate config for equipment config");
                     }
                     if(!(await equipment_conf.hasOwnProperty("usbVendorId")||
                             equipment_conf.hasOwnProperty("usbProductId"))){
@@ -131,7 +131,7 @@ class equipment_handler{
                     ret = await device.add_port(equipment_conf, true);
                 
                     if(ret.status === "ok"){
-                        ret = await device.connect(equipment_conf.speed);
+                        ret = await device.connect(equipment_conf.baudrate);
                         if(ret.status === "error"){
                             throw new Error("Unable to connect to equipment - "+ret.msg);
                         }
@@ -185,8 +185,8 @@ class equipment_handler{
                 }
                 switch(com_type){
                     case 'serial':
-                        if(!await equipment_conf[equip_name].hasOwnProperty("speed")){
-                            throw new Error("missing serial speed config for equipment: "+equip_name);
+                        if(!await equipment_conf[equip_name].hasOwnProperty("baudrate")){
+                            throw new Error("missing serial baudrate config for equipment: "+equip_name);
                         }
                         if(!(await equipment_conf[equip_name].hasOwnProperty("usbVendorId")||
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
@@ -196,7 +196,7 @@ class equipment_handler{
                         ret = await device.finde_port(equipment_conf[equip_name]);
                     
                         if(ret.status === "ok"){
-                            ret = await device.connect(equipment_conf[equip_name].speed);
+                            ret = await device.connect(equipment_conf[equip_name].baudrate);
                             if(ret.status === "error"){
                                 throw new Error("Unable to connect to equipment: "+equip_name+" - "+ret.msg);
                             }

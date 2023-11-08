@@ -1,7 +1,7 @@
 equipment:
   dut:
     vendorid: 6790
-    speed: 9600
+    baudrate: 9600
 
 # Proses of assigning IDs to DUT and registering sub assemblys
 # If device already has an ID then will jump to next stage, if returns 'null' an ID will be assigned

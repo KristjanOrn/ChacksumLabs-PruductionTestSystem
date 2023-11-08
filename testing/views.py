@@ -140,7 +140,7 @@ def api_save_new_test_conf(request):
                     "com_type": "serial",
                     "format": "shell",
                     "usbVendorId": 6790,
-                    "speed": 9600
+                    "baudrate": 9600
                 }
             },
             "identify": {

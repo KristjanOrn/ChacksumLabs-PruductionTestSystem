@@ -10,7 +10,7 @@ equipment:
   pcb-testfixture:
     interface: serial
     vendor_id: 1234
-    speed: 115200
+    baudrate: 115200
 
 # Optional configeration to setup test equipment or DUT
 setup:
