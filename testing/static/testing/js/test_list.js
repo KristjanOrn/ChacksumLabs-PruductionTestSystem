@@ -46,7 +46,7 @@ $(document).ready(function(){
         $("#device_type").text(result['device_type']);
         $("#test_id").text("Test ID: "+result['test_id']);
         $("#test_date").text(result['test_date'].slice(0, -5));
-        $("#conf_rev").text("Config rev: "+result['test_conf']);
+        $("#conf_rev").text("Config rev: "+result['test_conf_rev']);
         if(result['result']){
             $("#result").text('Passed');
         }else{

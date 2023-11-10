@@ -109,6 +109,7 @@ def api_get_device_info(request, device_id):
         print(list(test_runs))
         info = {
             'status': "ok",
+            'device_id': device_id,
             'mfg_date': device.date_of_mfg,
             'device_status': device.status.status,
             'device_type': device.device_type.device_type, 

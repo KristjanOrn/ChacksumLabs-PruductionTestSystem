@@ -1,11 +1,9 @@
 $(document).ready(function(){
-    
-    let selected_test_run;
 
     $('#device_table').on('click','tr', async function() {
-        var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
-        console.log(data);
-        let result = await get_device_info(data);
+        var device_id = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
+        console.log(device_id);
+        let result = await get_device_info(device_id);
         update_sidebar(result);
         $('.ui.sidebar').sidebar('show');
     });
@@ -74,16 +72,16 @@ $(document).ready(function(){
 
     async function update_sidebar(result){
         let test_report_list = result.test_ids;
-        /* $("#device_id").text("Device ID: "+result['device_id'])
+        $("#device_id").text("Device ID: "+result['device_id']);
         $("#device_type").text(result['device_type']);
-        $("#test_id").text("Test ID: "+result['test_id']);
-        $("#test_date").text(result['test_date'].slice(0, -5));
-        $("#conf_rev").text(+result['test_conf']);
-        if(result['result']){
+        $("#device_status").text("Status: "+result['device_status']);
+        $("#test_date").text("Manufacturing Date: "+result['mfg_date'].slice(0, -5));
+        let last_test_result = await get_test_info(test_report_list[0])
+        if(last_test_result['result']){
             $("#result").text('Passed');
         }else{
             $("#result").text('Failed');
-        } */
+        }
         $("#sidebar_result_table").html("");
         let test_table_html;
         
@@ -95,17 +93,21 @@ $(document).ready(function(){
                 test_table_html+=
                     "<tr class='positive' data-test_run='"+report_id+"'>"+
                         "<td colspan='2'>"+test_info.test_date.slice(0, -5)+"</td>"+
+                        "<td cplspan='1'>"+test_info.test_conf_rev+"</td>"+
+                        "<td cplspan='1'>"+test_info.test_id+"</td>"+
                         "<td colspan='1'>Passed</td>";
             }else{
                 test_table_html+=
                     "<tr class='negative' data-test_run='"+report_id+"'>"+
                         "<td colspan='2'>"+test_info.test_date.slice(0, -5)+"</td>"+
+                        "<td cplspan='1'>"+test_info.test_conf_rev+"</td>"+
+                        "<td cplspan='1'>"+test_info.test_id+"</td>"+
                         "<td colspan='1'>Failed</td>";
             }
              test_table_html +=
                 "</tr>"+
                 "<tr style='display:none;' id='"+report_id+"'>"+
-                "<td colspan='3'>"+
+                "<td colspan='5'>"+
                 "<table class='ui celled structured table selectable'>"+
                     "<thead>"+
                         "<tr>"+
@@ -116,22 +118,6 @@ $(document).ready(function(){
                         "</tr>"+
                     "</thead>"+
                     "<tbody id='"+report_id+"-table'>";
-            /* $("#"+report_id+"-tabele").on('click', 'tr', async function(){
-                var data_stage = $(this).data('test_stage'); 
-                console.log(data_stage);
-                entry = document.getElementById(data_stage).style.display;
-                if(entry === 'none'){
-                    document.getElementById(data_stage+'r').style.display = "table-row";
-                    if(result==="Failed"){
-                        document.getElementById(data_stage+'e').style.display = "none";
-                    }else{
-                        document.getElementById(data_stage+'e').style.display = "table-row";
-                    }
-                }else{
-                    document.getElementById(data_stage+'r').style.display = "none";
-                    document.getElementById(data_stage+'e').style.display = "none";
-                }
-            }); */
             for(stage in test_report){
                 new_line = write_result_taple_entry(stage, test_report[stage], report_id);
                 test_table_html += new_line;

@@ -283,7 +283,7 @@ def api_get_test_report(request, id):
             "report": entry.report,
             "result": entry.results,
             "device_type": entry.device_type.device_type,
-            "test_conf": entry.test_conf_rev.config_id
+            "test_conf_rev": entry.test_conf_rev.revision
         }
         return HttpResponse(json.dumps(report, cls=DjangoJSONEncoder))
     return HttpResponse("error")

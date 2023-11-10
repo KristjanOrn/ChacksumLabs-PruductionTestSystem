@@ -10,21 +10,20 @@
 <script src="{% static 'scanning/js/device_list.js' %}"></script>
 {% endblock %}
 {% block content %}
-<div class="ui sidebar right wide">
+<div class="ui sidebar right very wide">
     <div class="ui container" style="margin-top: 50px;">
         <table class="ui celled table">
             <tbody>
                 <tr>
-                    <th id="device_type">Device type</th>
-                    <th id="device_id">Device id</th>
+                    <th id="device_type">Device type:</th>
+                    <th id="device_id">Device id:</th>
                 </tr>
                 <tr>
-                    <th id="result">Result</th>
-                    <th id="test_id">Test ID</th>
+                    <th id="result">Result:</th>
+                    <th id="device_status">Status:</th>
                 </tr>
                 <tr>
-                    <th id="test_date">Date</th>
-                    <th id="conf_rev">Config rev</th>
+                    <th colspan='2' id="test_date">Date:</th>
                 </tr>
             </tbody>
         </table>
@@ -32,6 +31,8 @@
             <thead>
                 <tr>
                     <th colspan='2'>Test date</th>
+                    <th colsoan="1">Conf rev</th>
+                    <th colspan='1'>Test ID</th>
                     <th colspan='1'>result</th>
                 </tr>
             </thead>
