@@ -100,3 +100,24 @@ def api_get_device_types(request):
         devices.append(entry_data)
 
     return HttpResponse(json.dumps(devices,  cls=DjangoJSONEncoder))
+
+@login_required
+def api_get_device_info(request, device_id):
+    device = Devices.objects.get(device_id=device_id)
+    if device.org == request.user.profile.org:
+        test_runs = TestRuns.objects.filter(device_id=device).order_by('test_id').values_list('test_id',flat=True).reverse()
+        print(list(test_runs))
+        info = {
+            'status': "ok",
+            'mfg_date': device.date_of_mfg,
+            'device_status': device.status.status,
+            'device_type': device.device_type.device_type, 
+            'test_ids': list(test_runs)
+        }
+        return HttpResponse(json.dumps(info,  cls=DjangoJSONEncoder))
+        
+    info = {
+        'status': "error",
+        'msg': "You do not have access to this data"
+    }
+    return HttpResponse(json.dumps(info,  cls=DjangoJSONEncoder))

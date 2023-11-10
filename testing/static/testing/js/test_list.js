@@ -7,12 +7,18 @@ $(document).ready(function(){
     });
 
     $('#result-table').on('click', 'tr', async function() {
-        var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
+        var data = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;
+        var result = $(this).find('td:eq(2)').text(); // get data from second cell of clicked row;
+        console.log(data)  
         try{
             let entry = document.getElementById(data+'r').style.display;
             if(entry === 'none'){
                 document.getElementById(data+'r').style.display = "table-row";
-                document.getElementById(data+'e').style.display = "table-row";
+                if(result==="Failed"){
+                    document.getElementById(data+'e').style.display = "table-row";
+                }else{
+                    document.getElementById(data+'e').style.display = "none";
+                }
             }else{
                 document.getElementById(data+'r').style.display = "none";
                 document.getElementById(data+'e').style.display = "none";
@@ -40,7 +46,7 @@ $(document).ready(function(){
         $("#device_type").text(result['device_type']);
         $("#test_id").text("Test ID: "+result['test_id']);
         $("#test_date").text(result['test_date'].slice(0, -5));
-        $("#conf_rev").text(+result['test_conf']);
+        $("#conf_rev").text("Config rev: "+result['test_conf']);
         if(result['result']){
             $("#result").text('Passed');
         }else{

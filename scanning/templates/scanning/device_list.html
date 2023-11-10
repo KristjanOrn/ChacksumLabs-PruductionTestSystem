@@ -7,50 +7,82 @@
   body {padding-bottom: 10px; overflow-y: scroll !important;}
   .button {margin-bottom: 10px !important;}
 </style>
+<script src="{% static 'scanning/js/device_list.js' %}"></script>
 {% endblock %}
 {% block content %}
-
-<div class="ui container" style="margin-top: 10px;">
-    <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
-    <table class="ui striped table">
-        <thead>
-            <tr>
-                <th>Device ID</th>
-                <th>Device Type</th>
-                <th>Sub Assembly ID</th>
-                <th>Mfg date</th>
-                <th>Status</th>
-                <th>Test result</th>
-                <th>Test Date</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for i in devices %}
+<div class="ui sidebar right wide">
+    <div class="ui container" style="margin-top: 50px;">
+        <table class="ui celled table">
+            <tbody>
                 <tr>
-                    <td>{{i.device_id}}</td>
-                    <td>{{i.device_type}}</td>
-                    <td>
-                        {% if i.sub_assembly_id == None %}
-                            N/A
-                        {% else %}
-                            {{i.sub_assembly_id.device_id}}
-                        {% endif %}
-                    </td>
-                    <td>{{i.date_of_mfg}}</td>
-                    <td>{{i.status}}</td>
-                    <td>
-                        {% if i.results%}
-                            <i class="ui big green check circle icon"></i><b>Passed</b>
-                        {% else %}
-                            <i class="ui big red times circle icon"></i><b>Failed</b>
-                        {% endif %}
-                    </td>
-                    <td>{{i.test_date}}</td>
-                    <td></td>
+                    <th id="device_type">Device type</th>
+                    <th id="device_id">Device id</th>
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                <tr>
+                    <th id="result">Result</th>
+                    <th id="test_id">Test ID</th>
+                </tr>
+                <tr>
+                    <th id="test_date">Date</th>
+                    <th id="conf_rev">Config rev</th>
+                </tr>
+            </tbody>
+        </table>
+        <table  class="ui celled structured table selectable" id="result-table">
+            <thead>
+                <tr>
+                    <th colspan='2'>Test date</th>
+                    <th colspan='1'>result</th>
+                </tr>
+            </thead>
+            <tbody id="sidebar_result_table">
+            </tbody>
+        </table>                            
+    </div>
+</div>
+<div class="ui pusher">
+    <div class="ui container" style="margin-top: 10px;">
+        <div class="ui large header" style="margin-top: 54px;">{{title}}</div>
+        <table class="ui striped table selectable" id="device_table">
+            <thead>
+                <tr>
+                    <th>Device ID</th>
+                    <th>Device Type</th>
+                    <th>Sub Assembly ID</th>
+                    <th>Mfg date</th>
+                    <th>Status</th>
+                    <th>Test result</th>
+                    <th>Test Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in devices %}
+                    <tr>
+                        <td>{{i.device_id}}</td>
+                        <td>{{i.device_type}}</td>
+                        <td>
+                            {% if i.sub_assembly_id == None %}
+                                N/A
+                            {% else %}
+                                {{i.sub_assembly_id.device_id}}
+                            {% endif %}
+                        </td>
+                        <td>{{i.date_of_mfg}}</td>
+                        <td>{{i.status}}</td>
+                        <td>
+                            {% if i.results%}
+                                <i class="ui big green check circle icon"></i><b>Passed</b>
+                            {% else %}
+                                <i class="ui big red times circle icon"></i><b>Failed</b>
+                            {% endif %}
+                        </td>
+                        <td>{{i.test_date}}</td>
+                        <td></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 {% endblock %}
     
