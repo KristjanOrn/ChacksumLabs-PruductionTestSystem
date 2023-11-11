@@ -27,7 +27,7 @@ SECRET_KEY = 'django-insecure-o7^e$5%dtr$1r0kpiirb4)-4m@k1ut+oa0a)8lzs!sp=assfkx
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost']
+ALLOWED_HOSTS = ['localhost','krissi.xyz','www.krissi.xyz', '89.160.141.135']
 
 
 # Application definition
@@ -125,15 +125,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
 STATIC_URL = '/static/'
+MEDIA_URL = '/media/'
 STATICFILES_DIRS = [
-    './static', 
+    './common_static', 
     './documentations'
     ]
-STATIC_ROOT = './var/www/html/static/'
-
+STATIC_ROOT = os.path.join(BASE_DIR,'static')
 MEDIA_ROOT = os.path.join(BASE_DIR,'media')
-MEDIA_URL = '/media/'
-
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
