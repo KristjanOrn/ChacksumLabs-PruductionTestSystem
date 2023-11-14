@@ -39,7 +39,7 @@ $(document).ready(function(){
             // Not connected, show add button that connects a device
             var add_button = $('<button>').addClass('ui button mini').text('Add');
             add_button.click(async function(){
-              let ret = await equipment.add_equipment({equipment:equipment_conf[equip], json_commands: json.config}, equip);
+              let ret = await equipment.add_equipment({equipment:equipment_conf[equip], json_commands: config.json_commands}, equip);
               if(ret.status==="ok"){
                 // TODO update row with connected label
                 console.log("#"+equip);
