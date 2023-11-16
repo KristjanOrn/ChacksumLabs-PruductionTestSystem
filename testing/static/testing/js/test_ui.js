@@ -204,13 +204,14 @@ $(document).ready(function(){
     }, 2000); // This will execute the code after a 2-second delay
   }
 
-  $('.ui.dropdown').dropdown({
+  $('#device_selection').dropdown({
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
       const test_config = await get_config(value);
       await connect_equipment({equipment:test_config.config.equipment, json_commands:test_config.json_commands});
     },
   });
+
 
   async function forgetAllPorts() {
     try {
