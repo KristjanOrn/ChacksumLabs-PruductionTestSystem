@@ -13,8 +13,11 @@
 <div class="ui middle aligned center aligned grid">
     <div class="column">
         <h1>Production Management System Beta</h1><br/><br/>
-        <form class="ui large form" method="post">
+        <form class="ui large form" method="post" action="{% url 'login' %}">
             {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
             <div class="ui segment">
                 <div class="field">
                     <div class="ui left icon input">
