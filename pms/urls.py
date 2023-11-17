@@ -21,8 +21,6 @@ from django.conf import settings
 from . import views as pms_views
 from django.conf.urls import handler404
 
-handler404 = 'pms.views.page_not_found'
-
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', pms_views.index, name="index"),
