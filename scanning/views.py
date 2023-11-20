@@ -81,6 +81,12 @@ def api_edit_device_type(request):
 @login_required
 def api_add_device_type(request):
     ret = {}
+    existing_devices = DeviceTypes.objects.filter(org = request.user.profile.org)
+    if existing_devices.filter(device_type=request.POST['name']).exists():
+        return JsonResponse({
+            'status':'exists',
+            'msg':'A device already has the selected name'
+        })
     if request.user.profile.org.name != 'NoOrgSelected':
         new_device_type = DeviceTypes.objects.create(
             device_type=request.POST['name'],
@@ -91,7 +97,8 @@ def api_add_device_type(request):
         )
         new_device_type.save()
         ret = {
-            'status': 'ok'
+            'status': 'ok',
+            'id': new_device_type.device_type_id
         }
     else:
         ret = {

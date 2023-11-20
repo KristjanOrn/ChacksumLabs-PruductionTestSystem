@@ -36,6 +36,9 @@ $(document).ready(function () {
                 $("[name= 'device_type_name']", "#new_device_modal").val("");
                 $("[name = 'lowest_id_form']", "#new_device_modal").val("");
                 $("[name = 'highest_id_form']", "#new_device_modal").val("");
+                await select_device_type(res.id);
+            }else if(res.status === 'exists'){
+                $("#name_exists_warning", '#new_device_modal').css("display", "inline");
             }else if(res.status == 'error'){
                 $("#new_device_modal").modal("hide");
                 show_warning("Warning", res.msg);
@@ -94,13 +97,14 @@ $(document).ready(function () {
     }
 
     $('#device_type_table').on('click','tr', async function() {
-        let selected_row = this;
+        let device_type_id = $(this).attr('data');
+        
         if(editing){
             $("#unsaved_changes_modal").modal({
                 closable: false,
                 onApprove: async function() {
                   // Handle "Continue" button click
-                  await select_device_type(selected_row);
+                  await select_device_type(device_type_id);
                   editing=false;
                 },
                 onDeny: async function() {
@@ -109,7 +113,7 @@ $(document).ready(function () {
                 }
             }).modal('show');
         }else{
-            await select_device_type(selected_row);
+            await select_device_type(device_type_id);
         }
     });
 
@@ -204,12 +208,10 @@ $(document).ready(function () {
         return ret;
     }
 
-    async function select_device_type(selected){
-        var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
-        selected_device = device_type_id;
+    async function select_device_type(device_type_id){
         let device_info = await get_device_type_info(device_type_id);
         await update_device_view(device_info)
-        $(selected).addClass('active').siblings().removeClass('active');
+        $("[data='"+device_type_id+"']").addClass('active').siblings().removeClass('active');
         $("#save_device_btn").hide();
         $("#edit_device_btn").show();
         $("#cancel_device_edit_btn").hide();

@@ -13,11 +13,14 @@ class DeviceTypes(models.Model):
     }
 
     device_type_id = models.AutoField(primary_key=True)
-    device_type = models.CharField(max_length = 128, unique=True)
+    device_type = models.CharField(max_length = 128)
     id_type = models.CharField(max_length = 30, choices=suported_id_types)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ('device_type', 'org')
 
     def __str__(self):
         return self.device_type
