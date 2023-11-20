@@ -33,6 +33,9 @@ $(document).ready(function () {
                 $("#new_device_modal").modal("hide");
                 let devices = await get_device_types();
                 await update_device_list(devices);
+                $("[name= 'device_type_name']", "#new_device_modal").val("");
+                $("[name = 'lowest_id_form']", "#new_device_modal").val("");
+                $("[name = 'highest_id_form']", "#new_device_modal").val("");
             }else if(res.status == 'error'){
                 $("#new_device_modal").modal("hide");
                 show_warning("Warning", res.msg);
@@ -67,6 +70,8 @@ $(document).ready(function () {
             $("[name = 'lowest_id_form']", "#edit_form").attr('readonly', true);
             $("[name = 'highest_id_form']", "#edit_form").attr('readonly', true);
             editing = false;
+            let devices = await get_device_types();
+            await update_device_list(devices);
         } 
     });
 
