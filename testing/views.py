@@ -15,6 +15,7 @@ from django.http import JsonResponse
 from django.db.models import Max
 from django.db.models.functions import Cast
 from django.db import models
+from testing.models import TestConfig
 
 # Create your views here.
 
@@ -31,9 +32,25 @@ def device_test_list(request):
 
 @login_required
 def test_runner(request):
-    device_type = DeviceTypes.objects.filter(org=request.user.profile.org).order_by('device_type_id')
+    # Get all configs with revisions greater than 0
+    configs_with_positive_revisions = TestConfig.objects.filter(
+        org=request.user.profile.org,
+        revision__gt=0
+    )
+
+    # Retrieve the device types for configs with positive revisions
+    device_types_of_configs_with_positive_revisions = configs_with_positive_revisions.values_list(
+        'device_type__device_type_id', flat=True
+    ).distinct()
+
+   # Filter DeviceTypes by device types from configs with positive revisions
+    device_info_list = DeviceTypes.objects.filter(
+        org=request.user.profile.org,
+        device_type_id__in=device_types_of_configs_with_positive_revisions
+    )
+    
     title = "Test Runner"
-    return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_type})
+    return render(request, 'testing/test_runner.html', {'title': title, 'device_type': device_info_list})
 
 @login_required
 def config_manager(request):
