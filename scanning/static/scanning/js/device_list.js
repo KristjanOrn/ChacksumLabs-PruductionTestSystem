@@ -2,8 +2,9 @@ $(document).ready(function(){
 
     $('#device_table').on('click','tr', async function() {
         var device_id = $(this).find('td:eq(0)').text(); // get data from second cell of clicked row;  
+        let device_type = $(this).find('td:eq(1)').text();
         console.log(device_id);
-        let result = await get_device_info(device_id);
+        let result = await get_device_info(device_id, device_type);
         update_sidebar(result);
         $('.ui.sidebar').sidebar('show');
     });
@@ -57,14 +58,23 @@ $(document).ready(function(){
         });
     }
 
-    async function get_device_info(device_id){
+    async function get_device_info(device_id, device_type){
         return new Promise((resolve)=>{
+            var formdata = new FormData();
+            formdata.append("device_id", device_id);
+            formdata.append("device_type", device_type)
             $.ajax({
-                dataType: "json",
-                url: "/scanning/api/report/" + device_id,
-                success: function(data) {  
-                    console.log(data); 
-                    resolve(data);
+                url: '/scanning/api/report',
+                type: 'POST',
+                data: formdata,
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                contentType: false,
+                cache: false,
+                processData: false,
+                success: function(d) {
+                    resolve(JSON.parse(d));
                 }
             });
         });

@@ -7,8 +7,14 @@ from users.models import Organisation
 # Create your models here.
 
 class DeviceTypes(models.Model):
+    
+    suported_id_types ={
+        ('int', 'Intager number')
+    }
+
     device_type_id = models.AutoField(primary_key=True)
     device_type = models.CharField(max_length = 128, unique=True)
+    id_type = models.CharField(max_length = 30, choices=suported_id_types)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
@@ -41,12 +47,15 @@ class DeviceStatus(models.Model):
     def __str__(self):
         return self.status
 class Devices(models.Model):
-    device_id = models.IntegerField(unique=True, editable=False)
+    device_id = models.CharField(max_length=64 , editable=False)
     date_of_mfg = models.DateTimeField('date of manufacturing', default=timezone.now, editable=False)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     sub_assembly_id  = models.ForeignKey('self', on_delete=models.CASCADE,editable=False, null=True)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE, editable=False)
     org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
+
+    class Meta:
+        unique_together = ('device_id', 'device_type') 
 
     def mfg_date(self):
         return self.date_of_mfg

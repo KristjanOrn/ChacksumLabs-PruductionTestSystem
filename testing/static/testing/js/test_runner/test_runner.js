@@ -124,13 +124,16 @@ class TestRunner{
             }
             if(device === "dut"){
                 if(id.value===null){
-                    let new_id = await this.get_new_id();
-                    let res = await this.set_dut_id(new_id, entries['set'][0]);
+                    let new_id_res = await this.get_new_id();
+                    if(new_id_res.status === "error" || new_id_res.status !="ok"){
+                        throw new Error(new_id_res.msg);
+                    }
+                    let res = await this.set_dut_id(new_id_res.id, entries['set'][0]);
                     first_test=true;
                     if(res.status === "error"){
                         throw new Error(res.error);
                     }
-                    this.dut_id=new_id;
+                    this.dut_id=new_id_res.id;
                 }else{
                     this.dut_id = Number(id.value);
                 }

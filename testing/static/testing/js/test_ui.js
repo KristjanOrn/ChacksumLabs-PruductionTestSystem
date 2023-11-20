@@ -172,6 +172,7 @@ $(document).ready(function(){
   });
 
   $("#refresh_connection_button").on('click', async function(){
+    $("#test_table").html("")
     var device_type = $("[name='device_select']").val();
     if(device_type !=""){
       const test_config = await get_config(device_type);

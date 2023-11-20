@@ -11,7 +11,10 @@ from django.core.serializers.json import DjangoJSONEncoder
 from django.contrib.auth.decorators import login_required
 from datetime import datetime
 import yaml
-
+from django.http import JsonResponse
+from django.db.models import Max
+from django.db.models.functions import Cast
+from django.db import models
 
 # Create your views here.
 
@@ -47,10 +50,16 @@ def api_device_add(request):
         Device status will be sett to 'Production' automaticly 
         after device is registered to database
         Creates 'production' status if not in status database table
-    """
+    """ 
+    device_type = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
+    if request.user.profile.org != device_type.org:
+        ret ={
+            'status':'error',
+            'msg': 'The requested data does not belong to you'
+        }
+        return JsonResponse(ret)
 
     dut_device_id = request.POST['device_id']
-    device_type = request.POST['device_type']
 
     test_report = json.loads(request.POST['report'])
     if request.POST['result'] == "true":
@@ -62,11 +71,11 @@ def api_device_add(request):
             status = DeviceStatus.objects.create(status='production')
             status.save()
 
-    if not Devices.objects.filter(device_id=dut_device_id).exists():
+    if not Devices.objects.filter(device_id=dut_device_id, device_type=device_type).exists():
         device_data = Devices.objects.create(
             #ForeignKey's
             #pcb_id = Devices.objects.get(pcb_id=1), #allways assigns PCB_ID = 1, need to improve implimentation
-            device_type = DeviceTypes.objects.get(device_type_id = device_type),
+            device_type = device_type,
             status = DeviceStatus.objects.get(status='production'),
             device_id = dut_device_id,
             org = request.user.profile.org,
@@ -75,7 +84,7 @@ def api_device_add(request):
 
     test_data = TestRuns.objects.create(
         # ForeignKey's
-        device_id = Devices.objects.get(device_id=dut_device_id),
+        device_id = Devices.objects.get(device_id=dut_device_id, device_type=device_type),
         device_type = DeviceTypes.objects.get(device_type_id = device_type),
         org = request.user.profile.org,
         tester = request.user,
@@ -291,20 +300,37 @@ def api_get_test_report(request, id):
 @login_required
 @csrf_exempt
 def api_get_new_id(request):
-    device_type = request.POST['device_type']
-    device = DeviceTypes.objects.get(device_type_id = device_type)
-    if device.org == request.user.profile.org:
-        highest_id_of_device_type = Devices.objects.filter(
-            device_id__gte=device.lowest_id, device_id__lte=device.highest_id
-            ).aggregate(max_value=Max('device_id'))['max_value']
+    
+    device_type = DeviceTypes.objects.get(device_type_id = request.POST['device_type'])
+    ret = {}
+    if device_type.org != request.user.profile.org:
+        ret ={
+            'status': 'error',
+            'msg': 'The requested data does not belong to you'
+        }
+        return JsonResponse(ret)
+
+    # The suported id types can be found in scannging models.py in the DeviceTypes model
+    if device_type.id_type == 'int':
+        highest_id_of_device_type = Devices.objects.filter(device_type=device_type
+            ).annotate(id_as_int=Cast('device_id', models.IntegerField())
+            ).aggregate(max_number=Max('id_as_int'))['max_number']
 
         # If no device registered in range create first ID
         if highest_id_of_device_type is None:
-            id = device.lowest_id
-            return HttpResponse(id)
-        
-        id = highest_id_of_device_type + 1
-
-        return HttpResponse(id)
-    return HttpResponse("error")
-     
+            ret ={
+                'status': 'ok',
+                'id': str(device_type.lowest_id)
+            }
+        else:
+            ret = {
+                'status': 'ok',
+                'id': str(highest_id_of_device_type + 1)
+            }
+    else:
+        ret = {
+            'status': 'error',
+            'msg': 'unsuported ID type'
+        }
+    
+    return JsonResponse(ret)

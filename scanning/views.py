@@ -8,6 +8,7 @@ from users.models import Profile, Organisation
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
 import json
 from django.core.serializers.json import DjangoJSONEncoder
+from django.http import JsonResponse
 # Create your views here.
 
 @login_required
@@ -55,6 +56,7 @@ def api_get_device_type_info(request, device_type):
     if entry.org == request.user.profile.org:
         device_info = {
             'name': entry.device_type,
+            'id_type': entry.id_type,
             'lowest_id': entry.lowest_id,
             'highest_id': entry.highest_id
         }
@@ -68,6 +70,7 @@ def api_edit_device_type(request):
     entry = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
     if entry.org == request.user.profile.org:
         entry.device_type = request.POST['name']
+        entry.id_type='int'
         entry.lowest_id = int(request.POST['lowest_id'])
         entry.highest_id = int(request.POST['highest_id'])
         entry.save()
@@ -77,16 +80,25 @@ def api_edit_device_type(request):
 
 @login_required
 def api_add_device_type(request):
-
-    new_device_type = DeviceTypes.objects.create(
-        device_type=request.POST['name'],
-        lowest_id=request.POST['lowest_id'],
-        highest_id=request.POST['highest_id'],
-        org=request.user.profile.org
-    )
-    new_device_type.save()
-
-    return HttpResponse('ok')
+    ret = {}
+    if request.user.profile.org.name != 'NoOrgSelected':
+        new_device_type = DeviceTypes.objects.create(
+            device_type=request.POST['name'],
+            id_type='int',
+            lowest_id=request.POST['lowest_id'],
+            highest_id=request.POST['highest_id'],
+            org=request.user.profile.org
+        )
+        new_device_type.save()
+        ret = {
+            'status': 'ok'
+        }
+    else:
+        ret = {
+            'status': 'error',
+            'msg': 'Your account is not asosiatd with an organization, plees contact Kristjan +354-849-8036, orninn96@gmail.com to fix this'
+        }
+    return JsonResponse(ret)
 
 @login_required
 def api_get_device_types(request):
@@ -102,21 +114,19 @@ def api_get_device_types(request):
     return HttpResponse(json.dumps(devices,  cls=DjangoJSONEncoder))
 
 @login_required
-def api_get_device_info(request, device_id):
-    device = Devices.objects.get(device_id=device_id)
+def api_get_device_info(request):
+    device = Devices.objects.get(device_id=request.POST['device_id'], device_type__device_type=request.POST['device_type'])
     if device.org == request.user.profile.org:
         test_runs = TestRuns.objects.filter(device_id=device).order_by('test_id').values_list('test_id',flat=True).reverse()
-        print(list(test_runs))
         info = {
             'status': "ok",
-            'device_id': device_id,
+            'device_id': request.POST['device_id'],
             'mfg_date': device.date_of_mfg,
             'device_status': device.status.status,
             'device_type': device.device_type.device_type, 
             'test_ids': list(test_runs)
         }
         return HttpResponse(json.dumps(info,  cls=DjangoJSONEncoder))
-        
     info = {
         'status': "error",
         'msg': "You do not have access to this data"

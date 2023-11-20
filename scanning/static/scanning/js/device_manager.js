@@ -23,15 +23,23 @@ $(document).ready(function () {
         }
     });
 
-    $("#save_new_conf_btn").on('click', async function(){
+    $("#save_new_device_btn").on('click', async function(){
         if(await validate_device_form("#new_device_modal")){
             let name = $("[name= 'device_type_name']", "#new_device_modal").val();
             let lowest_id = $("[name = 'lowest_id_form']", "#new_device_modal").val();
             let highest_id = $("[name = 'highest_id_form']", "#new_device_modal").val();
-            save_new_device_type(name, lowest_id, highest_id)
-            $("#new_device_modal").modal("hide")
-            let devices = await get_device_types();
-            await update_device_list(devices);
+            let res = await save_new_device_type(name, lowest_id, highest_id);
+            if(res.status == 'ok'){
+                $("#new_device_modal").modal("hide");
+                let devices = await get_device_types();
+                await update_device_list(devices);
+            }else if(res.status == 'error'){
+                $("#new_device_modal").modal("hide");
+                show_warning("Warning", res.msg);
+            }else{
+                show_warning("Something went wrong");
+            }
+            
         } 
     })
 
@@ -143,9 +151,7 @@ $(document).ready(function () {
                 cache: false,
                 processData: false,
                 success: (d) => {
-                    if (d == "ok") {
-                        resolve(true);
-                    }
+                    resolve(d);
                 }
             });
         });
@@ -230,4 +236,28 @@ $(document).ready(function () {
         });
         await $("#device_type_table").html(device_table_html);
     }
+
+    function show_warning(label, msg){
+        $.uiAlert({
+          textHead: label, // header
+          text: msg, // Text
+          bgcolor: '#F2711C', // background-color
+          textcolor: '#fff', // color
+          position: 'bottom-right',// position . top And bottom ||  left / center / right
+          icon: 'warning sign', // icon in semantic-UI
+          time: 3, // time
+          })
+      }
+    
+      function show_notification(label,msg){
+        $.uiAlert({
+          textHead: label, // header
+          text: msg, // Text
+          bgcolor: '#41B43C', // background-color
+          textcolor: '#fff', // color
+          position: 'bottom-right',// position . top And bottom ||  left / center / right
+          icon: 'checkmark box', // icon in semantic-UI
+          time: 3, // time
+        });
+      }
 });

@@ -11,5 +11,5 @@ urlpatterns = [
     path('api/edit_device_type', views.api_edit_device_type, name='api_edit_device_type'),  
     path('api/add_device_type', views.api_add_device_type, name='api_add_device_type'),  
     path('api/get_device_types', views.api_get_device_types, name='api_get_device_types'),  
-    path('api/report/<int:device_id>', views.api_get_device_info, name='api_get_device_info'),  
+    path('api/report', views.api_get_device_info, name='api_get_device_info'),  
 ]
