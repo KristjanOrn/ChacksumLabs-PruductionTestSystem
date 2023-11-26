@@ -6,7 +6,7 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'PMS user_guide'
+project = 'PMS User Guide'
 copyright = '2023, PMS'
 author = 'PMS'
 

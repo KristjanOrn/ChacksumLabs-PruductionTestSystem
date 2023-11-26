@@ -12,7 +12,7 @@ Welcome to the Production Management System (PMS) user guide. Here you will fine
    :caption: Contents:
 
    introduction.rst
-   quick_start.rst
+   quick_start/quick_start.rst
    test_runner.rst
    device_list.rst
    test_list.rst
