@@ -27,7 +27,7 @@ form will aper.
 
 .. image:: img/new_device_modal.png
 
-Now populate form with the a name of the device and a range of IDs that the device will have in production. The system 
+Now fill in the form with the a name of the device and a range of IDs that the device will have in production. The system 
 assigns the device under test an ID in production. That is when tests are executed on the Test Runner
 page. The first device tested will be assigned the lowest ID and the assigned IDs will increment for each new device tested. 
 The ID range of one device type will not conflict with the ID range of a nother device type. The device type and device ID are 
@@ -51,7 +51,7 @@ Now that we have succssesfully created our first device we need to create a test
 
 Create a test config
 ====================
-
+The test config is what tels the system how to perform the test on you device under test. 
 To create a test config we use the **Config Manager** tool. Go to navigation bar and select *Tools* and 
 **Config Manager** in the dropdown menu.
 
@@ -64,7 +64,7 @@ the name is only for you. The name is not  used to identify the config. In the c
 .. image:: img/new_config.png
 
 Now press the save button and you will see that the new configeration has automaticly been selected in the *Config Drafts* table and a 
-configeration template has been added to the text editor. 
+configeration template has been added to the text editor. We will use the text editor to edit and write our test config.
 
 .. image:: img/config_manager_template.png
 
@@ -90,6 +90,34 @@ from the template already in the text editor.
         com_type: serial
         format: shell
         usbVendorId: 6790
+ 
+Lets disect the above configeration. Everything under the *equipment:* block defines how the system connects and communicates with the equipment and 
+device under test in the test run we are configureing. Under the *equipment:* block we define a block for each equipment or device we need. In the above
+configeration we have only defined the **dut**. **dut** is the only keyword equipment name and it should be used for the device under test. The **dut**
+name is used for the identification proses to destinguish the DUT from other equipment used during the test.
+
+.. note:: Currently the only comunication type supported is *serial*. There are 2 different formats available for the serial interfase, *json* and *shell*.
+    For further information on the formats take a look at the serial interface documentation. For this guide we will use the *shell* format as it is 
+    easyer to setup but at the cost of less flexabilaty. 
+
+The parameters spesifyed for the equipment **dut** define the communication with the equipment and how it is identifyed. 
+
+**com_type**:
+Defines the communication method used with the equipment. In this case we use a serial interface. The rest of the parameters are all serial interface configerations.
+
+**baudrate**:
+Sets the baudrate of the serial communication.
+
+**format**:
+This sets the communication protocol or format that will be used on top of the serial interface. we will be using the *shell* format. See serial interface documentation.
+
+**usbVendorId** / **usbProductId**:
+These parameters are used to identify the communication interface to destinguish between connected equipment. Only one of these parameters are needed per equipment.
+
+To get the usbProductId and usbVendorId on Windows you can open the virtual COM port propretys in you device manager. Select the *Details* tab and select the *Hardware Ids*
+from the drop down menu. There you will see VID for usbVendorId and PID for usbProductId as shown in the figure below.
+
+.. image:: img/usb_ids.png
         
 Setup identificatoin
 ********************
