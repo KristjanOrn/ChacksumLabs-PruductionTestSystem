@@ -18,7 +18,16 @@ extensions = [
 ]
 
 templates_path = ['_templates']
-exclude_patterns = []
+exclude_patterns = [
+    'test_runner.rst',
+    'device_list.rst',
+    'test_list.rst',
+    'config_manager.rst',
+    'device_manager.rst',
+    'user_profile.rst',
+    'test_config.rst',
+    'device_connections.rst'
+]
 
 
 

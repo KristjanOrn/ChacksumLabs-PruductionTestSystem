@@ -1,5 +1,5 @@
 *******************
-Introduction toPMS
+Introduction to PMS
 *******************
 
 PMS stands for Production Management System. The system is designed to simplify the qualety control in a production environment

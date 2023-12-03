@@ -199,9 +199,12 @@ class TestRunner{
                     throw new Error(res.error);
                 }
                 let criteria = stage_config['criteria'];
-                if(criteria['max']&&criteria['min']){
-                    if(res.value>=Number(criteria['max'])||res.value<=criteria['min']){
-                        throw new Error("Test value out of range, expected max: "+criteria['max']+"  min: "+criteria['min']+"  but recived: "+res.value);
+                if(criteria['max']||criteria['min']){
+                    if(res.value>Number(criteria['max']) && criteria['max']){
+                        throw new Error("Test value out of range, expected max: "+criteria['max']+"  but recived: "+res.value);
+                    }
+                    if(res.value<criteria['min'] && criteria['min']){
+                        throw new Error("Test value out of range, expected min: "+criteria['min']+"  but recived: "+res.value);
                     }
                 }else if(criteria['equals']){
                     if(res.value!==Number(criteria['equals'])){

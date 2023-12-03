@@ -13,7 +13,7 @@ Welcome to the Production Management System (PMS) user guide. Here you will fine
 
    introduction.rst
    quick_start/quick_start.rst
-   test_runner.rst
+.. test_runner.rst
    device_list.rst
    test_list.rst
    config_manager.rst
