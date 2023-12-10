@@ -3,16 +3,17 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to user_guide's documentation!
+Welcome to the PMS documentation!
 ======================================
 Welcome to the Production Management System (PMS) user guide. Here you will fined instructions on how to get started using PMS and resources to help you develop your tests 
 
 .. toctree::
-   :maxdepth: 2
+   :maxdepth: 1
    :caption: Contents:
 
    introduction.rst
-   quick_start/quick_start.rst
+   quick_start/index.rst
+   communication_interfaces/index.rst
 .. test_runner.rst
    device_list.rst
    test_list.rst

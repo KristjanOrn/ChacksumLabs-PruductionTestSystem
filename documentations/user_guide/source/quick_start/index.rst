@@ -1,6 +1,13 @@
+.. _quick_start:
+
+
 *****************
 Quick Start Guide
 *****************
+
+.. contents::
+    :local:
+    :depth: 2
 
 For this guide we will create a simple test run that identifies the device, assigns it an ID and runs 2 tests. 
 The device we will test will be a an Arduino with a demonstration scetch that you can download 
