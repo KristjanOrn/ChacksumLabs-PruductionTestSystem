@@ -93,6 +93,8 @@ $(document).ready(function () {
         $("#lowest_id_warning", "#edit_form").css("display", "none");
         $("#name_warning", "#edit_form").css("display", "none");
         $("#reversed_id_warning", "#edit_form").css("display", "none");
+        $("#highest_id_int_warning", "#edit_form").css("display", "none");
+        $("#lowest_id_int_warning", "#edit_form").css("display", "none");
         editing = false;
     }
 
@@ -199,6 +201,23 @@ $(document).ready(function () {
         }else{
             $("#highest_id_warning", selector).css("display", "none");
         }
+        let highest_id = parseInt($("[name = 'highest_id_form']", selector).val());
+        let lowest_id = parseInt($("[name = 'lowest_id_form']", selector).val());
+
+        if(isNaN(highest_id) || highest_id != $("[name = 'highest_id_form']", selector).val()){
+            $("#highest_id_int_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#highest_id_int_warning", selector).css("display", "none");
+        }
+
+        if(isNaN(lowest_id) || lowest_id != $("[name = 'lowest_id_form']", selector).val()){
+            $("#lowest_id_int_warning", selector).css("display", "inline");
+            ret = false;
+        }else{
+            $("#lowest_id_int_warning", selector).css("display", "none");
+        }
+        
         if(+$("[name = 'highest_id_form']", selector).val()<+$("[name = 'lowest_id_form']", selector).val()){
             $("#reversed_id_warning", selector).css("display", "inline");
             ret = false;
@@ -209,12 +228,16 @@ $(document).ready(function () {
     }
 
     async function select_device_type(device_type_id){
+        selected_device = device_type_id;
         let device_info = await get_device_type_info(device_type_id);
         await update_device_view(device_info)
         $("[data='"+device_type_id+"']").addClass('active').siblings().removeClass('active');
         $("#save_device_btn").hide();
         $("#edit_device_btn").show();
         $("#cancel_device_edit_btn").hide();
+        $("[name = 'device_type_name']", "#edit_form").attr('readonly', true);
+        $("[name = 'lowest_id_form']", "#edit_form").attr('readonly', true);
+        $("[name = 'highest_id_form']", "#edit_form").attr('readonly', true);
     }
 
     async function get_device_type_info(device_type){
@@ -254,17 +277,17 @@ $(document).ready(function () {
           icon: 'warning sign', // icon in semantic-UI
           time: 3, // time
           })
-      }
+    }
     
-      function show_notification(label,msg){
-        $.uiAlert({
-          textHead: label, // header
-          text: msg, // Text
-          bgcolor: '#41B43C', // background-color
-          textcolor: '#fff', // color
-          position: 'bottom-right',// position . top And bottom ||  left / center / right
-          icon: 'checkmark box', // icon in semantic-UI
-          time: 3, // time
-        });
-      }
+    function show_notification(label,msg){
+    $.uiAlert({
+        textHead: label, // header
+        text: msg, // Text
+        bgcolor: '#41B43C', // background-color
+        textcolor: '#fff', // color
+        position: 'bottom-right',// position . top And bottom ||  left / center / right
+        icon: 'checkmark box', // icon in semantic-UI
+        time: 3, // time
+    });
+    }
 });

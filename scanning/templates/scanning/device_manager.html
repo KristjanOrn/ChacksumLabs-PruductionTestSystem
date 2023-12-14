@@ -52,12 +52,14 @@
                         <label>Lowest ID</label>
                         <input type="text" name="lowest_id_form", required readonly>
                         <div id="lowest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a lowest bound for the device ID.</div>
+                        <div id="lowest_id_int_warning" class="ui pointing red basic label" style="display: none;">ID must be an integer</div>
                     </div>
                     <div class="field">
                         <label>Highest ID</label>
                         <input type="text" name="highest_id_form", required readonly>
                         <div id="highest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a highest bound for the device ID.</div>
                         <div id="reversed_id_warning" class="ui pointing red basic label" style="display: none;">The <b>Highest ID</b> must be higher than <b>Lowest ID</b>.</div>
+                        <div id="highest_id_int_warning" class="ui pointing red basic label" style="display: none;">ID must be an integer</div>
                     </div>
                     <div class="actions">
                         <button type="submit" id="save_device_btn" class="ui primary labeled icon button" style="display: none;"><i class="save icon"></i> Save</button>
@@ -81,20 +83,22 @@
             <div class="field">
                 <label>Name</label>
                 <input type="text" name="device_type_name", required>
-                <div id="name_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
-                <div id="name_exists_warning" class="ui pointing red basic label" style="display: none;">A device with this name already exists.</div>
+                <div id="name_warning" class="ui pointing red basic label" style="display: none;">Please provide a name</div>
+                <div id="name_exists_warning" class="ui pointing red basic label" style="display: none;">A device with this name already exists</div>
             </div>
             <div class="ui small header">Select device ID range</div>
             <div class="field">
                 <label>Lowest ID</label>
                 <input type="text" name="lowest_id_form", required>
-                <div id="lowest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                <div id="lowest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name</div>
+                <div id="lowest_id_int_warning" class="ui pointing red basic label" style="display: none;">ID must be an integer</div>
             </div>
             <div class="field">
                 <label>Highest ID</label>
                 <input type="text" name="highest_id_form", required>
-                <div id="reversed_id_warning" class="ui pointing red basic label" style="display: none;">The <b>Highest ID</b> must be higher than <b>Lowest ID</b>.</div>
-                <div id="highest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name.</div>
+                <div id="reversed_id_warning" class="ui pointing red basic label" style="display: none;">The <b>Highest ID</b> must be higher than <b>Lowest ID</b></div>
+                <div id="highest_id_warning" class="ui pointing red basic label" style="display: none;">Please provide a name</div>
+                <div id="highest_id_int_warning" class="ui pointing red basic label" style="display: none;">ID must be an integer</div>
             </div>
             <div class="actions">
                 <button type="submit" id="save_new_device_btn" class="ui primary labeled icon button"><i class="save icon"></i> Save</button>
