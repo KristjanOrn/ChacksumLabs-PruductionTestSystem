@@ -94,7 +94,7 @@ class Serial {
 
   async write(data) {
     try {
-      const dataToSend = new TextEncoder().encode(data);
+      const dataToSend = new TextEncoder().encode(data+'\n');
       await this.writer.write(dataToSend);
       await this.writer.ready;
       return {

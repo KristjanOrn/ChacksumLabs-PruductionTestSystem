@@ -337,17 +337,17 @@ def api_get_new_id(request):
         if highest_id_of_device_type is None:
             ret ={
                 'status': 'ok',
-                'id': str(device_type.lowest_id)
+                'id': device_type.lowest_id
             }
         else:
             ret = {
                 'status': 'ok',
-                'id': str(highest_id_of_device_type + 1)
+                'id': highest_id_of_device_type + 1
             }
     else:
         ret = {
             'status': 'error',
-            'msg': 'unsuported ID type'
+            'msg': 'Unsupported ID type'
         }
     
     return JsonResponse(ret)

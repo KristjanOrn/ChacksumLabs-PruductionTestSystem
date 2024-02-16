@@ -6,7 +6,7 @@ uint32_t device_id = 0;
 
 void setup() {
   // put your setup code here, to run once:
-  Serial.begin(9600);
+  Serial.begin(115200);
   pinMode(13, OUTPUT);
   digitalWrite(13, LOW);
 }
@@ -18,7 +18,6 @@ void loop() {
   run_command(command, arg);
   //delay(500);
   //Serial.println("responce from arduino...");
-  delay(500);
   digitalWrite(13, LOW);
 }
 
@@ -64,6 +63,10 @@ void run_command(String command, String arg){
     }
   }else if(command == "{\"command\":\"test\"}"){
     Serial.print("{\"status\":\"ok\",\"ack\":\"test\",\"result\":\"");
+    Serial.print(100);
+    Serial.println("\"}");
+  }else if(command == "{\"command\":\"set_id\",\"id\":12}"){
+    Serial.print("{\"status\":\"ok\",\"ack\":\"set_id\",\"result\":\"");
     Serial.print(100);
     Serial.println("\"}");
   }
