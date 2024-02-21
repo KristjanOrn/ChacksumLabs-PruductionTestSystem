@@ -26,7 +26,7 @@ class equipment_handler{
         try{
             const command_info = await this.get_equipment_and_command(command_string);
             if(command_info.status === "error"){
-                throw new Error(command_info.error);
+                throw new Error(command_info.msg);
             }
             let com_type = this.equipment[command_info.device]['com_type']||'undefined';
             switch(com_type){
@@ -46,12 +46,11 @@ class equipment_handler{
             }
             return {
                 status: "ok",
-                error: "",
             }
         }catch(error){
             return {
                 status: "error",
-                error: error.message,
+                msg: error.message,
             }
         }
     }
@@ -61,7 +60,7 @@ class equipment_handler{
             let data;
             const command_info = await this.get_equipment_and_command(command_string);
             if(command_info.status === "error"){
-                throw new Error(command_info.error);
+                throw new Error(command_info.msg);
             }
             let com_type = this.equipment[command_info.device]['com_type']||'undefined';
             switch(com_type){
@@ -83,7 +82,7 @@ class equipment_handler{
         }catch(error){
             return {
                 status: "error",
-                error: error.message,
+                msg: error.message,
                 value: null
             }
         }
@@ -104,7 +103,7 @@ class equipment_handler{
         }
         return {
             status: e===""? "ok":"error",
-            error: e,
+            msg: e,
             device: device,
             command: command
         };
@@ -138,7 +137,7 @@ class equipment_handler{
                     }else if(ret.status === "failed"){
                         throw new Error('Equipment: '+equip_name+" - not found, make sure the equipment is connected and you have granted access to it");
                     }else if(ret.status==="error"){
-                        throw new Error(ret.error);
+                        throw new Error(ret.msg);
                     }else{
                         throw new Error("Unknown responce: "+ret+" - when geting available ports");
                         //TODO: log error in log file here
@@ -203,7 +202,7 @@ class equipment_handler{
                         }else if(ret.status === "failed"){
                             throw new Error('Equipment: '+equip_name+" - not found, make sure the equipment is connected and you have granted access to it");
                         }else if(ret.status==="error"){
-                            throw new Error(ret.error);
+                            throw new Error(ret.msg);
                         }else{
                             throw new Error("Unknown responce: "+ret+" - when geting available ports");
                             //TODO: log error in log file here
@@ -240,7 +239,7 @@ class equipment_handler{
             if(Object.keys(this.equipment).length===0){
                 return {
                     status: 'error',
-                    error: 'No connection astablihed'
+                    msg: 'No connection astablihed'
                 }
             }
             for(let equip_name in this.equipment){
@@ -259,7 +258,6 @@ class equipment_handler{
             this.equipment = {};
             return {
                 status: 'ok',
-                error: ''
             }
         }catch(error){
             return {

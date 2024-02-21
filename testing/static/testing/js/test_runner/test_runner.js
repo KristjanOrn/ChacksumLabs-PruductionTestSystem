@@ -38,23 +38,21 @@ class TestRunner{
         try{
             let res = await this.equipment.send_command(entry);
             if(res.status === "error"){
-                throw new Error(res.error);
+                throw new Error(res.msg);
             }
             res = await this.equipment.await_responce(entry);
             if(res.status === "error"){
-                throw new Error(res.error);
+                throw new Error(res.msg);
             }
         }catch(error){
-            console.log(error)
             return {
                 status: "error",
-                error: error.message
+                msg: error.message
             };
         }       
       }
       return {
         status: "ok",
-        error: ""
       };
     }
 
@@ -62,15 +60,15 @@ class TestRunner{
     async get_device_id(command){
       try{
         let res = await this.equipment.send_command(command);
-        if(res.status != "ok"){
-            throw new Error(res.error);
+        if(res.status === "error"){
+            throw new Error(res.msg);
         }
         res = await this.equipment.await_responce(command);
-        if(res.status != "ok"){
+        if(res.status === "error"){
             throw new Error(res.msg);
         }
         if(!res.hasOwnProperty("value")){
-            throw new Error("Missing result in responce")
+            throw new Error("Missing result in response")
         }
         return res;
       }catch(error){
@@ -84,18 +82,20 @@ class TestRunner{
 
     async set_dut_id(id, command){
         try{
-            this.equipment.send_command(command, [id]);
-            let res = await this.equipment.await_responce(command);
-            if(res.status != "ok"){
-                throw new Error(res.error);
+            let res = this.equipment.send_command(command, [id]);
+            if(res.status === "error"){
+                throw new Error(res.msg);
+            }
+            res = await this.equipment.await_responce(command);
+            if(res.status === "error"){
+                throw new Error(res.msg);
             }else{
                 return res;
             }
           }catch(error){
-            console.log(error)
             return {
                 status: "error",
-                error: error,
+                msg: error.message,
                 value: null
             };
           }
@@ -111,8 +111,8 @@ class TestRunner{
         try{
             if(entries['setup']){ // Run setup commands
                 let res = await this.run_commands(entries['setup']);
-                if(res.error){
-                    throw new Error(res.error);
+                if(res.status === "error"){
+                    throw new Error(res.msg);
                 }
             }
             if(this.stop_test){
@@ -134,7 +134,7 @@ class TestRunner{
                     let res = await this.set_dut_id(new_id_res.id, entries['set'][0]);
                     first_test=true;
                     if(res.status === "error"){
-                        throw new Error(res.error);
+                        throw new Error(res.msg);
                     }
                     this.dut_id=new_id_res.id;
                 }else{
@@ -144,12 +144,12 @@ class TestRunner{
                 this.sub_assembly_ids.push(id.value);
             }
             run_time = Math.trunc(performance.now()-run_time);
-            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
+            await this.write_identify_results("identify", "Assign or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
             await this.update_ui("identify", this.test_report["identify"]);
         }catch(error){
             this.stop_test = true;
             run_time = Math.trunc(performance.now()-run_time);
-            await this.write_identify_results("identify", "Assigne or get ID from DUT", first_test, this.dut_id, error.message, run_time,"Failed");
+            await this.write_identify_results("identify", "Assign or get ID from DUT", first_test, this.dut_id, error.message, run_time,"Failed");
             await this.update_ui("identify", this.test_report["identify"]);
             return;
         }
@@ -174,7 +174,6 @@ class TestRunner{
 
     async run_stage(stage_name, stage_config){
         let run_time = performance.now();
-        let value = {error:null,data:null};
         let res;
         if(await this.is_key_stage(stage_name, stage_config)){
             return;
@@ -186,8 +185,8 @@ class TestRunner{
             console.log("Running test: "+stage_name);
             if(stage_config['setup']){ // Run setup commands
                 let res = await this.run_commands(stage_config['setup']);
-                if(res.error){
-                    throw new Error(res.error);
+                if(res.status = "error"){
+                    throw new Error(res.msg);
                 }
             }
             if(this.stop_test){
@@ -196,25 +195,28 @@ class TestRunner{
             if(stage_config['test']){
                 //const [device, command] = await this.get_equipment_and_command(stage_config['test'][0]);
                 //await this.equipment[device].write(command);
-                await this.equipment.send_command(stage_config['test'][0]);
+                res = await this.equipment.send_command(stage_config['test'][0]);
+                if(res.status === "error"){
+                    throw new Error(res.msg);
+                }
                 res = await this.equipment.await_responce(stage_config['test'][0]);
                 if(res.status === "error"){
-                    throw new Error(res.error);
+                    throw new Error(res.msg);
                 }
-                if(!res.hasOwnProperty("result")){
+                if(!res.hasOwnProperty("value")){
                     throw new Error("Missing result in responce")
                 }
                 let criteria = stage_config['criteria'];
                 if(criteria['max']||criteria['min']){
                     if(res.value>Number(criteria['max']) && criteria['max']){
-                        throw new Error("Test value out of range, expected max: "+criteria['max']+"  but recived: "+res.value);
+                        throw new Error("Test value out of range, expected max: "+criteria['max']+"  but received: "+res.value);
                     }
                     if(res.value<criteria['min'] && criteria['min']){
-                        throw new Error("Test value out of range, expected min: "+criteria['min']+"  but recived: "+res.value);
+                        throw new Error("Test value out of range, expected min: "+criteria['min']+"  but received: "+res.value);
                     }
                 }else if(criteria['equals']){
                     if(res.value!==Number(criteria['equals'])){
-                        throw new Error("Test value out of range, expected: "+criteria['equals']+"  but recived: "+res.value);
+                        throw new Error("Test value out of range, expected: "+criteria['equals']+"  but received: "+res.value);
                     }
                 }else{
                     throw new Error("Test criteria not found in test stage "+stage_name);
@@ -228,8 +230,8 @@ class TestRunner{
             if(stage_config['destroy']){ // Run setup commands
                 console.log("destroying test setup")
                 let res = await this.run_commands(stage_config['destroy']);
-                if(res.error){
-                    throw new Error(res.error);
+                if(res.status === "error"){
+                    throw new Error(res.msg);
                 }
             }
             run_time = Math.trunc(performance.now()-run_time);
@@ -330,7 +332,7 @@ class TestRunner{
       for(const stage_name of Object.keys(this.test_config)){
         await this.run_stage(stage_name, this.test_config[stage_name]);
         if(this.stop_test){
-            console.log("Test stoped");
+            console.log("Test stopped");
             return;
         }
       }

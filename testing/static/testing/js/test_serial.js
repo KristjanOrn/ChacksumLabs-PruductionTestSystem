@@ -81,7 +81,6 @@ class Serial {
       }
       return {
         status: "ok", 
-        error: "", 
         responce: receivedText.trim()
       }
 
@@ -89,7 +88,7 @@ class Serial {
     } catch (error) {
       return {
         status: "error",
-        error: error.message, 
+        msg: error.message, 
         responce: ""
       }
     }
@@ -97,25 +96,22 @@ class Serial {
 
   async write(data, format) {
     try {
-      switch(format){
-        case "shell":
-          data += '\n';
-          break;
-        case "json":
-          data += '}';
-          break;
+      if(format ==="shell"){
+        data += '\n';
+      }else if(format === "json"){
+        // termination char '}' is part of the json string, no need for additional char
       }
+      console.log(data);
       const dataToSend = new TextEncoder().encode(data);
       await this.writer.write(dataToSend);
       await this.writer.ready;
       return {
         status: "ok",
-        error: ""
       }
     } catch (error) {
       return {
         status: "error",
-        error: "Failed to write '"+data+"' to serial port"
+        msg: "Failed to write '"+data+"' to serial port"
       }
     }
   }
@@ -136,16 +132,15 @@ class Serial {
         case 'json':
           // Here the device sends a serial command
           if(!this.json_commands.hasOwnProperty(command)){
-            throw new Error("referance to Json command: "+command+" - not found");
+            throw new Error("reference to Json command: "+command+" - not found in json test config");
           }
           command_string = this.json_commands[command];
           if(args.length>0){
             command_string['id'] = args[0];
           }
-          console.log(command_string);
-          ret = await this.write(JSON.stringify(command_string));
-          if(ret.status != "ok"){
-            throw new Error(ret.error);
+          ret = await this.write(JSON.stringify(command_string), "json");
+          if(ret.status === "error"){
+            throw new Error(ret.msg);
           }
           break;
         case 'shell':
@@ -153,24 +148,22 @@ class Serial {
           for(let arg of args){
             command_string += ("|"+arg);
           }
-          console.log(command_string);
-          let write_status = await this.write(command_string);
-          if(write_status.status != "ok"){
-            throw new Error(write_status.error);
+          let write_status = await this.write(command_string, "shell");
+          if(write_status.status === "error"){
+            throw new Error(write_status.msg);
           }
           break;
         default:
-          throw new Error("Unsuported serial format");
+          throw new Error("Unsupported serial format");
       }
       return {
         status: "ok",
-        error: "",
       }
     }catch(error){
       return {
         status: "error",
         value: null,
-        error: error.message,
+        msg: error.message,
       }
     }
   }
@@ -184,7 +177,7 @@ class Serial {
           if(res.status==="ok"){
             return await this.parse_json_format(res.responce, this.json_commands[command]);
           }else{
-            throw new Error(res.error);
+            throw new Error(res.msg);
           }
           break;
         case "shell":
@@ -192,7 +185,7 @@ class Serial {
           if(res.status==="ok"){
             return await this.parse_shell_format(res.responce, command);
           }else{
-            throw new Error(res.error);
+            throw new Error(res.msg);
           }
         break;
         default:
@@ -203,7 +196,7 @@ class Serial {
       return {
         status: "error",
         value: null,
-        error: error.message,
+        msg: error.message,
       }
     }
   }
@@ -303,7 +296,7 @@ class Serial {
     
     return {
       status: e==="" ? "ok" : "error",
-      error: e,
+      msg: e,
       value: value
     }
   }
