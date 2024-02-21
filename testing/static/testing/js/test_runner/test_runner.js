@@ -67,14 +67,17 @@ class TestRunner{
         }
         res = await this.equipment.await_responce(command);
         if(res.status != "ok"){
-            throw new Error(res.error);
+            throw new Error(res.msg);
+        }
+        if(!res.hasOwnProperty("value")){
+            throw new Error("Missing result in responce")
         }
         return res;
       }catch(error){
         console.log(error)
         return {
             status: "error",
-            error: error.message, 
+            msg: error.message, 
             value: null};
       } 
     }
@@ -117,7 +120,7 @@ class TestRunner{
             }       
             var id = await this.get_device_id(entries['get'][0]);
             if(id.status === "error"){
-                throw new Error(id.error);
+                throw new Error(id.msg);
             }
             if(this.stop_test){
                 return;
@@ -197,6 +200,9 @@ class TestRunner{
                 res = await this.equipment.await_responce(stage_config['test'][0]);
                 if(res.status === "error"){
                     throw new Error(res.error);
+                }
+                if(!res.hasOwnProperty("result")){
+                    throw new Error("Missing result in responce")
                 }
                 let criteria = stage_config['criteria'];
                 if(criteria['max']||criteria['min']){

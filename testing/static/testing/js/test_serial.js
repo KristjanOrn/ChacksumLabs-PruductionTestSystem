@@ -59,7 +59,7 @@ class Serial {
     }
   }
 
-  async read(timeout) {
+  async read(timeout, format) {
     try {
       let receivedText = "";
       while (true) {
@@ -72,7 +72,10 @@ class Serial {
         }
         const chunk = new TextDecoder().decode(value);
         receivedText += chunk;
-        if (receivedText.includes("\n")) {
+        if (receivedText.includes("\n") && format == "shell") {
+          break;
+        }
+        if(receivedText.includes("}") && format == "json"){
           break;
         }
       }
@@ -92,9 +95,17 @@ class Serial {
     }
   }
 
-  async write(data) {
+  async write(data, format) {
     try {
-      const dataToSend = new TextEncoder().encode(data+'\n');
+      switch(format){
+        case "shell":
+          data += '\n';
+          break;
+        case "json":
+          data += '}';
+          break;
+      }
+      const dataToSend = new TextEncoder().encode(data);
       await this.writer.write(dataToSend);
       await this.writer.ready;
       return {
@@ -169,7 +180,7 @@ class Serial {
       let res;
       switch(format){
         case "json":
-          res = await this.read(timeout);
+          res = await this.read(timeout, "json");
           if(res.status==="ok"){
             return await this.parse_json_format(res.responce, this.json_commands[command]);
           }else{
@@ -177,7 +188,7 @@ class Serial {
           }
           break;
         case "shell":
-          res = await this.read(timeout);
+          res = await this.read(timeout, "shell");
           if(res.status==="ok"){
             return await this.parse_shell_format(res.responce, command);
           }else{
@@ -185,9 +196,9 @@ class Serial {
           }
         break;
         default:
-          throw new Error("unsuported serial format");
+          throw new Error("unsupported serial format");
       }
-      throw new Error("Something whent wrong when reading from serial")
+      throw new Error("Something went wrong when reading from serial")
     }catch(error){
       return {
         status: "error",
@@ -300,24 +311,33 @@ class Serial {
   async parse_json_format(responce_string, command){
     try{
       if(!this.is_valid_JSON(responce_string)){
-        throw new Error("Responce not a valid json format");
+        throw new Error("Response not a valid json format");
       }
       let responce = JSON.parse(responce_string);
       if(!responce.hasOwnProperty("status")){
         throw new Error("Missing status in responce");
       }
+      if(responce.status === "error"){
+        if(responce.hasOwnProperty("debug")){
+          throw new Error("Error at command: "+command.command+" - Device responded with: "+ responce.debug)
+        }else{
+          throw new Error("Error at command: "+command.command+" - No debug message provided by device");
+        }
+      }
       if(responce.status !="ok"){
-        throw new Error("Device responded with status: "+responce.status+" - at command: "+command.command);
+        throw new Error("Device responded with unsupported status: "+responce.status+" - at command: "+command.command);
       }
       if(!responce.hasOwnProperty("ack")){
-        throw new Error("Missing acknowlagement in responce");
+        throw new Error("Missing acknowledgement in responce");
       }
       if(responce.ack != command.command){
-        throw new Error("Failed to acknawlage responce, expected: "+responce.ack+" - but got: "+command.command);
+        throw new Error("Failed to acknowledge responce, expected: "+responce.ack+" - but got: "+command.command);
       }
       if(!responce.hasOwnProperty("result")){
-        throw new Error("Missing result in responce");
-      }
+        return{
+          status: "ok"
+        };
+      } 
       let value = responce.result;
       try{
         if(value === "null"){
@@ -337,7 +357,7 @@ class Serial {
     } catch(error){
       return{
         status:"error",
-        msg: error.msg,
+        msg: error.message,
       }
     }   
   }
