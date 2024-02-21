@@ -8,19 +8,23 @@ JSON serial format
     :depth: 2
 
 The serial interface supports a JSON string format. To use the JSON format the device that is being interfaces must have built in support the format. 
-It is up to you the developer to implement support for the JSON serial format in your device and test equipment. Manager**. Below you will find the specifications for the JSON serial format 
+It is up to you the developer to implement support for the JSON serial format in your device and test equipment. Below you will find the specifications for the JSON serial format 
 for you to implement and instructions on how to use the JSON commands in the **Config Manager**.
 
 
-JSON format spesification
+JSON format specification
 *************************
 Command sent to the device
 --------------------------
 
-The format of the commands the device/equipment receive are standardised to allow the system to add arguments to commands such as the set ID command.
-The only requierment for the device commands json string is that it contains the key "command", asosiated with string that represents the command sent to the device. 
-Additional keys can be used as arguments to the commands. For generated commands such as set ID there are standard argument names that the commands should suport
+The format of the commands the device/equipment receive are standardized to allow the system to add arguments to commands such as the set ID command.
+The only requirement for the device commands json string is that it contains the key "command", associated with string that represents the command sent to the device. 
+Additional keys can be used as arguments to the commands. For generated commands such as set ID there are standard argument names that the commands should support
 So that the system can add the generated data to the argument of the command. See `Standard arguments`_ for further information on the standard arguments.
+
+Unlike the shell format the json format is **not** terminated with a new line char. When format is set to json the system looks for the '}' char as the termination of a message.
+This means that the json strings sent from the DUT can be formatted for readability. This applies to the messages sent from the system as well. Commands are sent in a compact format,
+not containing any tabs, spaces, or new lines. The DUT should use the '}' char to terminate the incoming message.
 
 .. code-block:: json
     :linenos:
@@ -43,7 +47,8 @@ additionally contain the 'result' key-value pair. The resultant key should only 
 under the **test** entry at each test stage.
 
 You can add as many keys to the response as you like, but only the keys listed above will be used by the system. Below is an example response from a device.
-This example contains the results from a test and an optional "debug" and "unit" keys.
+This example contains the results from a test and an optional "debug" and "unit" keys. The debug message is only saved to a test report when the device reponds with 
+**status: "error"**.
 
 .. code-block:: json
     :linenos:
