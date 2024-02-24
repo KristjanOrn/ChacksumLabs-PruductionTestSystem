@@ -1,13 +1,13 @@
 class TestRunner{
-    constructor(config, commands, type, config_id, equipment_handler, ui_callback){
+    constructor(config, type, device_id, config_id, equipment_handler, ui_callback){
       this.test_config=config;
-      this.json_commands=commands;
+      //this.json_commands=commands;
       this.test_config_id = config_id;
       this.device_type = type;
       this.equipment = equipment_handler;
       this.responce_timeout = 5000;
       this.test_report = {};
-      this.dut_id = 0;
+      this.dut_id = device_id;
       this.sub_assembly_ids=[];
       this.stop_test = false;
       this.update_ui = ui_callback;
@@ -105,43 +105,45 @@ class TestRunner{
         get ID from back end with ajax request
         if no ID get sub assembly IDs from device under test.*/
     async identify(config){ 
-      let run_time = performance.now();   
       let first_test = false;
       for (const [device, entries] of Object.entries(config)) {
+        let run_time = performance.now();   
         try{
-            if(entries['setup']){ // Run setup commands
-                let res = await this.run_commands(entries['setup']);
-                if(res.status === "error"){
-                    throw new Error(res.msg);
-                }
-            }
-            if(this.stop_test){
-                return;
-            }       
-            var id = await this.get_device_id(entries['get'][0]);
-            if(id.status === "error"){
-                throw new Error(id.msg);
-            }
-            if(this.stop_test){
-                return;
-            }
-            if(device === "dut"){
-                if(id.value===null){
-                    let new_id_res = await this.get_new_id();
-                    if(new_id_res.status === "error" || new_id_res.status !="ok"){
-                        throw new Error(new_id_res.msg);
-                    }
-                    let res = await this.set_dut_id(new_id_res.id, entries['set'][0]);
-                    first_test=true;
+            if(!(device === "dut" && entries["manual_id"])){
+                if(entries['setup']){ // Run setup commands
+                    let res = await this.run_commands(entries['setup']);
                     if(res.status === "error"){
                         throw new Error(res.msg);
                     }
-                    this.dut_id=new_id_res.id;
-                }else{
-                    this.dut_id = Number(id.value);
                 }
-            }else{
-                this.sub_assembly_ids.push(id.value);
+                if(this.stop_test){
+                    return;
+                }       
+                var id = await this.get_device_id(entries['get'][0]);
+                if(id.status === "error"){
+                    throw new Error(id.msg);
+                }
+                if(this.stop_test){
+                    return;
+                }
+                if(device === "dut"){
+                    if(id.value===null){
+                        let new_id_res = await this.get_new_id();
+                        if(new_id_res.status === "error" || new_id_res.status !="ok"){
+                            throw new Error(new_id_res.msg);
+                        }
+                        let res = await this.set_dut_id(new_id_res.id, entries['set'][0]);
+                        first_test=true;
+                        if(res.status === "error"){
+                            throw new Error(res.msg);
+                        }
+                        this.dut_id=new_id_res.id;
+                    }else{
+                        this.dut_id = Number(id.value);
+                    }
+                }else{
+                    this.sub_assembly_ids.push(id.value);
+                }
             }
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_identify_results("identify", "Assign or get ID from DUT", first_test, this.dut_id, "", run_time, "Passed");
@@ -312,12 +314,7 @@ class TestRunner{
                 cache: false,
                 processData: false,
                 success: function(d) {
-                    console.log(d);
-                    if (d == "ok") {
-                        resolve(true);
-                    }else{
-                        resolve(false);
-                    }
+                        resolve(d);
                 }
             });
         }

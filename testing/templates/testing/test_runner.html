@@ -28,10 +28,14 @@
             <button class="ui icon button" id="manage_connection_button" type="button"><i class="ui cog icon"></i></button>
         </div>
     </form> 
-    <button class="ui button blue left floated" style="margin-top: 15px;" type="button" id="run_test">Run Test</button>
+    <button class="ui button blue left floated" style="margin-top: 15px;" type="button" id="run_test_btn">Run Test</button>
+    
     <button class="ui button red right floated" style="margin-top: 15px;" type="button" id="cancel_test">Cancel Test</button>   
-
-    <table class="ui striped table" style="margin-top: 55px;">
+    <div class="ui input labeled focus" style="margin-top: 15px;display: none;"  id="device_id_input">
+        <div class="ui label">DUT ID:</div>
+        <input type="text" placeholder="Enter DUT ID" id="device_id_text_box">
+      </div>
+    <table class="ui striped table" style="margin-top: 10px;">
         <thead>
             <tr>
                 <th>Test stage</th>

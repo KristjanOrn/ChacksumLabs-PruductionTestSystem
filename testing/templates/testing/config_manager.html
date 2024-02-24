@@ -47,7 +47,7 @@
                         </thead>
                         <tbody id="device_type_table">
                             {% for type in device_type %}
-                            <tr data="{{type.device_type_id}}">
+                            <tr data="device-{{type.device_type_id}}">
                                 <td>{{type.device_type}}</td>
                             </tr>
                             {% endfor %}
@@ -84,8 +84,13 @@
                         </div>
                     </div>
                     <div class="ten wide column" style="height: 100%;">
-                        <div class="ui segment" style="display: flex; justify-content: center; align-items: center; height: 100%; padding: 0;">
-                            <!-- Will finde something interesting to do here :) -->
+                        <div class="ui segment" style="height: 100%; padding: 0;">
+                            <div id="device_id_input" style="display: none;">
+                                <div class="ui header left" style="margin-top: 10%;margin-left: 5%;">DUT ID</div>
+                                <div class="ui input focus" style="margin-left: 5%;width: 90%;">
+                                    <input type="text" placeholder="Enter DUT ID">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

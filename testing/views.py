@@ -68,6 +68,7 @@ def api_device_add(request):
         after device is registered to database
         Creates 'production' status if not in status database table
     """ 
+    ret = {}
     device_type = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
     if request.user.profile.org != device_type.org:
         ret ={
@@ -75,9 +76,23 @@ def api_device_add(request):
             'msg': 'The requested data does not belong to you'
         }
         return JsonResponse(ret)
+   
 
-    dut_device_id = request.POST['device_id']
-
+    #Validate ID
+    try:
+        dut_device_id = (int)(request.POST['device_id'])
+    except:
+        ret = {
+            'status':'error',
+            'msg':'Assigned ID is not valid'
+        }
+        return JsonResponse(ret)
+    if dut_device_id < device_type.lowest_id or dut_device_id > device_type.highest_id:
+        ret = {
+            'status':'error',
+            'msg':'Assigned ID out of device ID range'
+        }
+        return JsonResponse(ret)
     test_report = json.loads(request.POST['report'])
     if request.POST['result'] == "true":
         result = True
@@ -91,7 +106,6 @@ def api_device_add(request):
     if not Devices.objects.filter(device_id=dut_device_id, device_type=device_type).exists():
         device_data = Devices.objects.create(
             #ForeignKey's
-            #pcb_id = Devices.objects.get(pcb_id=1), #allways assigns PCB_ID = 1, need to improve implimentation
             device_type = device_type,
             status = DeviceStatus.objects.get(status='production'),
             device_id = dut_device_id,
@@ -110,7 +124,8 @@ def api_device_add(request):
     test_data.report=json.dumps(test_report)
     test_data.results=result
     test_data.save()
-    return HttpResponse('ok')
+    ret = {'status':'ok'}
+    return JsonResponse(ret)
 
 @login_required
 def api_save_test_conf(request):

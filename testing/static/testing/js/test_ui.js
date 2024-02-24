@@ -100,7 +100,11 @@ $(document).ready(function(){
             "Failed</td></tr>";
     }
     $("#test_table").html(test_table_html);
-}
+  }
+
+  async function handle_manual_id(){
+
+  }
 
   function show_warning(label, msg){
     $.uiAlert({
@@ -125,35 +129,51 @@ $(document).ready(function(){
       time: 3, // time
     });
   }
-
-  $("#run_test").on('click', async function(){
+  
+  async function run_test(device_id){
     var device_type = $("[name='device_select']").val();
 
     if(device_type!=0){
-      $("#run_test").attr("disabled", "disabled");
+      $("#run_test_btn").attr("disabled", "disabled");
       test_table_html = "";
       $("#test_table").html(test_table_html);
       const test_config = await get_config(device_type);
       let equipment_status = await equipment.check_connections(test_config.config.equipment);
       if(equipment_status.status === 'ok'){
-        tester = new TestRunner(test_config['config'], test_config['json_commands'], device_type, test_config['id'], equipment, update_result_table);
+        tester = new TestRunner(test_config['config'], device_type, device_id, test_config['id'], equipment, update_result_table);
         await tester.run_tests();
-        if(await tester.save_results()){
-          show_notification("Test run succsesfully saved", "");
+        let ret = await tester.save_results();
+        if(ret.status==="ok"){
+          show_notification("Test run successfully saved", "");
+        }else if(ret.status==="error"){
+          show_warning("Test run NOT saved",ret.msg);
         }else{
-          show_warning("Test run NOT saved","");
+          show_warning("Problem saving test report");
         }
       }else{
         show_warning("Warning",equipment_status.msg);
       }     
-      $("#run_test").attr("disabled", null);
+      $("#run_test_btn").attr("disabled", null);
     }else{
       show_warning(
         'No test config selected', 
         'Select a device to test before pressing run test'
       );
     }
+  }
+
+  $("#run_test_btn").on('click', async function(){
+    var device_type = $("[name='device_select']").val();
+    const test_config = await get_config(device_type);
+    if(test_config.config.identify.dut.manual_id){
+      if(await validate_id($("#device_id_text_box").val())){
+        run_test(Number($("#device_id_text_box").val()));
+      }
+    }else{
+      await run_test(0);
+    }
   });
+
 
   $("#cancel_test").on('click', async function(){
     try{
@@ -209,9 +229,53 @@ $(document).ready(function(){
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
       const test_config = await get_config(value);
+      if(test_config.config.identify.dut.manual_id){
+        $("#device_id_input").show();
+      }else{
+        $("#device_id_input").hide();
+      }
+      test_table_html = "";
+      $("#test_table").html(test_table_html);
       await connect_equipment({equipment:test_config.config.equipment, json_commands:test_config.json_commands});
     },
   });
+
+  $('#device_id_text_box').keypress(async function(event) {
+    // Check if the Enter key is pressed (key code 13)
+    if (event.which === 13) {
+      if(await validate_id($("#device_id_text_box").val())){
+        run_test(Number($("#device_id_text_box").val()));
+      }
+    }
+  });
+
+  async function get_device_type_info(device_type){
+    return new Promise((resolve)=>{
+        $.ajax({
+            dataType: "json",
+            url: "/scanning/api/get_device_type_info/"+device_type,
+            success: function(data) {   
+                resolve(data);
+            }
+        });
+    });
+  }
+
+  async function validate_id(device_id){
+    let device_type = $("[name='device_select']").val();
+    let type_info = await get_device_type_info(device_type);
+    if(device_id===""){
+      show_warning("Missing ID", "Please provide an ID for the device you are testing");
+      return false;
+    }else if(!Number.isInteger(Number(device_id))){
+      show_warning("Invalid device ID", "The ID entered should be an integer");
+      return false;
+    }else if(device_id > type_info.highest_id || device_id < type_info.lowest_id){
+      show_warning("Invalid ID", " The ID entered is out of the configured ID range for this device");
+      return false;
+    }
+    return true;
+  }
 
 
   async function forgetAllPorts() {

@@ -53,6 +53,7 @@ $(document).ready(function () {
         $("#connection_indicator").text("Disonnected");
         $("#connection_indicator").removeClass("green").addClass("red");
         var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
+        device_type_id = Number(device_type_id.substring(device_type_id.indexOf('-') + 1));
         selected_device = device_type_id;
         selected_config = 0;
         let result = await cm.get_config_history(device_type_id);
@@ -342,6 +343,8 @@ $(document).ready(function () {
             show_warning("Error in config", json_commands.msg);
             return;
         }
+        test_table_html = "";
+        $("#test_result_table").html(test_table_html);
         let connection_status = await equipment.check_connections(test_config.config.equipment);
         if(await cm.is_config_edited()||connection_status.status ==="failed"){
             await connect_equipment({equipment:test_config.config.equipment, json_commands:json_commands.config});
@@ -350,10 +353,9 @@ $(document).ready(function () {
         connection_status = await equipment.check_connections(test_config.config.equipment);
         $("#run_test_btn").hide();
         $("#cancel_run_test_btn").show();
-        test_table_html = "";
-        $("#test_result_table").html(test_table_html);
+        
         if(connection_status.status === 'ok'){
-            tester = new TestRunner(test_config.config, {}, selected_device, null, equipment, update_result_table);
+            tester = new TestRunner(test_config.config, selected_device,0, null, equipment, update_result_table);
             await tester.run_tests();
         }else{
             show_warning("Warning",connection_status.msg);
