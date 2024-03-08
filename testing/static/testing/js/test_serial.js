@@ -132,7 +132,7 @@ class Serial {
         case 'json':
           // Here the device sends a serial command
           if(!this.json_commands.hasOwnProperty(command)){
-            throw new Error("reference to Json command: "+command+" - not found in json test config");
+            throw new Error("reference to Json command: "+command+" - not found in DUT JSON Commands");
           }
           command_string = this.json_commands[command];
           if(args.length>0){

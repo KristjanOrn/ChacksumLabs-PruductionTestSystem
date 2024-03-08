@@ -47,7 +47,8 @@ class TestRunner{
         }catch(error){
             return {
                 status: "error",
-                msg: error.message
+                msg: error.message,
+                value: null
             };
         }       
       }
@@ -186,8 +187,8 @@ class TestRunner{
         try{ 
             console.log("Running test: "+stage_name);
             if(stage_config['setup']){ // Run setup commands
-                let res = await this.run_commands(stage_config['setup']);
-                if(res.status = "error"){
+                res = await this.run_commands(stage_config['setup']);
+                if(res.status === "error"){
                     throw new Error(res.msg);
                 }
             }
@@ -195,8 +196,6 @@ class TestRunner{
                 return;
             }
             if(stage_config['test']){
-                //const [device, command] = await this.get_equipment_and_command(stage_config['test'][0]);
-                //await this.equipment[device].write(command);
                 res = await this.equipment.send_command(stage_config['test'][0]);
                 if(res.status === "error"){
                     throw new Error(res.msg);
@@ -243,7 +242,6 @@ class TestRunner{
             run_time = Math.trunc(performance.now()-run_time);
             await this.write_results("Failed", stage_name, stage_config, Number(res.value), error.message,run_time);
             this.update_ui(stage_name, this.test_report[stage_name]);
-            //this.update_ui(stage_name, stage_config.description, error.message, false);
             return;
         }
     }    
