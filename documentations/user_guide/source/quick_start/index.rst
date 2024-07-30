@@ -13,7 +13,7 @@ For this guide we will create a simple test run that identifies the device, assi
 The device we will test will be a an Arduino with a demonstration scetch that you can download 
 :download:`here <static/serial_test_device.zip>`. The application has been tested and is known to work int the google chrome browser.
 
-.. note:: In this guide, device under test will be refered to as DUT.
+.. note:: In this guide, device under test will be referred to as DUT.
 
 When you log in, you are greeted with the test runner page. This is where the tests will be run in the production environment.
 
@@ -75,8 +75,8 @@ Configuration template has been added to the text editor. We will use the text e
 
 .. image:: img/config_manager_template.png
 
-The *Config Drafts* table lists all the test configs that are beeing worked 
-on and you can select witch one you want to edit. From a draft you can releas a config that will then be displayed in the 
+The *Config Drafts* table lists all the test configs that are being worked 
+on and you can select witch one you want to edit. From a draft you can release a config that will then be displayed in the 
 *Config History* table. (More about that in `Release config`_). Additionally, from the *Config History* table you can save 
 a copy of the released config as draft, save changes and releases a new version. Now lets edit the template configuration 
 to create a test run for ourselves Device.
@@ -94,14 +94,14 @@ The test config is written in yaml and has 3 layers. Stage, entry and parameters
     stage:
       entry1:
         parameter: some_value1
-        parameter: some_valie2
+        parameter: some_value2
       entry2:
         parameter1: some_value1
         parameter2: some_value2
 
 The highest level is the stage and there are a number of built stages. In this guide we will look at the equipment stage, identify stage and the test stage. 
-The name of the stages need to be correct for them to be recognised as a key stage.An exeption to this is the test stage. There can be any number of test 
-stages with in a config and can have arbituary names. Any stage that is not a key stage (that is in our case, equipment and identify) will be asumed to be a test stage.
+The name of the stages need to be correct for them to be recognized as a key stage.An exception to this is the test stage. There can be any number of test 
+stages with in a config and can have arbitrary names. Any stage that is not a key stage (that is in our case, equipment and identify) will be assumed to be a test stage.
 
 
 setup equipment stage
@@ -114,8 +114,8 @@ the template already in the text editor.
 
     equipment:
       dut:
-        baudrate: 9600
-        com_type: serial
+        baud-rate: 9600
+        com-type: serial
         format: shell
         usbVendorId: 6790
  
@@ -130,10 +130,10 @@ used for the identification proses to distinguish the DUT from other equipment u
 
 The parameters specified for the equipment **dut** define the communication with the equipment and how it is identified. 
 
-**com_type**:
+**com-type**:
 Defines the communication method used with the equipment. In this case, we use a serial interface. The rest of the parameters are all serial interface configurations.
 
-**baudrate**:
+**baud-rate**:
 Sets the baud rate of the serial communication.
 
 **format**:
@@ -159,7 +159,7 @@ Write in the test config to send commands to the equipment. They have the follow
     equipment_name :$ message_string
 
 Where equipment_name refers to the name defined in the equipment stage in the config. (See `setup equipment stage`_). The ": $" characters are used to separate the equipment name from the message string.
-And the message_string is the string set over serial to the equipment specified by the equipemtn_name.
+And the message_string is the string set over serial to the equipment specified by the equipment_name.
 
 .. note:: All spaces are removed from the command string before sending the command to the device/equipment.
 
@@ -176,7 +176,7 @@ The message is a single string without tabs or spaces and terminated with a new 
 The command should be the first part of the message followed by optional arguments. If no arguments are used, then there should be no '|' character.
 For commands that supply generated values, such as the *set_id* entry in the *identify* stage, the system will add the generated value as an argument. 
 
-Recived messages from the DUT/equipment ar in the format
+Received messages from the DUT/equipment ar in the format
 
 .. code-block:: none
     
@@ -185,7 +185,7 @@ Recived messages from the DUT/equipment ar in the format
 Where **ok** is an acknowledgement form the device that the command executed successfully. Alternatively, the acknowledgement can be **error**. After the acknowledgment there is an '|' character separation
 The return value from the acknowledgement. The return value can be an integer or string depending on the command. For logic response use 0 or 1.
 
-Setup identificatoin stage
+Setup identification stage
 **************************
 
 The identification stage is used to get an ID from the DUT and to assign an ID to the DUT. You can additionally get an ID from a sub assembly within the DUT.
@@ -325,8 +325,8 @@ We expect this test to pass because the return value from the 'test' command is 
 
   equipment:
     dut:
-      baudrate: 9600
-      com_type: serial
+      baud-rate: 9600
+      com-type: serial
       format: shell
       usbVendorId: 6790
     
@@ -405,7 +405,7 @@ all the connections should automatically refresh, and the test should start exec
 
 You can click on the rows in the *result table* to get more detailed information on each test stage.
 
-.. image:: img/config_manager_resutl_table.png
+.. image:: img/config_manager_result_table.png
 
 Release config
 ==============

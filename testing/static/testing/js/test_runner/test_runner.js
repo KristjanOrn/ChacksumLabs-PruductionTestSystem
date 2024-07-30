@@ -5,7 +5,7 @@ class TestRunner{
       this.test_config_id = config_id;
       this.device_type = type;
       this.equipment = equipment_handler;
-      this.responce_timeout = 5000;
+      this.response_timeout = 5000;
       this.test_report = {};
       this.dut_id = device_id;
       this.sub_assembly_ids=[];
@@ -13,16 +13,16 @@ class TestRunner{
       this.update_ui = ui_callback;
     };
 
-    /* Requests new ID from backend, returnes a promes of new ID
+    /* Requests new ID from backend, returns a proems of new ID
     TODO: Add error handling*/
     async get_new_id(){
       return new Promise((resolve)=>{
-        var formdata = new FormData();
-        formdata.append("device_type", this.device_type);
+        var form_data = new FormData();
+        form_data.append("device_type", this.device_type);
         $.ajax({
           url: 'api/get_new_id',
           type: 'POST',
-          data: formdata,
+          data: form_data,
           contentType: false,
           processData: false,
           success: function(id) {
@@ -32,7 +32,7 @@ class TestRunner{
       });
     }
 
-    /* Runs a sequens of commands expecting a 'ok' responce*/
+    /* Runs a sequins of commands expecting a 'ok' response*/
     async run_commands(commands){
       for (const entry of commands) {
         try{
@@ -40,7 +40,7 @@ class TestRunner{
             if(res.status === "error"){
                 throw new Error(res.msg);
             }
-            res = await this.equipment.await_responce(entry);
+            res = await this.equipment.await_response(entry);
             if(res.status === "error"){
                 throw new Error(res.msg);
             }
@@ -64,7 +64,7 @@ class TestRunner{
         if(res.status === "error"){
             throw new Error(res.msg);
         }
-        res = await this.equipment.await_responce(command);
+        res = await this.equipment.await_response(command);
         if(res.status === "error"){
             throw new Error(res.msg);
         }
@@ -87,7 +87,7 @@ class TestRunner{
             if(res.status === "error"){
                 throw new Error(res.msg);
             }
-            res = await this.equipment.await_responce(command);
+            res = await this.equipment.await_response(command);
             if(res.status === "error"){
                 throw new Error(res.msg);
             }else{
@@ -200,12 +200,12 @@ class TestRunner{
                 if(res.status === "error"){
                     throw new Error(res.msg);
                 }
-                res = await this.equipment.await_responce(stage_config['test'][0]);
+                res = await this.equipment.await_response(stage_config['test'][0]);
                 if(res.status === "error"){
                     throw new Error(res.msg);
                 }
                 if(!res.hasOwnProperty("value")){
-                    throw new Error("Missing result in responce")
+                    throw new Error("Missing result in response")
                 }
                 let criteria = stage_config['criteria'];
                 if(criteria['max']||criteria['min']){

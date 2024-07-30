@@ -28,7 +28,7 @@ $(document).ready(function(){
         for(let equip in equipment_conf){
           row = $('<tr>');
           let name = $('<td>').text(equip)
-          let com_type = $('<td>').text(equipment_conf[equip].com_type);
+          let com_type = $('<td>').text(equipment_conf[equip]["com-type"]);
           let action_cell = $('<td>').attr('id', equip);
           // Check if equipment is connected
           let equipment_status = await equipment.check_connections({[equip]:equipment_conf[equip]});
@@ -210,12 +210,12 @@ $(document).ready(function(){
       $("#connection_indicator").text("Connected");
       $("#connection_indicator").removeClass("red").addClass("green");
     }else if(equipment_status.status === "failed"){
-      // cound not finde all the equipment, open connection setup modal
-      $("#connection_indicator").text("Disonnected");
+      // could not find all the equipment, open connection setup modal
+      $("#connection_indicator").text("Disconnected");
       $("#connection_indicator").removeClass("green").addClass("red");
       show_warning("Warning", equipment_status.msg);
     }else{
-      $("#connection_indicator").text("Disonnected");
+      $("#connection_indicator").text("Disconnected");
       $("#connection_indicator").removeClass("green").addClass("red");
       show_warning("Warning", equipment_status.msg);
     }

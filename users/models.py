@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 
-class Organisation(models.Model):
+class Organization(models.Model):
     name = models.CharField(max_length=30)
     no_of_licenses = models.IntegerField()
 
@@ -17,7 +17,7 @@ class Role(models.Model):
 class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, editable=False)
     image = models.ImageField(default='default.jpg', upload_to='profile_pics')
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE)
     role = models.ForeignKey(Role, on_delete=models.CASCADE)
 
     def __str__(self):

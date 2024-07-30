@@ -4,7 +4,7 @@ from django.http import HttpResponse
 from django.template import loader
 from .models import Devices, Scans, DeviceTypes
 from testing.models import TestRuns
-from users.models import Profile, Organisation
+from users.models import Profile, Organization
 from django.db.models import OuterRef, Subquery, DateTimeField, IntegerField, BooleanField
 import json
 from django.core.serializers.json import DjangoJSONEncoder
@@ -16,7 +16,7 @@ def index(request):
     scans = Scans.objects.all()
     title = 'Scanner'
     context = {
-        'scanns': scans,
+        'scans': scans,
         'title': title,
     }
     return render(request, 'scanning/index.html', context)
@@ -103,7 +103,7 @@ def api_add_device_type(request):
     else:
         ret = {
             'status': 'error',
-            'msg': 'Your account is not asosiatd with an organization, plees contact Kristjan +354-849-8036, orninn96@gmail.com to fix this'
+            'msg': 'Your account is not associated with an organization, pleas contact Kristjan +354-849-8036, orninn96@gmail.com to fix this'
         }
     return JsonResponse(ret)
 

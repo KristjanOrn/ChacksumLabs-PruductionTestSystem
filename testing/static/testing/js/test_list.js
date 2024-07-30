@@ -58,13 +58,13 @@ $(document).ready(function(){
         report = JSON.parse(result['report']);
 
         for(stage in report){
-            new_line = write_result_taple_entry(stage, report[stage]);
+            new_line = write_result_table_entry(stage, report[stage]);
             test_table_html += new_line;
         }
         $("#sidebar_result_table").html(test_table_html);
     }
 
-    function write_result_taple_entry(stage_name, stage_result){
+    function write_result_table_entry(stage_name, stage_result){
         let test_table_html ="";
         if(stage_name==="identify"){
 

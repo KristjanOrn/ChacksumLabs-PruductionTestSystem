@@ -3,7 +3,7 @@ class config_editor{
 
     constructor(text_area, mode){
         this.editor = CodeMirror.fromTextArea(text_area, {
-            mode: mode,      // Select text highliting
+            mode: mode,      // Select text highlighting
             lineNumbers: true, // Optionally, enable line numbers
             theme: 'dracula',  // Optionally, set the CodeMirror theme
             readOnly: true,

@@ -1,23 +1,23 @@
 from django.db import models
 from django.utils import timezone
 from django.core.exceptions import ValidationError
-from users.models import Organisation
+from users.models import Organization
 
 
 # Create your models here.
 
 class DeviceTypes(models.Model):
     
-    suported_id_types ={
-        ('int', 'Intager number')
+    sported_id_types ={
+        ('int', 'Integer number')
     }
 
     device_type_id = models.AutoField(primary_key=True)
     device_type = models.CharField(max_length = 128)
-    id_type = models.CharField(max_length = 30, choices=suported_id_types)
+    id_type = models.CharField(max_length = 30, choices=sported_id_types)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ('device_type', 'org')
@@ -55,7 +55,7 @@ class Devices(models.Model):
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     sub_assembly_id  = models.ForeignKey('self', on_delete=models.CASCADE,editable=False, null=True)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE, editable=False)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE, editable=False)
 
     class Meta:
         unique_together = ('device_id', 'device_type') 
@@ -69,10 +69,10 @@ class Devices(models.Model):
 class Scans(models.Model):
     scan_id = models.AutoField(primary_key=True)
     description = models.TextField(default='')
-    date = models.DateTimeField('Date of Scann', default=timezone.now)
+    date = models.DateTimeField('Date of Scan', default=timezone.now)
     devices = models.ManyToManyField(Devices)
     status = models.ForeignKey(DeviceStatus, on_delete=models.CASCADE)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE, editable=False)
 
 

@@ -98,12 +98,12 @@ class config_manager{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success: async (responce) => {
-                    responce = JSON.parse(responce);
-                    if (responce['status'] === "ok") {
+                success: async (response) => {
+                    response = JSON.parse(response);
+                    if (response['status'] === "ok") {
                         this.last_saved_config = await this.config_editor.get_text_from_editor();
                         this.last_saved_json_commands= await this.json_editor.get_text_from_editor();
-                        resolve(responce['id']);
+                        resolve(response['id']);
                     }
                 }
             });
@@ -126,11 +126,11 @@ class config_manager{
                 contentType: false,
                 cache: false,
                 processData: false,
-                success:(responce) => {
-                    responce = JSON.parse(responce);
-                    if (responce['status'] === "ok") {
+                success:(response) => {
+                    response = JSON.parse(response);
+                    if (response['status'] === "ok") {
                         this.last_saved_config = this.config_editor.get_text_from_editor();
-                        resolve(responce['id']);
+                        resolve(response['id']);
                     }
                 }
             });

@@ -7,6 +7,6 @@ def index(request):
     return redirect('/testing/')
 
 @login_required
-def page_not_found(request, expeption=None):
+def page_not_found(request, exception=None):
     print("404 page not found")
     return render(request, 'not_found.html', status=404)

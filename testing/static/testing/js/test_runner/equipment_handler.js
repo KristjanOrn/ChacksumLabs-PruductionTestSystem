@@ -1,7 +1,7 @@
 /**
- * This file contains the API for handeling and reading messages to and from devices. 
- * The API supports differents types of message formats, shell and json.
- * It handles the inturpretation and returns the data available for each format
+ * This file contains the API for handling and reading messages to and from devices. 
+ * The API supports different types of message formats, shell and json.
+ * It handles the parsing and returns the data available for each format
  */
 import Serial from '../test_serial.js';
 
@@ -13,7 +13,7 @@ class equipment_handler{
     constructor(connections, equipment_config){
         this.equipment = {};
         this.is_connected = false;
-        this.responce_timeout = 5000;
+        this.response_timeout = 5000;
     }
     /**
      * 
@@ -28,7 +28,7 @@ class equipment_handler{
             if(command_info.status === "error"){
                 throw new Error(command_info.msg);
             }
-            let com_type = this.equipment[command_info.device]['com_type']||'undefined';
+            let com_type = this.equipment[command_info.device]['com-type']||'undefined';
             switch(com_type){
                 case 'serial':
                     let res = await this.equipment[command_info.device].interface.send_serial_command(
@@ -39,7 +39,7 @@ class equipment_handler{
                     return res;
                     break;
                 case 'undefined':
-                    throw new Error("Unrecognized device or com_type missing");
+                    throw new Error("Unrecognized device or com-type missing");
                     break;
                 default:
                     throw new Error("Communication type "+com_type+" not recognized");
@@ -55,30 +55,30 @@ class equipment_handler{
         }
     }
 
-    async await_responce(command_string){
+    async await_response(command_string){
         try{
             let data;
             const command_info = await this.get_equipment_and_command(command_string);
             if(command_info.status === "error"){
                 throw new Error(command_info.msg);
             }
-            let com_type = this.equipment[command_info.device]['com_type']||'undefined';
+            let com_type = this.equipment[command_info.device]['com-type']||'undefined';
             switch(com_type){
                 case 'serial':
-                    // wait for serial responce and interpret the respons
-                    return await this.equipment[command_info.device].interface.read_serial_responce(
+                    // wait for serial response and interpret the respond
+                    return await this.equipment[command_info.device].interface.read_serial_response(
                         command_info.command,
                         this.equipment[command_info.device].format,
-                        this.responce_timeout
+                        this.response_timeout
                     );
                     break;
                 case 'undefined':
-                    throw new Error("Unrecognized device or com_type missing");
+                    throw new Error("Unrecognized device or com-type missing");
                     break;
                 default:
                     throw new Error("Communication type "+com_type+" not recognized");
             }
-            throw new Error("Something when wrong in awaiting for responce");
+            throw new Error("Something when wrong in awaiting for response");
         }catch(error){
             return {
                 status: "error",
@@ -116,11 +116,11 @@ class equipment_handler{
             if(equipment_conf === undefined){
                 throw new Error("Missing equipment config in test config");
             }
-            let com_type = equipment_conf['com_type']||'undefined';
+            let com_type = equipment_conf['com-type']||'undefined';
             switch(com_type){
                 case "serial":
-                    if(!await equipment_conf.hasOwnProperty("baudrate")){
-                        throw new Error("missing serial baudrate config for equipment config");
+                    if(!await equipment_conf.hasOwnProperty("baud-rate")){
+                        throw new Error("missing serial baud-rate config for equipment config");
                     }
                     if(!(await equipment_conf.hasOwnProperty("usbVendorId")||
                             equipment_conf.hasOwnProperty("usbProductId"))){
@@ -130,7 +130,7 @@ class equipment_handler{
                     ret = await device.add_port(equipment_conf, true);
                 
                     if(ret.status === "ok"){
-                        ret = await device.connect(equipment_conf.baudrate);
+                        ret = await device.connect(equipment_conf["baud-rate"]);
                         if(ret.status === "error"){
                             throw new Error("Unable to connect to equipment - "+ret.msg);
                         }
@@ -139,13 +139,13 @@ class equipment_handler{
                     }else if(ret.status==="error"){
                         throw new Error(ret.msg);
                     }else{
-                        throw new Error("Unknown responce: "+ret+" - when geting available ports");
+                        throw new Error("Unknown response: "+ret+" - when getting available ports");
                         //TODO: log error in log file here
                     }
                     this.equipment[name] = {
-                        com_type: com_type,
-                        format: equipment_conf.format,
-                        interface: device,
+                        "com-type": com_type,
+                        "format": equipment_conf.format,
+                        "interface": device,
                     };  
                     break;
                 default:
@@ -166,7 +166,7 @@ class equipment_handler{
 
     /**
      * 
-     * @param {Object} test_config Ajavascript objcet with the format {equipment:equipment config, json_commands: json command config}
+     * @param {Object} test_config A javascript object with the format {equipment:equipment config, json_commands: json command config}
      * @returns A status object
      */
     async identify_equipment(test_config){
@@ -177,25 +177,25 @@ class equipment_handler{
                 throw new Error("Missing equipment config in test config");
             }
             for(let equip_name in equipment_conf){
-                let com_type = equipment_conf[equip_name]['com_type']||'undefined';
+                let com_type = equipment_conf[equip_name]['com-type']||'undefined';
                 if(this.equipment.hasOwnProperty(equip_name)){
                     ret.status = "redundant";
                     throw new Error("Equipment: "+equip_name+" - already connected");
                 }
                 switch(com_type){
                     case 'serial':
-                        if(!await equipment_conf[equip_name].hasOwnProperty("baudrate")){
-                            throw new Error("missing serial baudrate config for equipment: "+equip_name);
+                        if(!await equipment_conf[equip_name].hasOwnProperty("baud-rate")){
+                            throw new Error("missing serial baud-rate config for equipment: "+equip_name);
                         }
                         if(!(await equipment_conf[equip_name].hasOwnProperty("usbVendorId")||
                             equipment_conf[equip_name].hasOwnProperty("usbProductId"))){
                                 throw new Error("Missing equipment identification");
                             }
                         let device = new Serial(test_config.json_commands);
-                        ret = await device.finde_port(equipment_conf[equip_name]);
+                        ret = await device.find_port(equipment_conf[equip_name]);
                     
                         if(ret.status === "ok"){
-                            ret = await device.connect(equipment_conf[equip_name].baudrate);
+                            ret = await device.connect(equipment_conf[equip_name]["baud-rate"]);
                             if(ret.status === "error"){
                                 throw new Error("Unable to connect to equipment: "+equip_name+" - "+ret.msg);
                             }
@@ -204,19 +204,19 @@ class equipment_handler{
                         }else if(ret.status==="error"){
                             throw new Error(ret.msg);
                         }else{
-                            throw new Error("Unknown responce: "+ret+" - when geting available ports");
+                            throw new Error("Unknown response: "+ret+" - when gating available ports");
                             //TODO: log error in log file here
                         }
                         this.equipment[equip_name] = {
-                            com_type: com_type,
-                            format: equipment_conf[equip_name].format,
-                            interface: device,
+                            "com-type": com_type,
+                            "format": equipment_conf[equip_name].format,
+                            "interface": device,
                         };
                         break;
                     case 'undefined':
-                        throw new Error('Equipment '+equip_name+' missig com_type in config')
+                        throw new Error('Equipment '+equip_name+' missing com-type in config')
                     default: 
-                        throw new Error('Unsuported com_type: '+com_type+', in equipment: '+equip_name);
+                        throw new Error('Unsupported com-type: '+com_type+', in equipment: '+equip_name);
                 }       
                 
             }
@@ -239,20 +239,20 @@ class equipment_handler{
             if(Object.keys(this.equipment).length===0){
                 return {
                     status: 'error',
-                    msg: 'No connection astablihed'
+                    msg: 'No connection established'
                 }
             }
             for(let equip_name in this.equipment){
-                switch(this.equipment[equip_name].com_type){
+                switch(this.equipment[equip_name].com-type){
                     case 'serial':
                         ret = await this.equipment[equip_name].interface.disconnect();
                         if(ret.status!="ok"){
-                            throw new Error("Unable to disconnect equioment: "+equip_name+" - "+ret.msg)
+                            throw new Error("Unable to disconnect equipment: "+equip_name+" - "+ret.msg)
                         }
                         //delete this.equipment[equip_name];
                         break;
                     default:
-                        throw new Error("Error disconnecting equipment: "+equip_name+" - unknown com_type")
+                        throw new Error("Error disconnecting equipment: "+equip_name+" - unknown com-type")
                 }
             }
             this.equipment = {};

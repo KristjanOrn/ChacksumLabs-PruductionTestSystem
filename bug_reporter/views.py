@@ -22,4 +22,4 @@ def api_save_bug_report(request):
     )
     new_report.save()
     return HttpResponse("ok")
-    # TODO: Send bugreport to me via email
+    # TODO: Send bug report to me via email

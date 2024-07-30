@@ -50,7 +50,7 @@ $(document).ready(function () {
 
     async function select_device_type(selected){
         equipment.disconnect_all();
-        $("#connection_indicator").text("Disonnected");
+        $("#connection_indicator").text("Disconnected");
         $("#connection_indicator").removeClass("green").addClass("red");
         var device_type_id = $(selected).attr('data'); // get data from second cell of clicked row;
         device_type_id = Number(device_type_id.substring(device_type_id.indexOf('-') + 1));
@@ -130,7 +130,7 @@ $(document).ready(function () {
 
     async function select_config(conf_id){
         equipment.disconnect_all();
-        $("#connection_indicator").text("Disonnected");
+        $("#connection_indicator").text("Disconnected");
         $("#connection_indicator").removeClass("green").addClass("red");
         selected_config = conf_id;
         await cm.load_config(conf_id);
@@ -240,7 +240,7 @@ $(document).ready(function () {
                 await update_config_manager_tables(result);
                 await select_config(conf_id);
                 await cm.unlock_editor(conf_editor);
-                show_notification("","Config succsesfully saved");
+                show_notification("","Config successfully saved");
             }else{
                 show_warning("", "No config selected");
             }
@@ -303,7 +303,7 @@ $(document).ready(function () {
             $("#new_config_modal").modal("hide");
             let result = await cm.get_config_history(selected_device);
             await update_config_manager_tables(result);
-            show_notification("","Config succsesfully saved");
+            show_notification("","Config successfully saved");
             $("[name='name']", "#new_config_modal").val("");
             $("[name='changelog']", "#new_config_modal").val("");
             await select_config(selected_config);
@@ -321,7 +321,7 @@ $(document).ready(function () {
     $("#run_test_btn").on('click', async function(){
         if(selected_device===0){
             show_warning(
-                'No devce selected', 
+                'No device selected', 
                 'Select a device to test before pressing run test'
             );
             return;
@@ -370,7 +370,7 @@ $(document).ready(function () {
                 await cm.unlock_editor(json_editor);
             }else{
                 await cm.lock_editor(json_editor);
-                show_warning("JSON commands not enabled","Set the dut format to 'json' to use json comands")
+                show_warning("JSON commands not enabled","Set the dut format to 'json' to use json commands")
             }
         }
     });
@@ -389,7 +389,7 @@ $(document).ready(function () {
             }
             await connect_equipment({equipment:conf.config.equipment, json_commands:json.config});
         }else{
-            show_warning("Warning", "Plees select a config so equipment can be connected and setup")
+            show_warning("Warning", "please select a config so equipment can be connected and setup")
         }
     });
 
@@ -408,7 +408,7 @@ $(document).ready(function () {
             for(let equip in equipment_conf){
               row = $('<tr>');
               let name = $('<td>').text(equip)
-              let com_type = $('<td>').text(equipment_conf[equip].com_type);
+              let com_type = $('<td>').text(equipment_conf[equip]["com-type"]);
               let action_cell = $('<td>').attr('id', equip);
               // Check if equipment is connected
               let equipment_status = await equipment.check_connections({[equip]:equipment_conf[equip]});
@@ -453,12 +453,12 @@ $(document).ready(function () {
           $("#connection_indicator").text("Connected");
           $("#connection_indicator").removeClass("red").addClass("green");
         }else if(equipment_status.status === "failed"){
-          // cound not finde all the equipment, open connection setup modal
-          $("#connection_indicator").text("Disonnected");
+          // could not find all the equipment, open connection setup modal
+          $("#connection_indicator").text("Disconnected");
           $("#connection_indicator").removeClass("green").addClass("red");
           show_warning("Warning", equipment_status.msg);
         }else{
-          $("#connection_indicator").text("Disonnected");
+          $("#connection_indicator").text("Disconnected");
           $("#connection_indicator").removeClass("green").addClass("red");
           show_warning("Warning", equipment_status.msg);
         }

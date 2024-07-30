@@ -37,7 +37,7 @@ $(document).ready(function() {
             success:(d) => {
                 if (d == "ok") {
                   show_notification("Bug report successfully sent","");
-                  reloada_after_delay(2);
+                  reload_after_delay(2);
                 }else if(d = "error"){
                   show_error("Error","Unable to save bug report"); 
                 }
@@ -46,7 +46,7 @@ $(document).ready(function() {
     });
   }
   
-  function reloada_after_delay(delay) {
+  function reload_after_delay(delay) {
     setTimeout(function() {
         location.reload();
     }, delay*1000); // 5000 milliseconds = 5 seconds
