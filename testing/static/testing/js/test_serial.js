@@ -81,7 +81,7 @@ class Serial {
       }
       return {
         status: "ok", 
-        responce: receivedText.trim()
+        response: receivedText.trim()
       }
 
 
@@ -89,7 +89,7 @@ class Serial {
       return {
         status: "error",
         msg: error.message, 
-        responce: ""
+        response: ""
       }
     }
   }
@@ -168,14 +168,14 @@ class Serial {
     }
   }
 
-  async read_serial_responce(command, format, timeout=5000){
+  async read_serial_response(command, format, timeout=5000){
     try{
       let res;
       switch(format){
         case "json":
           res = await this.read(timeout, "json");
           if(res.status==="ok"){
-            return await this.parse_json_format(res.responce, this.json_commands[command]);
+            return await this.parse_json_format(res.response, this.json_commands[command]);
           }else{
             throw new Error(res.msg);
           }
@@ -183,7 +183,7 @@ class Serial {
         case "shell":
           res = await this.read(timeout, "shell");
           if(res.status==="ok"){
-            return await this.parse_shell_format(res.responce, command);
+            return await this.parse_shell_format(res.response, command);
           }else{
             throw new Error(res.msg);
           }
@@ -204,10 +204,10 @@ class Serial {
 /**
  *  Takes in equipment config and looks for a already approved serial port to connect to and sets this.port
  * @param {*} equipment_conf 
- * @retuns status object, status: 'ok' if serial port found, 
- *          status: 'unauthorised' if not found in list of available ports
+ * @returns status object, status: 'ok' if serial port found, 
+ *          status: 'unauthorized' if not found in list of available ports
  */
-  async finde_port(equipment_conf){
+  async find_port(equipment_conf){
     const ports = await navigator.serial.getPorts();
 
     let port_info;
@@ -264,18 +264,18 @@ class Serial {
     }
   }
 
-  async parse_shell_format(responce, command){
+  async parse_shell_format(response, command){
     // Responses ar on the format
     // "ok-value" where "-value" is optional
     let e = "";
     let status;
     let value;
-    responce = responce.replace(/\s/g, "");
-    let len = responce.length;
-    let index =  responce.indexOf("|");
+    response = response.replace(/\s/g, "");
+    let len = response.length;
+    let index =  response.indexOf("|");
     if(index > 0){
-      status = responce.substring(0, index);
-      value = responce.substring(index+1, len);
+      status = response.substring(0, index);
+      value = response.substring(index+1, len);
       try{
         if(value === "null"){
           value=null;
@@ -286,12 +286,12 @@ class Serial {
         e = "Return value must be a number"
       }
     }else{
-      status = responce;
+      status = response;
       value = null;
     }
 
     if(status != "ok"){
-      e = "Failed to acknowledge responce at command: "+command
+      e = "Failed to acknowledge response at command: "+command
     }
     
     return {
@@ -301,37 +301,37 @@ class Serial {
     }
   }
 
-  async parse_json_format(responce_string, command){
+  async parse_json_format(response_string, command){
     try{
-      if(!this.is_valid_JSON(responce_string)){
+      if(!this.is_valid_JSON(response_string)){
         throw new Error("Response not a valid json format");
       }
-      let responce = JSON.parse(responce_string);
-      if(!responce.hasOwnProperty("status")){
-        throw new Error("Missing status in responce");
+      let response = JSON.parse(response_string);
+      if(!response.hasOwnProperty("status")){
+        throw new Error("Missing status in response");
       }
-      if(responce.status === "error"){
-        if(responce.hasOwnProperty("debug")){
-          throw new Error("Error at command: "+command.command+" - Device responded with: "+ responce.debug)
+      if(response.status === "error"){
+        if(response.hasOwnProperty("debug")){
+          throw new Error("Error at command: "+command.command+" - Device responded with: "+ response.debug)
         }else{
           throw new Error("Error at command: "+command.command+" - No debug message provided by device");
         }
       }
-      if(responce.status !="ok"){
-        throw new Error("Device responded with unsupported status: "+responce.status+" - at command: "+command.command);
+      if(response.status !="ok"){
+        throw new Error("Device responded with unsupported status: "+response.status+" - at command: "+command.command);
       }
-      if(!responce.hasOwnProperty("ack")){
-        throw new Error("Missing acknowledgement in responce");
+      if(!response.hasOwnProperty("ack")){
+        throw new Error("Missing acknowledgement in response");
       }
-      if(responce.ack != command.command){
-        throw new Error("Failed to acknowledge responce, expected: "+responce.ack+" - but got: "+command.command);
+      if(response.ack != command.command){
+        throw new Error("Failed to acknowledge response, expected: "+response.ack+" - but got: "+command.command);
       }
-      if(!responce.hasOwnProperty("result")){
+      if(!response.hasOwnProperty("result")){
         return{
           status: "ok"
         };
       } 
-      let value = responce.result;
+      let value = response.result;
       try{
         if(value === "null"){
           value=null;

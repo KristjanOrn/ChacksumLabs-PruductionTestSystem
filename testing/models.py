@@ -2,7 +2,7 @@ from django.db import models
 from django.utils import timezone
 from scanning.models import DeviceTypes, Devices
 from django.contrib.auth.models import User
-from users.models import Organisation
+from users.models import Organization
 
 # Create your models here.
 
@@ -15,7 +15,7 @@ class TestConfig(models.Model):
     json_commands = models.TextField(default="")
     updated = models.DateTimeField()
     revision = models.IntegerField()
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE, editable=False)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE, editable=False)
     developer = models.ManyToManyField(User)
     
     def __str__(self):
@@ -29,7 +29,7 @@ class TestRuns(models.Model):
     results = models.BooleanField(default=False)
     device_type = models.ForeignKey(DeviceTypes, on_delete=models.CASCADE)
     test_conf_rev = models.ForeignKey(TestConfig, on_delete=models.CASCADE, default=0)
-    org = models.ForeignKey(Organisation, on_delete=models.CASCADE)
+    org = models.ForeignKey(Organization, on_delete=models.CASCADE)
     tester = models.ForeignKey(User, on_delete=models.CASCADE)
 
     def __str__(self):

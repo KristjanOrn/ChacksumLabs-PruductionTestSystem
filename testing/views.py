@@ -23,7 +23,7 @@ from testing.models import TestConfig
 def device_test_list(request):
     test_list = TestRuns.objects.filter(org=request.user.profile.org).order_by('-test_date')
     template = loader.get_template('testing/test_list.html')
-    title = 'Device Testreports'
+    title = 'Device Test Reports'
     context = {
         'test_list': test_list,
         'title': title
@@ -64,7 +64,7 @@ def api_device_add(request):
 
     """ Adds test results to database, if device does not exist 
         in database a new entry will be created.
-        Device status will be sett to 'Production' automaticly 
+        Device status will be sett to 'Production' automatically 
         after device is registered to database
         Creates 'production' status if not in status database table
     """ 
@@ -132,10 +132,10 @@ def api_save_test_conf(request):
 
     entry = TestConfig.objects.get(config_id=request.POST['id'])
     if entry.org == request.user.profile.org:
-    # update entry with recived data
+    # update entry with received data
         time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         if entry.revision > 0: # Is saved config already released
-            #Create a new entry in the test config with the same config as the one with the ID recived
+            #Create a new entry in the test config with the same config as the one with the ID received
             new_config = TestConfig.objects.create(
                 # Primary Keys
                 name = request.POST['name'],
@@ -148,7 +148,7 @@ def api_save_test_conf(request):
                 org = entry.org,
             )
             new_config.save()
-            responce = {
+            response = {
                 'status': 'ok',
                 'id': new_config.config_id
             }
@@ -159,16 +159,16 @@ def api_save_test_conf(request):
             entry.updated = datetime.now()
             entry.revision = 0
             entry.save()
-            responce = {
+            response = {
                 'status': 'ok',
                 'id': entry.config_id
             } 
-        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
-    responce = {
+        return HttpResponse(json.dumps(response,  cls=DjangoJSONEncoder))
+    response = {
             'status': 'error',
             'id': None
     } 
-    return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
+    return HttpResponse(json.dumps(response,  cls=DjangoJSONEncoder))
     
 @login_required
 def api_save_new_test_conf(request):
@@ -178,10 +178,10 @@ def api_save_new_test_conf(request):
         conf_template = {
             "equipment": {
                 "dut": {
-                    "com_type": "serial",
+                    "com-type": "serial",
                     "format": "shell",
                     "usbVendorId": 6790,
-                    "baudrate": 9600
+                    "baud-rate": 9600
                 }
             },
             "identify": {
@@ -217,17 +217,17 @@ def api_save_new_test_conf(request):
             org = request.user.profile.org,
         )
         new_config.save()
-        responce = {
+        response = {
             'status':'ok',
             'id':new_config.config_id
         }
-        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
+        return HttpResponse(json.dumps(response,  cls=DjangoJSONEncoder))
     except:
-        responce = {
+        response = {
             'status':'error',
             'id':None
         }
-        return HttpResponse(json.dumps(responce,  cls=DjangoJSONEncoder))
+        return HttpResponse(json.dumps(response,  cls=DjangoJSONEncoder))
    
 @login_required
 def api_release_config(request):
@@ -342,7 +342,7 @@ def api_get_new_id(request):
         }
         return JsonResponse(ret)
 
-    # The suported id types can be found in scannging models.py in the DeviceTypes model
+    # The supported id types can be found in scanning models.py in the DeviceTypes model
     if device_type.id_type == 'int':
         highest_id_of_device_type = Devices.objects.filter(device_type=device_type
             ).annotate(id_as_int=Cast('device_id', models.IntegerField())

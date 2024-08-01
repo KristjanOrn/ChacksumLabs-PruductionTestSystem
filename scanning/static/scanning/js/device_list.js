@@ -129,7 +129,7 @@ $(document).ready(function(){
                     "</thead>"+
                     "<tbody id='"+report_id+"-table'>";
             for(stage in test_report){
-                new_line = write_result_taple_entry(stage, test_report[stage], report_id);
+                new_line = write_result_table_entry(stage, test_report[stage], report_id);
                 test_table_html += new_line;
             }
             test_table_html+=
@@ -141,7 +141,7 @@ $(document).ready(function(){
         }        
     }
 
-    function write_result_taple_entry(stage_name, stage_result, report_id){
+    function write_result_table_entry(stage_name, stage_result, report_id){
         let test_table_html ="";
         if(stage_name==="identify"){
 
