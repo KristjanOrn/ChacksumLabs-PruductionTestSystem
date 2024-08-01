@@ -7,8 +7,8 @@ JSON serial format
     :local:
     :depth: 2
 
-The serial interface supports a JSON string format. To use the JSON format the device that is being interfaces must have built in support the format. 
-It is up to you the developer to implement support for the JSON serial format in your device and test equipment. Below you will find the specifications for the JSON serial format 
+The serial interface supports a JSON string format. To use the JSON format the device that is being interfaced must have built in support for the format. 
+It is up to you the developer to implement the support for the JSON serial format in your device and test equipment. Below you will find the specifications for the JSON serial format 
 for you to implement and instructions on how to use the JSON commands in the **Config Manager**.
 
 
@@ -40,14 +40,14 @@ not containing any tabs, spaces, or new lines. The DUT should use the '}' char t
 Response from device
 --------------------
 
-Every message/command sent to the device must respond with a message containing at least the 'status' and 'back' key-value pairs.
+Every message/command sent to the device must respond with a message containing at least the 'status' and 'ack' key-value pairs.
 Where **status** indicates the status of the command execution where "ok" means successful command execution and the **ack** should be the sent command 
-repeated to confirm what command was executed. That is the value of the command key in the json string. Commands that return a value to the test runner should 
-additionally contain the 'result' key-value pair. The resultant key should only contain integer values. This would be a response to the commands that are executed 
+repeated to confirm what command was executed. That is the value of the command key in the json string received by the DUT. Commands that return a value to the test runner should 
+additionally contain the 'result' key-value pair. The result key should only contain integer values. This would be a response to the commands that are executed 
 under the **test** entry at each test stage.
 
 You can add as many keys to the response as you like, but only the keys listed above will be used by the system. Below is an example response from a device.
-This example contains the results from a test and an optional "debug" and "unit" keys. The debug message is only saved to a test report when the device responds with 
+This example contains the results from a test and an optional "debug"key. The debug message is only saved to a test report when the device responds with 
 **status: "error"**.
 
 .. code-block:: json
@@ -57,7 +57,6 @@ This example contains the results from a test and an optional "debug" and "unit"
       "status": "ok",
       "ack": "get_device_current",
       "result": 50,
-      "unit": "mA",
       "debug": "Expected x but got y, is the cable connected?"
     }
 
@@ -97,15 +96,15 @@ This example would assign the device the id 10000234.
 Using JSON in the test config
 *****************************
 
-In the config manager you need to set the equipment config for the DUT to 'json'. This will allow you to use the *DUT JSON Command* editor 
-To define the json string commands that you can reference in the test config. The below config shows the format set to json.
+In the config manager under the stage equipment config for the DUT you need to set the format parameter to 'json'. This will allow you to use the *DUT JSON Command* editor 
+tab in the config editor to define the json string commands that you can reference in the test config. The below config shows the format set to json.
 
 .. code-block:: yaml
     :linenos:
 
     equipment:
         dut:
-            baudrate: 9600
+            baud-rate: 9600
             com-type: 'serial'
             format: 'json'
             usbVendorId: 6790
@@ -183,7 +182,7 @@ The yaml test config:
             - "Test the accelerometer"
         criteria:
             max: 15
-            min:5
+            min: 5
         test:
             - "dut:$test_command" 
 
