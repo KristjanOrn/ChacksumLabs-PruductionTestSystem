@@ -8,13 +8,13 @@ from users.models import Organization
 
 class DeviceTypes(models.Model):
     
-    sported_id_types ={
+    supported_id_types ={
         ('int', 'Integer number')
     }
 
     device_type_id = models.AutoField(primary_key=True)
     device_type = models.CharField(max_length = 128)
-    id_type = models.CharField(max_length = 30, choices=sported_id_types)
+    id_type = models.CharField(max_length = 30, choices=supported_id_types)
     lowest_id = models.IntegerField()
     highest_id = models.IntegerField()
     org = models.ForeignKey(Organization, on_delete=models.CASCADE)
