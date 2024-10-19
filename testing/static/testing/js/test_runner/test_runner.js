@@ -1,3 +1,4 @@
+import NativeCommandHandler from './native_command_handler.js';
 class TestRunner{
     constructor(config, type, device_id, config_id, equipment_handler, ui_callback){
       this.test_config=config;
@@ -11,6 +12,7 @@ class TestRunner{
       this.sub_assembly_ids=[];
       this.stop_test = false;
       this.update_ui = ui_callback;
+      this.native_commands = new NativeCommandHandler();
     };
 
     /* Requests new ID from backend, returns a proems of new ID
@@ -36,6 +38,10 @@ class TestRunner{
     async run_commands(commands){
       for (const entry of commands) {
         try{
+            if(await this.native_commands.is_native_command(entry)){
+                await this.native_commands.handle_native_command(entry);
+                continue;
+            }
             let res = await this.equipment.send_command(entry);
             if(res.status === "error"){
                 throw new Error(res.msg);
