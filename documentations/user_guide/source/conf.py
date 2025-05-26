@@ -6,9 +6,9 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#project-information
 
-project = 'PMS User Guide'
-copyright = '2023, PMS'
-author = 'PMS'
+project = 'Checksum Labs User Guide'
+copyright = '2025, Checksum Labs'
+author = 'Checksum Labs Team'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

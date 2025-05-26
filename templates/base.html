@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head>
-    <title>{% block title %}{% endblock %} | Production Management System</title>
+    <title>{% block title %}{% endblock %} | Checksum Labs</title>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.css">
@@ -34,7 +34,8 @@
 <div class="ui fixed inverted menu">
   <div class="ui container">
     <div class="header item">
-      Production Management System
+      <img src="{% static 'common/images/Checksumlabs-logo.png' %}" alt="Logo" style= "margin-right: 10px;">
+      Checksum Labs
     </div>
     <a href="{% url 'scanning:device_list' %}" class="item"><i class="microchip icon"></i>Devices</a>
     <a href="{% url 'testing:device_test_list' %}" class="item"><i class="list icon"></i></i>Test Runs</a>

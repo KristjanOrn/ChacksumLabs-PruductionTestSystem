@@ -3,9 +3,9 @@
    You can adapt this file completely to your liking, but it should at least
    contain the root `toctree` directive.
 
-Welcome to the PMS documentation!
-======================================
-Welcome to the Production Management System (PMS) user guide. Here you will fined instructions on how to get started using PMS and resources to help you develop your tests 
+Welcome to the Checksum Labs documentation!
+===========================================
+Welcome to the Checksum Labs user guide. Here you will fined instructions on how to get started using Checksum Labs production management system and resources to help you develop your tests 
 
 .. toctree::
    :maxdepth: 1
