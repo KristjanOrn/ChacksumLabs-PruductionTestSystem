@@ -29,20 +29,42 @@ $(document).ready(function () {
         }
     });
 
+    // Reload editors when a tab is selected
+    $('.menu .item').on('click', function() {
+        const activeTab = $(this).attr('data-tab');
+        if (activeTab === 'tab1') {
+            conf_editor.refresh();
+        } else if (activeTab === 'tab2') {
+            json_editor.refresh();
+        }
+    });
+
+    /**
+     *  Display the unsaved changes modal, returns true if user confirms to continue
+     *  and false if user cancels.
+     */
+    function show_unsave_changes_modal() {
+        return new Promise((resolve) => {
+            $("#unsaved_changes_modal").modal({
+                closable: false,
+                onApprove: function() {
+                    console.log("Continuing without saving...");
+                    resolve(true); // Resolve with true when user approves
+                },
+                onDeny: function() {
+                    resolve(false); // Resolve with false when user cancels
+                }
+            }).modal('show');
+        });
+    }
+
     $('#device_type_table').on('click','tr', async function() {
         let selected_row = this;
         if(await cm.is_config_edited()){
-            $("#unsaved_changes_modal").modal({
-                closable: false,
-                onApprove: async function() {
-                  // Handle "Continue" button click
-                  await select_device_type(selected_row);
-                },
-                onDeny: async function() {
-                  // Handle "Cancel" button click
-                  return;
-                }
-            }).modal('show');
+            if( await show_unsave_changes_modal()){
+                // User confirmed to continue
+                await select_device_type(selected_row);
+            }
         }else{
             await select_device_type(selected_row);
         }
@@ -68,18 +90,11 @@ $(document).ready(function () {
         // Get the selected row's content and update the main text area
         var selected_row = $(this).attr('data');
         if(await cm.is_config_edited()){
-            $("#unsaved_changes_modal").modal({
-                closable: false,
-                onApprove: async function() {
-                  // Handle "Continue" button click
-                    await cm.unlock_editor(conf_editor);
-                    await select_config(selected_row);
-                },
-                onDeny: async function() {
-                  // Handle "Cancel" button click
-                    return;
-                }
-            }).modal('show');
+            if(await show_unsave_changes_modal()){
+                // User confirmed to continue
+                await cm.unlock_editor(conf_editor);
+                await select_config(selected_row);    
+            }
         }else{
             await cm.unlock_editor(conf_editor);
             await select_config(selected_row);    
@@ -90,25 +105,18 @@ $(document).ready(function () {
     $('#history_table').on('click', 'tr', async function () {
         var selected_row = $(this).attr('data');
         if(await cm.is_config_edited()){
-            $("#unsaved_changes_modal").modal({
-                closable: false,
-                onApprove: async function() {
-                  // Handle "Continue" button click
-                    console.log("Continuing without saving...");
-                    await cm.lock_editor(conf_editor);
-                    await select_config(selected_row);
-                },
-                onDeny: async function() {
-                  // Handle "Cancel" button click
-                    console.log("Canceled");
-                    return;
-                }
-            }).modal('show');
+            if(await show_unsave_changes_modal()){
+                // User confirmed to continue
+                await cm.lock_editor(conf_editor);
+                await cm.lock_editor(json_editor);
+                await select_config(selected_row);
+            }
         }else{
             await cm.lock_editor(conf_editor);
-            await select_config(selected_row);    
+            await cm.lock_editor(json_editor);
+            await select_config(selected_row);
         }
-
+        show_message("Note", "Released config is read only, create a draft to edit this config");
     });
 
     $('#test_result_table').on('click', 'tr', async function() {
@@ -366,11 +374,15 @@ $(document).ready(function () {
     
     $("#json_editor_tab").on('click', async function(){
         if(selected_config!=0){
-            if(await cm.is_json_command_enabled()){
-                await cm.unlock_editor(json_editor);
-            }else{
+            if(await cm.is_conf_released(selected_config)){
                 await cm.lock_editor(json_editor);
-                show_warning("JSON commands not enabled","Set the dut format to 'json' to use json commands")
+            }else{
+               if(await cm.is_json_command_enabled()){
+                    await cm.unlock_editor(json_editor);
+                }else{
+                    await cm.lock_editor(json_editor);
+                    show_warning("JSON commands not enabled","Set the dut format to 'json' to use json commands")
+                }
             }
         }
     });
@@ -516,6 +528,17 @@ $(document).ready(function () {
           icon: 'warning sign', // icon in semantic-UI
           time: 10, // time
           })
+    }
+
+    function show_message(label, msg){
+         $.uiAlert({
+          textHead: label, // header
+          text: msg, // Text
+          bgcolor: '#808080', // background-color
+          textcolor: '#fff', // color
+          position: 'bottom-right',// position . top And bottom ||  left / center / right
+          time: 3, // time
+        });
     }
 
     function show_notification(label,msg){
