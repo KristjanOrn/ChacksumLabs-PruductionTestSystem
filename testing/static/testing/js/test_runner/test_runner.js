@@ -116,7 +116,7 @@ class TestRunner{
       for (const [device, entries] of Object.entries(config)) {
         let run_time = performance.now();   
         try{
-            if(!(device === "dut" && entries["manual_id"])){
+            if(!(device === "dut" && entries["manual-id"])){
                 if(entries['setup']){ // Run setup commands
                     let res = await this.run_commands(entries['setup']);
                     if(res.status === "error"){

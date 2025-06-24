@@ -165,7 +165,7 @@ $(document).ready(function(){
   $("#run_test_btn").on('click', async function(){
     var device_type = $("[name='device_select']").val();
     const test_config = await get_config(device_type);
-    if(test_config.config.identify.dut.manual_id){
+    if(test_config.config.identify.dut['manual-id']){
       if(await validate_id($("#device_id_text_box").val())){
         run_test(Number($("#device_id_text_box").val()));
       }
@@ -228,7 +228,7 @@ $(document).ready(function(){
     onChange: async function (value, text, $selectedItem) {
       // Handle the selection change here
       const test_config = await get_config(value);
-      if(test_config.config.identify.dut.manual_id){
+      if(test_config.config.identify.dut['manual-id']){
         $("#device_id_input").show();
       }else{
         $("#device_id_input").hide();
