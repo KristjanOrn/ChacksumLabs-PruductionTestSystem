@@ -457,11 +457,13 @@ $(document).ready(function () {
 
     async function connect_equipment(equipment_conf){
         $("#run_test_btn").attr("disabled", "disabled");
-        await equipment.disconnect_all();
+        var ret = await equipment.disconnect_all();
+        if(ret.status === "error"){
+          show_warning("Error", ret.msg);
+        }
         let equipment_status = await equipment.identify_equipment(equipment_conf);
         if(equipment_status.status === "ok"){
           await show_notification("Connected", " Successfully connected to equipment");
-          // TODO: Update UI to indicate that equipment is connected and ready to test
           $("#connection_indicator").text("Connected");
           $("#connection_indicator").removeClass("red").addClass("green");
         }else if(equipment_status.status === "failed"){

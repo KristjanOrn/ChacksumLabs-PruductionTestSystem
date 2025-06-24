@@ -243,7 +243,7 @@ class equipment_handler{
                 }
             }
             for(let equip_name in this.equipment){
-                switch(this.equipment[equip_name].com-type){
+                switch(this.equipment[equip_name]['com-type']){
                     case 'serial':
                         ret = await this.equipment[equip_name].interface.disconnect();
                         if(ret.status!="ok"){
