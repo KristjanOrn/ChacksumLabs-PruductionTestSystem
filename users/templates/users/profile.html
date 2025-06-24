@@ -43,11 +43,12 @@
             </form>
           </div>
         </div>
-        <a href="/logout" class="item">
-          <button class="ui button red fluid" style="margin-top: 15px;" type="button" id="logout_btn">
+        <form method="post" action="{% url 'logout' %} ">
+          {% csrf_token %}
+          <button type="submit" class="ui button red fluid" style="margin-top: 15px;" id="logout_btn">
             <i class="sign out icon"></i> Sign Out
           </button>
-        </a>
+        </form>
       </div>
     </div>
     <div class="four wide column"></div>
