@@ -34,7 +34,7 @@
 {% block content%}
 <div class="ui container" style="height: 100%;">
     <div class="ui grid" style="height: 100%;">
-        <div class="three wide column" style="margin-top: 5%;height: 95%;">
+        <div class="column" style="width: 17%;margin-top: 5%;height: 95%;">
             <div class="ui row" style="height: 45%;">
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Top left table 
@@ -71,31 +71,13 @@
                 </div>
             </div>
         </div>
-        <div class="nine wide column" style="margin-top: 5%;height: 95%;">
-            <div class="ui row" style="height: 25%;">
-                <div class="ui grid" style="height: 100%; width: 100%; margin: 0px;">
-                    <div class="six wide column" style="height: 100%;">
-                        <div class="ui segment no-padding" style="height: 100%;">
-                            <div class="ui center aligned large header">{{title}}</div>
-                            <button class="ui icon button" id="refresh_connection_button" type="button"><i class="ui redo icon"></i></button>
-                            <div class="ui red large label" id="connection_indicator">Disconnected</div>
-                            <button class="ui icon button" id="manage_connection_button" type="button"><i class="ui cog icon"></i></button>
-                         
-                        </div>
-                    </div>
-                    <div class="ten wide column" style="height: 100%;">
-                        <div class="ui segment" style="height: 100%; padding: 0;">
-                            <div id="device_id_input" style="display: none;">
-                                <div class="ui header left" style="margin-top: 10%;margin-left: 5%;">DUT ID</div>
-                                <div class="ui input focus" style="margin-left: 5%;width: 90%;">
-                                    <input type="text" placeholder="Enter DUT ID">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <div class="column" style="width: 60%; margin-top: 5%; height: 95%;">
+            <div class="ui row" style="height: 10%;">
+                <div class="ui segment no-padding" style="height: 100%;">
+                    <div class="ui left aligned large header">{{title}}</div>
                 </div>
             </div>
-            <div class="ui row" style="height: 70%;">    
+            <div class="ui row" style="height: 85%;">    
                 <div class="ui segment" style="height: 100%;">
                     <div class="ui top attached tabular menu">
                         <a class="active item" data-tab="tab1" id="editor_tab">Test Config</a>
@@ -118,8 +100,8 @@
                 </div>
             </div>
         </div>
-        <div class="four wide column" style="margin-top: 5%;height: 95%;">
-            <div class="ui row" style="height: 45%;">
+        <div class="column" style="width: 23%;margin-top: 5%;height: 95%;">
+            <div class="ui row" style="height: 40%;">
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Top Right table 
                         Config history list-->
@@ -134,7 +116,7 @@
                     </table>
                 </div>
             </div>
-            <div class="ui row" style="height: 50%;">
+            <div class="ui row" style="height: 45%;">
                 <div class="ui segment no-padding" style="overflow-y: auto; height: 100%; padding-left: 0px;padding-right: 0px;padding-top: 0px;">
                     <!-- Bottom left table 
                         Test results list-->
@@ -151,6 +133,13 @@
                         <tbody id="test_result_table">
                         </tbody>
                     </table>
+                </div>
+            </div>
+            <div class="ui row" style="height: 10%;">
+                <div class="ui segment no-padding" style="height: 100%;">
+                    <button class="ui icon button" id="refresh_connection_button" type="button"><i class="ui redo icon"></i></button>
+                    <div class="ui red large label" id="connection_indicator">Disconnected</div>
+                    <button class="ui icon button" id="manage_connection_button" type="button"><i class="ui cog icon"></i></button>
                 </div>
             </div>
         </div>
