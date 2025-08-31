@@ -9,7 +9,8 @@ from users.models import Organization
 class DeviceTypes(models.Model):
     
     supported_id_types ={
-        ('int', 'Integer number')
+        ('int', 'Integer number'),
+        ('hex', 'Hexadecimal number'),
     }
 
     device_type_id = models.AutoField(primary_key=True)
@@ -30,12 +31,11 @@ class DeviceTypes(models.Model):
     
     def validate_id_range(self, low,high):
         if int(low) > int(high):
-            print(low)
-            print(type(low))
             raise ValidationError('Highest ID must be greater than Lowest ID, low: '+str(low)+', high: '+str(high))
     
     def clean(self):
-        self.validate_id_range(self.lowest_id, self.highest_id)
+        if self.id_type == 'int':
+            self.validate_id_range(self.lowest_id, self.highest_id)
 
     def save(self, *args, **kwargs):
         self.clean()

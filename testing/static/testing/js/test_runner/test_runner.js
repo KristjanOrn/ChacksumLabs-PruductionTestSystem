@@ -146,7 +146,7 @@ class TestRunner{
                         }
                         this.dut_id=new_id_res.id;
                     }else{
-                        this.dut_id = Number(id.value);
+                        this.dut_id = id.value;
                     }
                 }else{
                     this.sub_assembly_ids.push(id.value);

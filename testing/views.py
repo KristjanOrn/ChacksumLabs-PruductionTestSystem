@@ -80,19 +80,24 @@ def api_device_add(request):
 
     #Validate ID
     try:
-        dut_device_id = (int)(request.POST['device_id'])
+        if device_type.id_type == 'hex':
+            int(request.POST['device_id'], 16) # Check if valid hex
+            dut_device_id = request.POST['device_id']
+        elif device_type.id_type == 'int':
+            dut_device_id = (int)(request.POST['device_id'])
+            if dut_device_id < device_type.lowest_id or dut_device_id > device_type.highest_id:
+                ret = {
+                    'status':'error',
+                    'msg':'Assigned ID out of device ID range'
+                }
+                return JsonResponse(ret)
     except:
         ret = {
             'status':'error',
             'msg':'Assigned ID is not valid'
         }
         return JsonResponse(ret)
-    if dut_device_id < device_type.lowest_id or dut_device_id > device_type.highest_id:
-        ret = {
-            'status':'error',
-            'msg':'Assigned ID out of device ID range'
-        }
-        return JsonResponse(ret)
+   
     test_report = json.loads(request.POST['report'])
     if request.POST['result'] == "true":
         result = True

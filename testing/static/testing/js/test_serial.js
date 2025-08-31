@@ -336,7 +336,7 @@ class Serial {
         if(value === "null"){
           value=null;
         }else{
-          value = Number(value);
+          value = value;
         }
       }catch(error){ 
         throw new Error("Return value must be a number");

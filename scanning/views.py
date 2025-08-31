@@ -27,10 +27,22 @@ def scanner(request):
 
 @login_required
 def device_manager(request):
-    device_types = DeviceTypes.objects.filter(org=request.user.profile.org).order_by('device_type')
+    # Get device types for the user's organization
+    device_types = DeviceTypes.objects.filter(
+        org=request.user.profile.org
+    ).order_by('device_type')
+    
+    # Convert ID_TYPE_CHOICES to a list of dicts
+    id_types = [{"value": value, "label": label} for value, label in DeviceTypes.supported_id_types]
+    
     title = "Device Manager"
-    return render(request, 'scanning/device_manager.html', {'title': title, 'device_type': device_types})
-
+    context = {
+        'title': title,
+        'device_type': device_types,
+        'id_type': id_types
+    }
+    
+    return render(request, 'scanning/device_manager.html', context)
 @login_required
 def device_list(request):
     latest = TestRuns.objects.filter(device_id=OuterRef('pk')
@@ -70,7 +82,7 @@ def api_edit_device_type(request):
     entry = DeviceTypes.objects.get(device_type_id=request.POST['device_type'])
     if entry.org == request.user.profile.org:
         entry.device_type = request.POST['name']
-        entry.id_type='int'
+        entry.id_type=request.POST['id_type']
         entry.lowest_id = int(request.POST['lowest_id'])
         entry.highest_id = int(request.POST['highest_id'])
         entry.save()
@@ -87,14 +99,21 @@ def api_add_device_type(request):
             'status':'exists',
             'msg':'A device already has the selected name'
         })
+    if request.POST['id_type'] == 'int':
+        min_id=int(request.POST['lowest_id'])
+        max_id=int(request.POST['highest_id'])
+    else:
+        min_id=0
+        max_id=0
     if request.user.profile.org.name != 'NoOrgSelected':
         new_device_type = DeviceTypes.objects.create(
             device_type=request.POST['name'],
-            id_type='int',
-            lowest_id=request.POST['lowest_id'],
-            highest_id=request.POST['highest_id'],
+            id_type=request.POST['id_type'],
+            lowest_id=min_id,
+            highest_id=max_id,
             org=request.user.profile.org
         )
+        
         new_device_type.save()
         ret = {
             'status': 'ok',
