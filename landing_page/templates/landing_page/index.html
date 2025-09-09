@@ -1,0 +1,360 @@
+{% load static %}
+<!DOCTYPE html>
+<!-- saved from url=(0046)https://semantic-ui.com/examples/homepage.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <!-- Standard Meta -->
+  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+
+  <!-- Site Properties -->
+  <title>Checksum Labs</title>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.css">
+  <link rel="stylesheet" type="text/css" href="{% static 'common/css/Semantic-UI-Alert.css' %}">
+  <link rel="icon" href="{% static 'common/images/favicon.png' %}" type="image/x-icon">
+  <!-- <link rel="stylesheet" href="{% static 'Semantic-UI-CSS-master/semantic.min.css' %}"> -->
+  <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+  <!-- <script src="{% static 'js/jquery.js' %}"></script> -->
+  <script src="https://cdn.jsdelivr.net/npm/semantic-ui@2.3.1/dist/semantic.min.js"></script>
+  <script src="{% static 'common/js/Semantic-UI-Alert.js' %}"></script>
+
+  <style type="text/css">
+    .hidden.menu {
+      display: none;
+    }
+
+    /* masthead now uses a background image (replace hero.jpg with your asset) */
+    .masthead.segment {
+      min-height: 700px;
+      padding: 1em 0em;
+      background-image: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("{% static 'landing_page/media/pcb_background.jpg' %}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: #fff;
+    }
+    .masthead .logo.item img {
+      margin-right: 1em;
+    }
+    .masthead .ui.menu .ui.button {
+      margin-left: 0.5em;
+    }
+    .masthead h1.ui.header {
+      margin-top: 3em;
+      margin-bottom: 0em;
+      font-size: 4em;
+      font-weight: normal;
+      color: #fff;
+    }
+    .masthead h2 {
+      font-size: 1.7em;
+      font-weight: normal;
+      color: #f3f3f3;
+    }
+
+    .ui.vertical.stripe {
+      padding: 8em 0em;
+    }
+    .ui.vertical.stripe h3 {
+      font-size: 2em;
+    }
+    .ui.vertical.stripe .button + h3,
+    .ui.vertical.stripe p + h3 {
+      margin-top: 3em;
+    }
+    .ui.vertical.stripe .floated.image {
+      clear: both;
+    }
+    .ui.vertical.stripe p {
+      font-size: 1.33em;
+    }
+    .ui.vertical.stripe .horizontal.divider {
+      margin: 3em 0em;
+    }
+
+    .quote.stripe.segment {
+      padding: 0em;
+    }
+    .quote.stripe.segment .grid .column {
+      padding-top: 5em;
+      padding-bottom: 5em;
+    }
+
+    .footer.segment {
+      padding: 5em 0em;
+    }
+
+    .secondary.pointing.menu .toc.item {
+      display: none;
+    }
+
+    /* Consistent alignment for partner logos and team members */
+    /* Ensure grid columns center their content vertically and horizontally */
+    .ui.grid .column.center.aligned,
+    .ui.grid .column.centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Team member layout for wide screens: image + text aligned vertically center */
+    .team-member {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      justify-content: flex-start;
+    }
+    .team-member .ui.image {
+      flex: 0 0 auto;
+    }
+    .team-member .member-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: left;
+    }
+
+    /* On small screens stack image above text */
+    @media only screen and (max-width: 700px) {
+      .ui.fixed.menu {
+        display: none !important;
+      }
+      .secondary.pointing.menu .item,
+      .secondary.pointing.menu .menu {
+        display: none;
+      }
+      .secondary.pointing.menu .toc.item {
+        display: block;
+      }
+      .masthead.segment {
+        min-height: 350px;
+      }
+      .masthead h1.ui.header {
+        font-size: 2em;
+        margin-top: 1.5em;
+      }
+      .masthead h2 {
+        margin-top: 0.5em;
+        font-size: 1.5em;
+      }
+
+      .team-member {
+        flex-direction: column;
+        text-align: center;
+      }
+      .team-member .member-info {
+        text-align: center;
+      }
+    }
+
+
+  </style>
+
+ <!--  <script src="./Homepage - Semantic_files/jquery.min.js.download"></script><link type="text/css" rel="stylesheet" id="dark-mode-custom-link"><link type="text/css" rel="stylesheet" id="dark-mode-general-link"><style lang="en" type="text/css" id="dark-mode-custom-style"></style><style lang="en" type="text/css" id="dark-mode-native-style"></style><style lang="en" type="text/css" id="dark-mode-native-sheet"></style>
+  <script src="./Homepage - Semantic_files/visibility.js.download"></script>
+  <script src="./Homepage - Semantic_files/sidebar.js.download"></script>
+  <script src="./Homepage - Semantic_files/transition.js.download"></script> -->
+  <script>
+  $(document)
+    .ready(function() {
+
+      // fix menu when passed
+      $('.masthead')
+        .visibility({
+          once: false,
+          onBottomPassed: function() {
+            $('.fixed.menu').transition('fade in');
+          },
+          onBottomPassedReverse: function() {
+            $('.fixed.menu').transition('fade out');
+          }
+        })
+      ;
+
+      // create sidebar and attach to menu open
+      $('.ui.sidebar')
+        .sidebar('attach events', '.toc.item')
+      ;
+
+    })
+  ;
+  </script>
+</head>
+<body class="pushable">
+
+<!-- Following Menu -->
+<div class="ui large top fixed menu transition hidden">
+  <div class="ui container">
+    <a href="#top" class="active item">Home</a>
+    <a href="#services" class="item">Services</a>
+    <a href="#partners" class="item">Our Partners</a>
+    <a href="{% url 'docs:user_guide' %}" class="item" target="_blank">Docs</a>
+    <a href="#team" class="item">Meet the team</a>
+    <div class="right menu">
+      <div class="item">
+        <a href="{% url 'testing:index' %}" class="ui button">Go To Lab</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sidebar Menu -->
+<div class="ui vertical inverted sidebar menu left">
+  <a href="#top" class="active item">Home</a>
+  <a href="#services" class="item">Services</a>
+  <a href="#partners" class="item">Our Partners</a>
+  <a href="{% url 'docs:user_guide' %}" class="item" target="_blank">Docs</a>
+  <a href="#team" class="item">Meet the team</a>
+  <a href="{% url 'testing:index' %}" class="item">Go to Lab</a>
+</div>
+
+
+<!-- Page Contents -->
+<div class="pusher">
+  <div class="ui inverted vertical masthead center aligned segment">
+
+    <div class="ui container">
+      <div class="ui large secondary inverted pointing menu">
+        <a class="toc item">
+          <i class="sidebar icon"></i>
+        </a>
+        <a href="#top" class="active item">Home</a>
+        <a href="#services" class="item">Services</a>
+        <a href="#partners" class="item">Our Partners</a>
+        <a href="{% url 'docs:user_guide' %}" class="item" target="_blank">Docs</a>
+        <a href="#team" class="item">Meet the team</a>
+        <div class="right item">
+          <a href="{% url 'testing:index' %}" class="ui inverted button">Go To Lab</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ui text container">
+      <h1 class="ui inverted header">
+        Checksum Labs
+      </h1>
+      <h2>Ensuring Quality, From Design to Delivery</h2>
+      <a href="{% url 'docs:user_guide' %}" class="ui huge primary button">Get Started <i class="right arrow icon"></i></a>
+    </div>
+  </div>
+
+   <!-- Services Section -->
+    <section id="services" class="ui vertical stripe quote segment">
+      <div class="ui container">
+        <div class="ui three column stackable center aligned grid">
+          <div class="column">
+            <i class="cogs icon service-icon"></i>
+            <h3>Automated Testing</h3>
+            <p>Ensure every device meets quality standards with automated testing for your production line.</p>
+          </div>
+          <div class="column">
+            <i class="clipboard check icon service-icon"></i>
+            <h3>Traceability Solutions</h3>
+            <p>Track and document every device to meet regulatory compliance and maintain audit readiness.</p>
+          </div>
+          <div class="column">
+            <i class="wrench icon service-icon"></i>
+            <h3>Custom Product Design</h3>
+            <p>Design tailored products and test fixtures to optimize your manufacturing workflow.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+  <div class="ui vertical stripe segment" id="partners">
+    <div class="ui text container">
+      <h3 class="ui center aligned header">Our Partners</h3>
+      <div class="ui two column stackable grid" style="align-items: center;">
+        <div class="column center aligned">
+          <a href="https://www.sonomicro.com/" target="_blank" rel="noopener">
+            <img src="{% static 'landing_page/media/sono-micro-logo.webp' %}" class="ui medium image" alt="Sono Micro">
+          </a>
+        </div>
+        <div class="column center aligned">
+          <a href="https://www.circularlibrary.network/" target="_blank" rel="noopener">
+            <img src="{% static 'landing_page/media/CLN-logo.png' %}" class="ui small image" alt="CLN">
+          </a>
+        </div>
+        <!-- Add more columns/logos as needed -->
+      </div>
+    </div>
+  </div>
+
+  <div class="ui vertical stripe segment" id="team">
+    <div class="ui text container">
+      <h3 class="ui center aligned header">Our Team</h3>
+      <p style="text-align:center;">Meet the people building our products and supporting our customers.</p>
+
+      <div class="ui two column stackable centered grid">
+        <div class="column">
+          <div class="team-member">
+            <div class="ui small circular image">
+              <img src="{% static 'landing_page/media/gustav.jpg' %}" alt="Gusti">
+            </div>
+            <div class="member-info">
+              <h4 class="ui header" style="margin:0;">Gústav Arnar Magnússon</h4>
+              <p class="meta" style="margin:0.25rem 0 0;">Chief Executive Officer</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="column">
+          <div class="team-member">
+            <div class="ui small circular image">
+              <img src="{% static 'landing_page/media/krissi.jpg' %}" alt="Kristján">
+            </div>
+            <div class="member-info">
+              <h4 class="ui header" style="margin:0;">Kristján Örn Aðalbjörnsson</h4>
+              <p class="meta" style="margin:0.25rem 0 0;">Chief Technology Officer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="ui inverted vertical footer segment">
+    <div class="ui container">
+      <div class="ui stackable inverted divided equal height stackable grid">
+        <div class="three wide column">
+          <h4 class="ui inverted header">About</h4>
+          <div class="ui inverted link list">
+            <!-- <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Sitemap</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Contact Us</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Religious Ceremonies</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Gazebo Plans</a> -->
+            <p>orninn96@gmail.com</p>
+            <p>Reykjavik</p>
+            <p>Iceland</p>
+          </div>
+        </div>
+        <div class="three wide column">
+          <h4 class="ui inverted header">Services</h4>
+          <div class="ui inverted link list">
+            <!-- <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Banana Pre-Order</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">DNA FAQ</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">How To Access</a>
+            <a href="https://semantic-ui.com/examples/homepage.html#" class="item">Favorite X-Men</a> -->
+            <p>Testing and Traceability Solutions</p>
+            <p>Test fixture and setup design services</p>
+          </div>
+        </div>
+        <div class="seven wide column">
+          <h4 class="ui inverted header">Checksum Labs</h4>
+          <p>Checksum Labs provides testing and traceability solutions for manufactured devices, helping companies ensure product quality, regulatory compliance, and reliability throughout the production process.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+</body></html>

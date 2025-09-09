@@ -23,7 +23,8 @@ from django.conf.urls import handler404
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', pms_views.index, name="index"),
+    path('', include('landing_page.urls', namespace="landing_page")),
+    #path('', pms_views.index, name="index"),
     path('login/', auth_view.LoginView.as_view(template_name='login.html'), name='login'),
     path('logout/', auth_view.LogoutView.as_view(next_page='/login'), name='logout'),
     path('404notfound', pms_views.page_not_found, name="404notfound"),

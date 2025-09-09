@@ -33,6 +33,7 @@ ALLOWED_HOSTS = ['localhost','krissi.xyz','www.krissi.xyz', '89.160.141.135']
 # Application definition
 
 INSTALLED_APPS = [
+    'landing_page.apps.LandingPageConfig',
     'scanning.apps.ScanningConfig',
     'testing.apps.TestingConfig',
     'docs.apps.DocsConfig',

@@ -4,7 +4,7 @@ from django.shortcuts import render
 
 @login_required
 def index(request):
-    return redirect('/testing/')
+    return redirect('/landing_page/')
 
 @login_required
 def page_not_found(request, exception=None):
