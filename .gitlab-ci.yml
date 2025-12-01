@@ -1,7 +1,7 @@
 stages:
   - test
   - build
-  - release
+  - deploy_staging
 
 test-job:
   stage: test
@@ -40,7 +40,7 @@ build-docker:
 # 2. Deploy to staging server
 # -------------------------------
 deploy_staging:
-  stage: deploy
+  stage: deploy_staging
   tags:
     - deploy           # runner on your staging server
   rules:
