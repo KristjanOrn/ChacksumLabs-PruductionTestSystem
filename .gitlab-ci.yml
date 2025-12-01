@@ -1,5 +1,6 @@
 stages:
   - test
+  - build
   - release
 
 test-job:
@@ -21,8 +22,8 @@ variables:
   CONTAINER_IMAGE: $CI_REGISTRY_IMAGE:$CI_PIPELINE_IID
   #DOCKER_HOST: unix:///var/run/docker.sock
 
-release-job:
-  stage: release
+build-docker:
+  stage: build
   image: docker:latest
   services:
     - docker:dind
@@ -34,3 +35,31 @@ release-job:
     - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" -t "$CI_REGISTRY_IMAGE:latest" .
     - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"
     - docker push "$CI_REGISTRY_IMAGE:latest"
+
+# -------------------------------
+# 2. Deploy to staging server
+# -------------------------------
+deploy_staging:
+  stage: deploy
+  tags:
+    - deploy           # runner on your staging server
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - echo "Starting deployment on staging server..."
+
+    # pull the new image from GitLab Registry
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker pull "$CI_REGISTRY_IMAGE:latest"
+
+    # stop old container if it exists
+    - docker stop staging-app || true
+    - docker rm staging-app || true
+
+    # run new container
+    - docker run -d --name staging-app -p 8080:8080 "$CI_REGISTRY_IMAGE:latest"
+
+    # cleanup unused images to prevent disk filling
+    - docker image prune -af || true
+
+    - echo "Deployment complete!"
