@@ -57,7 +57,7 @@ deploy_staging:
     - docker rm staging-app || true
 
     # run new container
-    - docker run -d --name staging-app -p 8080:8080 "$CI_REGISTRY_IMAGE:latest"
+    - docker run -d --name staging-app -p 8000:8000 "$CI_REGISTRY_IMAGE:latest"
 
     # cleanup unused images to prevent disk filling
     - docker image prune -af || true
